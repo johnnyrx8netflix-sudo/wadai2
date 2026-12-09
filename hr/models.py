@@ -133,3 +133,13 @@ class EmployeeDocument(models.Model):
 
     def __str__(self):
         return f"{self.employee.full_name} - {self.title or self.file.name}"
+    import calendar
+from datetime import date
+
+
+def add_months(d: date, months: int) -> date:
+    year = d.year + (d.month - 1 + months) // 12
+    month = (d.month - 1 + months) % 12 + 1
+    last_day = calendar.monthrange(year, month)[1]
+    day = min(d.day, last_day)
+    return date(year, month, day)
