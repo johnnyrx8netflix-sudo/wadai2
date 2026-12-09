@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>担当者ログイン | 和大サポート スタッフ管理</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .form-control {
+      min-height: 46px;
+      font-size: 16px;
+    }
+    .brand-logo-img {
+      height: 42px;
+      width: auto;
+      max-width: 56px;
+      object-fit: contain;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+    .brand-logo-fallback {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0d6efd, #0a58ca);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body class="bg-light d-flex align-items-center min-vh-100">
+  <div class="container py-4">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-9 col-md-6 col-lg-4">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <img src="/static/hr/img/wadai-logo.png"
+                   alt="和大サポート ロゴ"
+                   class="brand-logo-img"
+                   onerror="this.style.display='none'; document.getElementById('loginBrandFallback').style.display='inline-flex';">
+              <span id="loginBrandFallback" class="brand-logo-fallback" style="display:none;" aria-hidden="true">和</span>
+              <div>
+                <div class="fw-bold fs-6 text-dark">和大サポート スタッフ管理</div>
+                <div class="text-muted small">担当者ログイン</div>
+              </div>
+            </div>
+
+            {% if form.errors %}
+              <div class="alert alert-danger py-2 small" role="alert">
+                担当者IDまたはパスワードが正しくありません。
+              </div>
+            {% endif %}
+
+            <form method="post">
+              {% csrf_token %}
+              {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+              {% endif %}
+
+              <div class="mb-3">
+                <label for="id_username" class="form-label fw-bold">担当者ID</label>
+                <input type="text"
+                       name="username"
+                       id="id_username"
+                       class="form-control"
+                       autocomplete="username"
+                       autocapitalize="none"
+                       required
+                       autofocus>
+              </div>
+
+              <div class="mb-4">
+                <label for="id_password" class="form-label fw-bold">パスワード</label>
+                <input type="password"
+                       name="password"
+                       id="id_password"
+                       class="form-control"
+                       autocomplete="current-password"
+                       required>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">
+                ログイン
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

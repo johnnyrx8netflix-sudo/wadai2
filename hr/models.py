@@ -1,203 +1,174 @@
+from datetime import date, timedelta
 from django.db import models
+from django.utils import timezone
 
 
-class Staff(models.Model):
-    GENDER_CHOICES = [
-        ("male", "男性 / Homem / Male"),
-        ("female", "女性 / Mulher / Female"),
-    ]
-    MARITAL_STATUS_CHOICES = [
-        ("single", "未婚 / Solteiro(a) / Single"),
-        ("married", "既婚 / Casado(a) / Married"),
-    ]
-    NATIONALITY_CHOICES = [
-        ("japan", "日本 / Japão / Japan"),
-        ("brazil", "ブラジル / Brazil"),
-        ("philippines", "フィリピン / Philippines"),
-        ("peru", "ペルー / Peru"),
-        ("vietnam", "ベトナム / Vietnam"),
-        ("other", "その他 / Outros / Other"),
-    ]
-    VISA_CHOICES = [
-        ("permanent", "永住者 / Visto Permanente / Permanent Resident"),
-        ("long_term", "定住者 / Visto com prazo de validade / Long-Term Resident"),
-        ("spouse_jp", "日本人の配偶者等 / Cônjuge ou Filho de Japonês / Spouse or Child of Japanese National"),
-        ("spouse_pr", "永住者の配偶者等 / Cônjuge ou Filho de Residente Permanente / Spouse or Child of Permanent Resident"),
-        ("designated", "特定活動 / Atividades Designadas / Work Visa"),
-        ("other", "その他 / Outros / Other"),
-    ]
+def add_months(d: date, months: int) -> date:
+    year = d.year + (d.month - 1 + months) // 12
+    month = (d.month - 1 + months) % 12 + 1
+    next_month_first = date(year + (month // 12), (month % 12) + 1, 1)
+    last_day = (next_month_first - timedelta(days=1)).day
+    day = min(d.day, last_day)
+    return date(year, month, day)
+
+
+class Employee(models.Model):
     STATUS_CHOICES = [
-        ("standby", "稼働待ち（登録済）"),
-        ("working", "稼働中"),
-        ("inactive", "退職・休止"),
+        ("active", "稼働中"),
+        ("leave", "休職中"),
+        ("retired", "退職"),
+    ]
+    WEEKLY_DAYS_CHOICES = [
+        (5, "週5日以上（フルタイム）"),
+        (4, "週4日"),
+        (3, "週3日"),
+        (2, "週2日"),
+        (1, "週1日"),
     ]
 
-    full_name = models.CharField("1. 名前 / Nome / Name", max_length=100)
-    age = models.PositiveIntegerField("2. 年齢 / Idade / Age", null=True, blank=True)
-    phone = models.CharField("3. 携帯番号 / Numero de Telefone / Cell phone number", max_length=30)
-    postal_code = models.CharField("4. 〒 郵便番号 / Caixa postal / postal cod", max_length=20, blank=True)
-    address = models.CharField("5. 住所 / Endereço / Address", max_length=255, blank=True)
-    gender = models.CharField("6. 性別 / Sexo / Gender", max_length=10, choices=GENDER_CHOICES, blank=True)
-    marital_status = models.CharField("婚姻状況 / Estado civil / Marital status", max_length=20, choices=MARITAL_STATUS_CHOICES, blank=True)
-    birth_date = models.CharField("7. 生年月日 / Data de nascimento (yyyymmdd) / Date of birth (YYYYMMDD)", max_length=12, blank=True)
-    nationality = models.CharField("8. 国籍 / Nacionalidade / Nationality", max_length=30, choices=NATIONALITY_CHOICES, blank=True)
-    visa_type = models.CharField("9. ビザの種類 / Tipo do Visto / Visa type", max_length=30, choices=VISA_CHOICES, blank=True)
-    status = models.CharField("稼働ステータス", max_length=20, choices=STATUS_CHOICES, default="standby")
+    employee_code = models.CharField("社員番号", max_length=30, unique=True)
+    full_name = models.CharField("氏名", max_length=100)
+    kana_name = models.CharField("ふりがな", max_length=100, blank=True)
+    birth_date = models.DateField("生年月日", null=True, blank=True)
+    phone = models.CharField("電話番号", max_length=30, blank=True)
+    nationality = models.CharField("国籍", max_length=50, blank=True)
+    client_company = models.CharField("派遣先企業", max_length=120, blank=True)
+    hourly_wage = models.PositiveIntegerField("時給（円）", default=0)
+    hire_date = models.DateField("入社日（有給起算日）")
+    weekly_work_days = models.PositiveSmallIntegerField(
+        "週所定労働日数", choices=WEEKLY_DAYS_CHOICES, default=5
+    )
+    status = models.CharField(
+        "在籍状況", max_length=20, choices=STATUS_CHOICES, default="active"
+    )
+    memo = models.TextField("メモ", blank=True)
     created_at = models.DateTimeField("登録日時", auto_now_add=True)
-
-    class Meta:
-        verbose_name = "スタッフ"
-        verbose_name_plural = "スタッフ一覧"
-
-    def __str__(self):
-        return f"{self.full_name} ({self.get_nationality_display()})"
-
-
-class SkillSheet(models.Model):
-    YES_NO_CHOICES = [
-        ("yes", "はい / Yes"),
-        ("no", "いいえ / No"),
-    ]
-    YES_NO_MAYBE_CHOICES = [
-        ("yes", "はい / Yes"),
-        ("no", "いいえ / No"),
-        ("maybe", "予定が合えば対応可 / Às vezes posso / Available upon request"),
-    ]
-    COMMUTE_CHOICES = [
-        ("car", "車 / Carro / Car"),
-        ("shuttle", "送迎 / Souguei / Transportation"),
-        ("moto", "バイク / Moto / Motorcycle"),
-        ("bicycle", "自転車 / Bicicleta / Bicycle"),
-        ("walk", "徒歩 / A pé / Walking"),
-        ("other", "その他 / Outros / Other"),
-    ]
-    OVERTIME_CHOICES = [
-        ("0h", "0h"),
-        ("1h", "1h"),
-        ("2h", "2h"),
-        ("3h", "3h"),
-        ("any", "何時間でも対応可 / Sem preferência / Any time"),
-    ]
-    LEAVE_REASON_CHOICES = [
-        ("", "選択してください / Selecione"),
-        ("personal", "自己都合 / Motivos pessoais / Personal reasons"),
-        ("contract_end", "契約満了 / Término de contrato / End of contract"),
-        ("other", "その他 / Outros / Other"),
-    ]
-    JP_LEVEL_CHOICES = [
-        ("0%", "0%"),
-        ("10%", "10%"),
-        ("25%", "25%"),
-        ("50%", "50%"),
-        ("75%", "75%"),
-        ("100%", "100%"),
-    ]
-    SIZE_CHOICES = [
-        ("S", "S"),
-        ("M", "M"),
-        ("L", "L"),
-        ("LL", "LL"),
-        ("3L", "3L"),
-        ("4L", "4L"),
-        ("5L", "5L"),
-    ]
-
-    staff = models.OneToOneField(Staff, on_delete=models.CASCADE, related_name="skillsheet", verbose_name="スタッフ")
-
-    # 通勤・勤務条件 (10〜15)
-    drivers_license = models.CharField("10. 日本車免許 / Habilitação Japonesa / Japanese driver's license", max_length=10, choices=YES_NO_CHOICES, blank=True)
-    commute_method = models.CharField("11. 通勤方法 / Método de trajeto / Mode of transportation", max_length=20, choices=COMMUTE_CHOICES, blank=True)
-    commute_other = models.CharField("11-2. 通勤方法（その他詳細）", max_length=100, blank=True)
-    overtime = models.CharField("12. 残業 / Horas extras / Overtime", max_length=10, choices=OVERTIME_CHOICES, blank=True)
-    holiday_work = models.CharField("13. 休日出勤 / Trabalho no dia de folga / Holiday work", max_length=10, choices=YES_NO_MAYBE_CHOICES, blank=True)
-    early_shift = models.CharField("14. 早出 / Entrada antecipada / Early shift", max_length=10, choices=YES_NO_MAYBE_CHOICES, blank=True)
-    preferred_shift = models.CharField("15. 希望勤務時間 / Horário de trabalho desejado / Preferred working hours", max_length=200, blank=True)
-
-    # 職歴 ①
-    wh1_company = models.CharField("① 会社名 / Nome da empresa / Company name", max_length=150, blank=True)
-    wh1_job = models.CharField("① 業務内容 / Tipo de serviço / Job description", max_length=200, blank=True)
-    wh1_period = models.CharField("① 期間 / Tempo de trabalho / Employment period", max_length=100, blank=True)
-    wh1_agency = models.CharField("① 派遣会社 / Empreiteira / Staffing agency", max_length=150, blank=True)
-    wh1_wage = models.CharField("① 時給 / Salário por hora / Hourly wage", max_length=50, blank=True)
-    wh1_reason = models.CharField("① 退職理由 / Motivo da saída / Reason for leaving", max_length=30, choices=LEAVE_REASON_CHOICES, blank=True)
-    wh1_reason_other = models.CharField("① 退職理由（その他）", max_length=150, blank=True)
-
-    # 職歴 ②
-    wh2_company = models.CharField("② 会社名 / Nome da empresa / Company name", max_length=150, blank=True)
-    wh2_job = models.CharField("② 業務内容 / Tipo de serviço / Job description", max_length=200, blank=True)
-    wh2_period = models.CharField("② 期間 / Tempo de trabalho / Employment period", max_length=100, blank=True)
-    wh2_agency = models.CharField("② 派遣会社 / Empreiteira / Staffing agency", max_length=150, blank=True)
-    wh2_wage = models.CharField("② 時給 / Salário por hora / Hourly wage", max_length=50, blank=True)
-    wh2_reason = models.CharField("② 退職理由 / Motivo da saída / Reason for leaving", max_length=30, choices=LEAVE_REASON_CHOICES, blank=True)
-    wh2_reason_other = models.CharField("② 退職理由（その他）", max_length=150, blank=True)
-
-    # 職歴 ③
-    wh3_company = models.CharField("③ 会社名 / Nome da empresa / Company name", max_length=150, blank=True)
-    wh3_job = models.CharField("③ 業務内容 / Tipo de serviço / Job description", max_length=200, blank=True)
-    wh3_period = models.CharField("③ 期間 / Tempo de trabalho / Employment period", max_length=100, blank=True)
-    wh3_agency = models.CharField("③ 派遣会社 / Empreiteira / Staffing agency", max_length=150, blank=True)
-    wh3_wage = models.CharField("③ 時給 / Salário por hora / Hourly wage", max_length=50, blank=True)
-    wh3_reason = models.CharField("③ 退職理由 / Motivo da saída / Reason for leaving", max_length=30, choices=LEAVE_REASON_CHOICES, blank=True)
-    wh3_reason_other = models.CharField("③ 退職理由（その他）", max_length=150, blank=True)
-
-    # 日本語力 (43〜45)
-    jp_speaking = models.CharField("43. 日本語レベル / Nível de idioma japonês / Japanese proficiency", max_length=10, choices=JP_LEVEL_CHOICES, blank=True)
-    jp_reading = models.CharField("44. 日本語 読み / Leitura em japonês / Japanese reading skills", max_length=10, choices=JP_LEVEL_CHOICES, blank=True)
-    jp_writing = models.CharField("45. 日本語 書き / Escrita em japonês / Japanese writing skills", max_length=10, choices=JP_LEVEL_CHOICES, blank=True)
-
-    # 作業服 (46〜48)
-    uniform_jacket = models.CharField("46. 上着 / Camisa / Jacket", max_length=10, choices=SIZE_CHOICES, blank=True)
-    uniform_pants = models.CharField("47. ズボン / Calça / Pants", max_length=10, choices=SIZE_CHOICES, blank=True)
-    safety_shoes = models.CharField("48. 靴 / Sapato / Safety shoes", max_length=20, blank=True)
-
     updated_at = models.DateTimeField("更新日時", auto_now=True)
 
     class Meta:
-        verbose_name = "スキルシート"
-        verbose_name_plural = "スキルシート一覧"
+        ordering = ["employee_code"]
 
     def __str__(self):
-        return f"{self.staff.full_name} のスキルシート"
+        return f"{self.employee_code} - {self.full_name}"
+
+    @property
+    def remaining_paid_leave(self):
+        today = timezone.localdate()
+        total = self.leave_grants.filter(expires_at__gte=today).aggregate(
+            models.Sum("remaining_days")
+        )["remaining_days__sum"]
+        return total or 0
 
 
-class RecruitmentCase(models.Model):
-    STATUS_CHOICES = [
-        ("open", "募集中"),
-        ("interviewing", "選考・見学中"),
-        ("closed", "充足・終了"),
+class PaidLeaveGrant(models.Model):
+    GRANT_TYPE_CHOICES = [
+        ("statutory", "法定付与"),
+        ("manual", "手動調整・特別付与"),
     ]
-    client_name = models.CharField("取引先企業名", max_length=150)
-    title = models.CharField("案件・募集職種名", max_length=150)
-    work_location = models.CharField("勤務地", max_length=150, blank=True)
-    hourly_wage = models.CharField("時給・単価", max_length=50, blank=True)
-    headcount = models.PositiveIntegerField("募集人数", default=1)
-    status = models.CharField("ステータス", max_length=20, choices=STATUS_CHOICES, default="open")
-    notes = models.TextField("備考・条件", blank=True)
-    created_at = models.DateTimeField("作成日", auto_now_add=True)
+
+    employee = models.ForeignKey(
+        Employee, on_delete=models.CASCADE, related_name="leave_grants"
+    )
+    grant_date = models.DateField("付与日")
+    grant_type = models.CharField(
+        "付与区分", max_length=20, choices=GRANT_TYPE_CHOICES, default="statutory"
+    )
+    granted_days = models.PositiveIntegerField("付与日数")
+    remaining_days = models.PositiveIntegerField("残日数")
+    expires_at = models.DateField("有効期限")
+    note = models.CharField("備考", max_length=200, blank=True)
+    created_at = models.DateTimeField("作成日時", auto_now_add=True)
 
     class Meta:
-        verbose_name = "採用・案件"
-        verbose_name_plural = "採用・案件一覧"
+        ordering = ["-grant_date"]
 
     def __str__(self):
-        return f"{self.client_name} - {self.title}"
+        return f"{self.employee.full_name} ({self.grant_date}: 残{self.remaining_days}日)"
 
 
 class LeaveRequest(models.Model):
+    LEAVE_TYPE_CHOICES = [
+        ("full", "全休"),
+        ("am", "午前半休"),
+        ("pm", "午後半休"),
+    ]
     STATUS_CHOICES = [
-        ("pending", "未承認"),
+        ("pending", "申請中"),
         ("approved", "承認済"),
         ("rejected", "却下"),
     ]
-    staff = models.ForeignKey(Staff, on_delete=models.CASCADE, verbose_name="スタッフ")
-    leave_date = models.DateField("休暇希望日")
-    reason = models.TextField("理由", blank=True)
-    status = models.CharField("承認ステータス", max_length=20, choices=STATUS_CHOICES, default="pending")
+
+    employee = models.ForeignKey(
+        Employee, on_delete=models.CASCADE, related_name="leave_requests"
+    )
+    target_date = models.DateField("取得希望日")
+    leave_type = models.CharField(
+        "区分", max_length=10, choices=LEAVE_TYPE_CHOICES, default="full"
+    )
+    days_count = models.PositiveIntegerField("消化日数", default=1)
+    reason = models.CharField("理由", max_length=200, blank=True)
+    status = models.CharField(
+        "ステータス", max_length=20, choices=STATUS_CHOICES, default="pending"
+    )
+    reviewed_by = models.CharField("処理者", max_length=100, blank=True)
+    reviewed_at = models.DateTimeField("処理日時", null=True, blank=True)
     created_at = models.DateTimeField("申請日時", auto_now_add=True)
 
     class Meta:
-        verbose_name = "休暇申請"
-        verbose_name_plural = "休暇申請一覧"
+        ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.staff.full_name} ({self.leave_date})"
+        return f"{self.employee.full_name} - {self.target_date} ({self.get_status_display()})"
+
+
+class AdvancePayment(models.Model):
+    STATUS_CHOICES = [
+        ("pending", "申請中"),
+        ("approved", "承認済（振込待ち）"),
+        ("paid", "振込完了"),
+        ("rejected", "却下"),
+    ]
+
+    employee = models.ForeignKey(
+        Employee, on_delete=models.CASCADE, related_name="advance_payments"
+    )
+    desired_date = models.DateField("希望振込日")
+    amount = models.PositiveIntegerField("申請金額（円）")
+    work_period_note = models.CharField("対象稼働期間・メモ", max_length=200, blank=True)
+    status = models.CharField(
+        "ステータス", max_length=20, choices=STATUS_CHOICES, default="pending"
+    )
+    processed_at = models.DateTimeField("処理日時", null=True, blank=True)
+    created_at = models.DateTimeField("申請日時", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.employee.full_name} - {self.amount}円 ({self.get_status_display()})"
+
+
+class EmployeeDocument(models.Model):
+    DOC_TYPE_CHOICES = [
+        ("contract", "雇用契約書・通知書"),
+        ("id_card", "本人確認書類"),
+        ("bank", "口座情報"),
+        ("other", "その他書類"),
+    ]
+
+    employee = models.ForeignKey(
+        Employee, on_delete=models.CASCADE, related_name="documents"
+    )
+    doc_type = models.CharField(
+        "書類種別", max_length=20, choices=DOC_TYPE_CHOICES, default="other"
+    )
+    title = models.CharField("書類名", max_length=150)
+    file = models.FileField("ファイル", upload_to="employee_docs/%Y/%m/")
+    expiry_date = models.DateField("有効期限・提出日", null=True, blank=True)
+    uploaded_at = models.DateTimeField("アップロード日時", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-uploaded_at"]
+
+    def __str__(self):
+        return f"{self.employee.full_name} - {self.title}"

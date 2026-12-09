@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>人事・有給・前払い管理ダッシュボード</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-dark bg-dark px-3">
+    <span class="navbar-brand fw-bold">HR 管理ダッシュボード</span>
+    <div class="d-flex gap-2">
+      <a href="{% url 'employee_portal' %}" target="_blank" class="btn btn-outline-light btn-sm">従業員スマホ申請画面</a>
+      <a href="/admin/" target="_blank" class="btn btn-outline-secondary btn-sm">Django管理画面</a>
+    </div>
+  </nav>
+
+  <div class="container-fluid py-3">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="row g-3">
+      <!-- 左ペイン：社員検索・一覧・新規登録 -->
+      <div class="col-md-4">
+        <div class="card shadow-sm mb-3">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-bold">社員一覧</span>
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createEmpModal">+ 新規社員登録</button>
+          </div>
+          <div class="card-body p-2">
+            <form method="get" class="mb-2">
+              <div class="input-group input-group-sm">
+                <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="氏名・カナ・番号・派遣先で検索">
+                <button class="btn btn-outline-secondary">検索</button>
+              </div>
+            </form>
+            <div class="list-group list-group-flush" style="max-height: 70vh; overflow-y: auto;">
+              {% for emp in employees %}
+                <a href="?emp_id={{ emp.pk }}{% if query %}&q={{ query }}{% endif %}"
+                   class="list-group-item list-group-item-action {% if selected_emp and emp.pk == selected_emp.pk %}active{% endif %}">
+                  <div class="d-flex justify-content-between">
+                    <strong>{{ emp.full_name }}</strong>
+                    <small>{{ emp.employee_code }}</small>
+                  </div>
+                  <div class="small {% if selected_emp and emp.pk == selected_emp.pk %}text-white-50{% else %}text-muted{% endif %}">
+                    {{ emp.client_company|default:"派遣先未設定" }} | 残有給: {{ emp.remaining_paid_leave }}日
+                  </div>
+                </a>
+              {% empty %}
+                <div class="p-3 text-muted small">該当する社員がいません。</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右ペイン：選択社員の詳細・有給付与・申請承認・書類 -->
+      <div class="col-md-8">
+        {% if selected_emp %}
+          <div class="card shadow-sm mb-3">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                  <span class="badge bg-secondary">{{ selected_emp.employee_code }}</span>
+                  <span class="badge {% if selected_emp.status == 'active' %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                    {{ selected_emp.get_status_display }}
+                  </span>
+                  <h4 class="mt-1 mb-0">{{ selected_emp.full_name }} <small class="text-muted fs-6">({{ selected_emp.kana_name }})</small></h4>
+                  <div class="text-muted small mt-1">
+                    入社日: {{ selected_emp.hire_date }} | 週所定: {{ selected_emp.get_weekly_work_days_display }} | 時給: {{ selected_emp.hourly_wage }}円 | 派遣先: {{ selected_emp.client_company|default:"-" }}
+                  </div>
+                </div>
+                <div class="text-end">
+                  <div class="small text-muted">現在の有給残日数</div>
+                  <div class="fs-3 fw-bold text-primary">{{ selected_emp.remaining_paid_leave }}日</div>
+                  <a href="{% url 'recalculate_leave' selected_emp.pk %}" class="btn btn-outline-primary btn-sm mt-1">法定有給を再計算</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 有給付与履歴 -->
+          <div class="card shadow-sm mb-3">
+            <div class="card-header fw-bold">有給付与・消化履歴</div>
+            <div class="table-responsive">
+              <table class="table table-sm table-striped mb-0">
+                <thead>
+                  <tr>
+                    <th>付与日</th>
+                    <th>区分</th>
+                    <th>付与日数</th>
+                    <th>残日数</th>
+                    <th>有効期限</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for g in selected_emp.leave_grants.all %}
+                    <tr>
+                      <td>{{ g.grant_date }}</td>
+                      <td>{{ g.get_grant_type_display }}</td>
+                      <td>{{ g.granted_days }}日</td>
+                      <td><strong>{{ g.remaining_days }}日</strong></td>
+                      <td>{{ g.expires_at }}</td>
+                    </tr>
+                  {% empty %}
+                    <tr><td colspan="5" class="text-muted text-center">付与履歴はありません</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 有給申請一覧 -->
+          <div class="card shadow-sm mb-3">
+            <div class="card-header fw-bold">有給休暇申請（未処理: {{ pending_leaves_count }}件）</div>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 align-middle">
+                <thead>
+                  <tr>
+                    <th>対象日</th>
+                    <th>区分</th>
+                    <th>日数</th>
+                    <th>理由</th>
+                    <th>状態</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for req in selected_emp.leave_requests.all %}
+                    <tr>
+                      <td>{{ req.target_date }}</td>
+                      <td>{{ req.get_leave_type_display }}</td>
+                      <td>{{ req.days_count }}日</td>
+                      <td>{{ req.reason }}</td>
+                      <td>
+                        <span class="badge {% if req.status == 'approved' %}bg-success{% elif req.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                          {{ req.get_status_display }}
+                        </span>
+                      </td>
+                      <td>
+                        {% if req.status == 'pending' %}
+                          <a href="{% url 'update_leave_status' req.pk 'approved' %}" class="btn btn-success btn-sm">承認</a>
+                          <a href="{% url 'update_leave_status' req.pk 'rejected' %}" class="btn btn-outline-danger btn-sm">却下</a>
+                        {% else %}
+                          <span class="text-muted small">処理済</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% empty %}
+                    <tr><td colspan="6" class="text-muted text-center">有給申請はありません</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 給与前払い申請一覧 -->
+          <div class="card shadow-sm mb-3">
+            <div class="card-header fw-bold">給与前払い申請（未処理: {{ pending_advances_count }}件）</div>
+            <div class="table-responsive">
+              <table class="table table-sm mb-0 align-middle">
+                <thead>
+                  <tr>
+                    <th>申請日</th>
+                    <th>希望振込日</th>
+                    <th>申請金額</th>
+                    <th>稼働メモ</th>
+                    <th>状態</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for adv in selected_emp.advance_payments.all %}
+                    <tr>
+                      <td>{{ adv.created_at|date:"Y-m-d" }}</td>
+                      <td>{{ adv.desired_date }}</td>
+                      <td><strong>{{ adv.amount }}円</strong></td>
+                      <td>{{ adv.work_period_note }}</td>
+                      <td>
+                        <span class="badge {% if adv.status == 'paid' %}bg-primary{% elif adv.status == 'approved' %}bg-success{% elif adv.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                          {{ adv.get_status_display }}
+                        </span>
+                      </td>
+                      <td>
+                        {% if adv.status == 'pending' %}
+                          <a href="{% url 'update_advance_status' adv.pk 'approved' %}" class="btn btn-success btn-sm">承認</a>
+                          <a href="{% url 'update_advance_status' adv.pk 'rejected' %}" class="btn btn-outline-danger btn-sm">却下</a>
+                        {% elif adv.status == 'approved' %}
+                          <a href="{% url 'update_advance_status' adv.pk 'paid' %}" class="btn btn-primary btn-sm">振込完了にする</a>
+                        {% else %}
+                          <span class="text-muted small">-</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% empty %}
+                    <tr><td colspan="6" class="text-muted text-center">前払い申請はありません</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 社員書類アップロード・一覧 -->
+          <div class="card shadow-sm">
+            <div class="card-header fw-bold">社員書類（契約書・身分証・通知書など）</div>
+            <div class="card-body">
+              <form method="post" enctype="multipart/form-data" class="row g-2 mb-3">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="upload_doc">
+                <div class="col-md-3">{{ doc_form.doc_type }}</div>
+                <div class="col-md-4">{{ doc_form.title }}</div>
+                <div class="col-md-3">{{ doc_form.file }}</div>
+                <div class="col-md-2"><button class="btn btn-secondary btn-sm w-100">アップロード</button></div>
+              </form>
+              <ul class="list-group list-group-flush">
+                {% for d in selected_emp.documents.all %}
+                  <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                      <span class="badge bg-info text-dark me-2">{{ d.get_doc_type_display }}</span>
+                      <strong>{{ d.title }}</strong>
+                      <small class="text-muted ms-2">({{ d.uploaded_at|date:"Y-m-d" }})</small>
+                    </div>
+                    <a href="{{ d.file.url }}" target="_blank" class="btn btn-outline-primary btn-sm">開く / ダウンロード</a>
+                  </li>
+                {% empty %}
+                  <li class="list-group-item text-muted small">アップロードされた書類はありません</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        {% else %}
+          <div class="alert alert-info">左側の「+ 新規社員登録」から社員を追加してください。</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- 新規社員登録モーダル -->
+  <div class="modal fade" id="createEmpModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="create_employee">
+          <div class="modal-header">
+            <h5 class="modal-title">新規社員登録</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-2">
+              {% for field in emp_form %}
+                <div class="col-md-6">
+                  <label class="form-label small fw-bold">{{ field.label }}</label>
+                  {{ field }}
+                  {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">キャンセル</button>
+            <button type="submit" class="btn btn-primary">登録して法定有給を計算</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

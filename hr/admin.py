@@ -1,35 +1,76 @@
 from django.contrib import admin
-from .models import LeaveRequest, RecruitmentCase, SkillSheet, Staff
+from .models import (
+    Employee,
+    PaidLeaveGrant,
+    LeaveRequest,
+    AdvancePayment,
+    EmployeeDocument,
+)
 
 
-class SkillSheetInline(admin.StackedInline):
-    model = SkillSheet
-    can_delete = False
+@admin.register(Employee)
+class EmployeeAdmin(admin.ModelAdmin):
+    list_display = (
+        "employee_code",
+        "full_name",
+        "client_company",
+        "hire_date",
+        "weekly_work_days",
+        "status",
+    )
+    list_filter = ("status", "weekly_work_days", "client_company")
+    search_fields = ("employee_code", "full_name", "kana_name", "client_company")
 
 
-@admin.register(Staff)
-class StaffAdmin(admin.ModelAdmin):
-    list_display = ("full_name", "age", "gender", "nationality", "visa_type", "phone", "status", "created_at")
-    list_filter = ("nationality", "visa_type", "gender", "status")
-    search_fields = ("full_name", "phone", "address")
-    inlines = [SkillSheetInline]
-
-
-@admin.register(SkillSheet)
-class SkillSheetAdmin(admin.ModelAdmin):
-    list_display = ("staff", "drivers_license", "commute_method", "overtime", "jp_speaking", "uniform_jacket", "safety_shoes")
-    list_filter = ("drivers_license", "commute_method", "overtime", "jp_speaking")
-    search_fields = ("staff__full_name", "wh1_company", "wh1_job")
-
-
-@admin.register(RecruitmentCase)
-class RecruitmentCaseAdmin(admin.ModelAdmin):
-    list_display = ("client_name", "title", "work_location", "hourly_wage", "headcount", "status")
-    list_filter = ("status",)
-    search_fields = ("client_name", "title")
+@admin.register(PaidLeaveGrant)
+class PaidLeaveGrantAdmin(admin.ModelAdmin):
+    list_display = (
+        "employee",
+        "grant_date",
+        "grant_type",
+        "granted_days",
+        "remaining_days",
+        "expires_at",
+    )
+    list_filter = ("grant_type", "grant_date")
+    search_fields = ("employee__full_name", "employee__employee_code", "note")
 
 
 @admin.register(LeaveRequest)
 class LeaveRequestAdmin(admin.ModelAdmin):
-    list_display = ("staff", "leave_date", "status", "created_at")
+    list_display = (
+        "employee",
+        "target_date",
+        "leave_type",
+        "days_count",
+        "status",
+        "created_at",
+    )
+    list_filter = ("status", "leave_type")
+    search_fields = ("employee__full_name", "employee__employee_code", "reason")
+
+
+@admin.register(AdvancePayment)
+class AdvancePaymentAdmin(admin.ModelAdmin):
+    list_display = (
+        "employee",
+        "desired_date",
+        "amount",
+        "status",
+        "created_at",
+    )
     list_filter = ("status",)
+    search_fields = ("employee__full_name", "employee__employee_code", "work_period_note")
+
+
+@admin.register(EmployeeDocument)
+class EmployeeDocumentAdmin(admin.ModelAdmin):
+    list_display = (
+        "employee",
+        "doc_type",
+        "title",
+        "expiry_date",
+        "uploaded_at",
+    )
+    list_filter = ("doc_type",)
+    search_fields = ("employee__full_name", "employee__employee_code", "title")

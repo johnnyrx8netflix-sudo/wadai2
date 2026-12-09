@@ -1,188 +1,207 @@
-import json
-import urllib.request
-from django.db import transaction
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.utils import timezone
 from django.db.models import Q
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
-from django.views.decorators.http import require_GET
-from .forms import SkillSheetApplicationForm
-from .models import SkillSheet, Staff
+from .models import Employee, LeaveRequest, AdvancePayment, PaidLeaveGrant
+from .forms import (
+    EmployeeForm,
+    LeaveRequestForm,
+    AdvancePaymentForm,
+    EmployeeDocumentForm,
+)
+from .services import sync_statutory_paid_leave, consume_paid_leave
 
 
-def skill_sheet_apply(request):
-    submitted = False
-
-    if request.method == "POST":
-        form = SkillSheetApplicationForm(request.POST)
-        if form.is_valid():
-            d = form.cleaned_data
-            with transaction.atomic():
-                staff = Staff.objects.create(
-                    full_name=d["full_name"],
-                    age=d["age"],
-                    phone=d["phone"],
-                    postal_code=d["postal_code"],
-                    address=d["address"],
-                    gender=d["gender"],
-                    marital_status=d["marital_status"],
-                    birth_date=d["birth_date"],
-                    nationality=d["nationality"],
-                    visa_type=d["visa_type"],
-                    status="standby",
-                )
-                SkillSheet.objects.create(
-                    staff=staff,
-                    drivers_license=d["drivers_license"],
-                    commute_method=d["commute_method"],
-                    commute_other=d["commute_other"],
-                    overtime=d["overtime"],
-                    holiday_work=d["holiday_work"],
-                    early_shift=d["early_shift"],
-                    preferred_shift=d["preferred_shift"],
-                    wh1_company=d["wh1_company"],
-                    wh1_job=d["wh1_job"],
-                    wh1_period=d["wh1_period"],
-                    wh1_agency=d["wh1_agency"],
-                    wh1_wage=d["wh1_wage"],
-                    wh1_reason=d["wh1_reason"],
-                    wh1_reason_other=d["wh1_reason_other"],
-                    wh2_company=d["wh2_company"],
-                    wh2_job=d["wh2_job"],
-                    wh2_period=d["wh2_period"],
-                    wh2_agency=d["wh2_agency"],
-                    wh2_wage=d["wh2_wage"],
-                    wh2_reason=d["wh2_reason"],
-                    wh2_reason_other=d["wh2_reason_other"],
-                    wh3_company=d["wh3_company"],
-                    wh3_job=d["wh3_job"],
-                    wh3_period=d["wh3_period"],
-                    wh3_agency=d["wh3_agency"],
-                    wh3_wage=d["wh3_wage"],
-                    wh3_reason=d["wh3_reason"],
-                    wh3_reason_other=d["wh3_reason_other"],
-                    jp_speaking=d["jp_speaking"],
-                    jp_reading=d["jp_reading"],
-                    jp_writing=d["jp_writing"],
-                    uniform_jacket=d["uniform_jacket"],
-                    uniform_pants=d["uniform_pants"],
-                    safety_shoes=d["safety_shoes"],
-                )
-            submitted = True
-            form = SkillSheetApplicationForm()
-    else:
-        form = SkillSheetApplicationForm()
-
-    return render(request, "hr/skill_sheet_apply.html", {"form": form, "submitted": submitted})
-
-
-def skill_sheet_list(request):
-    q = (request.GET.get("q") or "").strip()
-    selected_nationality = (request.GET.get("nationality") or "").strip()
-    selected_status = (request.GET.get("status") or "").strip()
-
-    sheets = SkillSheet.objects.select_related("staff").order_by("-staff__created_at", "-pk")
-
-    if q:
-        sheets = sheets.filter(
-            Q(staff__full_name__icontains=q)
-            | Q(staff__phone__icontains=q)
-            | Q(staff__address__icontains=q)
-            | Q(wh1_company__icontains=q)
-            | Q(wh2_company__icontains=q)
-            | Q(wh3_company__icontains=q)
+@login_required(login_url="login")
+def admin_dashboard(request):
+    query = request.GET.get("q", "").strip()
+    employees = Employee.objects.all()
+    if query:
+        employees = employees.filter(
+            Q(full_name__icontains=query)
+            | Q(kana_name__icontains=query)
+            | Q(employee_code__icontains=query)
+            | Q(client_company__icontains=query)
         )
 
-    if selected_nationality:
-        sheets = sheets.filter(staff__nationality=selected_nationality)
+    selected_id = request.GET.get("emp_id")
+    selected_emp = None
+    if selected_id:
+        selected_emp = Employee.objects.filter(pk=selected_id).first()
+    if not selected_emp:
+        selected_emp = employees.first()
 
-    if selected_status:
-        sheets = sheets.filter(staff__status=selected_status)
+    if request.method == "POST":
+        action = request.POST.get("action")
+        if action == "create_employee":
+            emp_form = EmployeeForm(request.POST)
+            if emp_form.is_valid():
+                emp = emp_form.save()
+                sync_statutory_paid_leave(emp)
+                messages.success(
+                    request,
+                    f"{emp.full_name} を登録し、法定有給を自動計算しました。",
+                )
+                return redirect(f"/portal/?emp_id={emp.pk}")
+            else:
+                messages.error(request, "社員登録の入力内容を確認してください。")
+        elif action == "upload_doc" and selected_emp:
+            doc_form = EmployeeDocumentForm(request.POST, request.FILES)
+            if doc_form.is_valid():
+                doc = doc_form.save(commit=False)
+                doc.employee = selected_emp
+                doc.save()
+                messages.success(request, "書類をアップロードしました。")
+                return redirect(f"/portal/?emp_id={selected_emp.pk}")
 
-    nationality_choices = getattr(Staff, "NATIONALITY_CHOICES", ())
-    status_choices = getattr(Staff, "STATUS_CHOICES", ())
-
-    return render(
-        request,
-        "hr/skill_sheet_list.html",
-        {
-            "sheets": sheets,
-            "q": q,
-            "selected_nationality": selected_nationality,
-            "selected_status": selected_status,
-            "nationality_choices": nationality_choices,
-            "status_choices": status_choices,
-        },
-    )
-
-
-def skill_sheet_detail(request, pk):
-    sheet = get_object_or_404(SkillSheet.objects.select_related("staff"), pk=pk)
-    return render(
-        request,
-        "hr/skill_sheet_detail.html",
-        {
-            "sheet": sheet,
-            "staff": sheet.staff,
-        },
-    )
-
-
-@require_GET
-def postal_lookup(request):
-    zip_code = "".join(ch for ch in request.GET.get("zipcode", "") if ch.isdigit())
-    if len(zip_code) != 7:
-        return JsonResponse({"ok": False, "address": "", "error": "invalid_zip"})
-
-    headers = {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-        "Accept": "application/json",
+    context = {
+        "employees": employees,
+        "selected_emp": selected_emp,
+        "query": query,
+        "emp_form": EmployeeForm(),
+        "doc_form": EmployeeDocumentForm(),
+        "pending_leaves_count": LeaveRequest.objects.filter(status="pending").count(),
+        "pending_advances_count": AdvancePayment.objects.filter(status="pending").count(),
     }
+    return render(request, "hr/admin_dashboard.html", context)
 
-    # 1. zipcloud
-    try:
-        url = f"https://zipcloud.ibsnet.co.jp/api/api/json?zipcode={zip_code}"
-        req = urllib.request.Request(url, headers=headers)
-        with urllib.request.urlopen(req, timeout=6) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            if data.get("results"):
-                r = data["results"][0]
-                address = f"{r.get('address1', '')}{r.get('address2', '')}{r.get('address3', '')}"
-                if address:
-                    return JsonResponse({"ok": True, "address": address})
-    except Exception:
-        pass
 
-    # 2. postcode-jp
-    try:
-        url2 = f"https://apis.postcode-jp.com/api/v5/postcodes/{zip_code}"
-        req2 = urllib.request.Request(url2, headers=headers)
-        with urllib.request.urlopen(req2, timeout=6) as resp2:
-            data2 = json.loads(resp2.read().decode("utf-8"))
-            item = None
-            if isinstance(data2, list) and len(data2) > 0:
-                item = data2[0]
-            elif isinstance(data2, dict) and data2.get("data"):
-                item = data2["data"][0]
-            if item:
-                address = f"{item.get('pref', '')}{item.get('city', '')}{item.get('town', '')}"
-                if address:
-                    return JsonResponse({"ok": True, "address": address})
-    except Exception:
-        pass
+@login_required(login_url="login")
+def new_employee(request):
+    if request.method == "POST":
+        form = EmployeeForm(request.POST)
+        if form.is_valid():
+            emp = form.save()
+            sync_statutory_paid_leave(emp)
+            messages.success(
+                request,
+                f"{emp.full_name} さんを登録しました（有給残：{emp.remaining_paid_leave}日）。",
+            )
+            return redirect(f"/portal/?emp_id={emp.pk}")
+        else:
+            messages.error(request, "入力内容を確認してください。")
+    else:
+        form = EmployeeForm(initial={"hire_date": timezone.localdate()})
 
-    # 3. HeartRails Geo API
-    try:
-        url3 = f"https://geoapi.heartrails.com/api/json?method=searchByPostal&postal={zip_code}"
-        req3 = urllib.request.Request(url3, headers=headers)
-        with urllib.request.urlopen(req3, timeout=6) as resp3:
-            data3 = json.loads(resp3.read().decode("utf-8"))
-            locs = (data3.get("response") or {}).get("location") or []
-            if locs:
-                loc = locs[0]
-                address = f"{loc.get('prefecture', '')}{loc.get('city', '')}{loc.get('town', '')}"
-                if address:
-                    return JsonResponse({"ok": True, "address": address})
-    except Exception:
-        pass
+    return render(request, "hr/new_employee.html", {"form": form})
 
-    return JsonResponse({"ok": False, "address": "", "error": "not_found"})
+
+@login_required(login_url="login")
+def recalculate_leave(request, emp_id):
+    emp = get_object_or_404(Employee, pk=emp_id)
+    sync_statutory_paid_leave(emp)
+    messages.success(request, f"{emp.full_name} の法定有給を再計算しました。")
+    return redirect(f"/portal/?emp_id={emp.pk}")
+
+
+@login_required(login_url="login")
+def update_leave_status(request, req_id, new_status):
+    leave_req = get_object_or_404(LeaveRequest, pk=req_id)
+    if leave_req.status == "pending" and new_status in ("approved", "rejected"):
+        leave_req.status = new_status
+        leave_req.reviewed_at = timezone.now()
+        leave_req.reviewed_by = request.user.username
+        leave_req.save()
+        if new_status == "approved":
+            consume_paid_leave(leave_req.employee, leave_req.days_count)
+            messages.success(
+                request,
+                f"有給申請を承認し、{leave_req.days_count}日を消化しました。",
+            )
+        else:
+            messages.info(request, "有給申請を却下しました。")
+    return redirect(f"/portal/?emp_id={leave_req.employee.pk}")
+
+
+@login_required(login_url="login")
+def update_advance_status(request, adv_id, new_status):
+    adv = get_object_or_404(AdvancePayment, pk=adv_id)
+    if new_status in ("approved", "rejected", "paid"):
+        adv.status = new_status
+        adv.processed_at = timezone.now()
+        adv.save()
+        messages.success(
+            request,
+            f"前払い申請のステータスを「{adv.get_status_display()}」に更新しました。",
+        )
+    return redirect(f"/portal/?emp_id={adv.employee.pk}")
+
+
+@login_required(login_url="login")
+def employee_portal(request):
+    employees = Employee.objects.filter(status="active").order_by("employee_code")
+    selected_emp = None
+    emp_id = request.GET.get("emp_id") or request.POST.get("emp_id")
+    if emp_id:
+        selected_emp = Employee.objects.filter(pk=emp_id, status="active").first()
+
+    menu = request.GET.get("menu") or request.POST.get("menu") or ""
+    leave_form = LeaveRequestForm(
+        initial={
+            "start_date": timezone.localdate(),
+            "end_date": timezone.localdate(),
+            "days_count": 1.0,
+        }
+    )
+    advance_form = AdvancePaymentForm(initial={"request_date": timezone.localdate()})
+
+    if request.method == "POST":
+        if not selected_emp:
+            messages.error(request, "対象者を選択してください。")
+            return redirect("employee_portal")
+
+        if menu == "leave":
+            leave_form = LeaveRequestForm(request.POST)
+            if leave_form.is_valid():
+                req = leave_form.save(commit=False)
+                req.employee = selected_emp
+                if selected_emp.remaining_paid_leave < req.days_count:
+                    messages.error(
+                        request,
+                        f"有給残日数（{selected_emp.remaining_paid_leave}日）が不足しています。",
+                    )
+                else:
+                    req.save()
+                    messages.success(request, "有給休暇の申請を受け付けました。")
+                    return redirect(f"/portal/?emp_id={selected_emp.pk}")
+            else:
+                messages.error(request, "有給申請の入力内容を確認してください。")
+
+        elif menu == "advance":
+            advance_form = AdvancePaymentForm(request.POST)
+            if advance_form.is_valid():
+                adv = advance_form.save(commit=False)
+                adv.employee = selected_emp
+                adv.save()
+                messages.success(request, "給与前払いの申請を受け付けました。")
+                return redirect(f"/portal/?emp_id={selected_emp.pk}")
+            else:
+                messages.error(request, "前払い申請の入力内容を確認してください。")
+
+    leave_grants = []
+    leave_requests = []
+    advance_requests = []
+    documents = []
+
+    if selected_emp:
+        leave_grants = PaidLeaveGrant.objects.filter(employee=selected_emp).order_by("-grant_date")
+        leave_requests = LeaveRequest.objects.filter(employee=selected_emp).order_by("-created_at")
+        advance_requests = AdvancePayment.objects.filter(employee=selected_emp).order_by("-created_at")
+        documents = selected_emp.documents.all().order_by("-uploaded_at")
+
+    return render(
+        request,
+        "hr/employee_portal.html",
+        {
+            "employees": employees,
+            "selected_emp": selected_emp,
+            "menu": menu,
+            "leave_form": leave_form,
+            "advance_form": advance_form,
+            "leave_grants": leave_grants,
+            "leave_requests": leave_requests,
+            "advance_requests": advance_requests,
+            "documents": documents,
+        },
+    )
