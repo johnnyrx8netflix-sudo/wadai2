@@ -1,3 +1,4 @@
+from datetime import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -26,6 +27,17 @@ def _build_employee_leave_stats(emp):
         "total_used": total_used,
         "remaining": remaining_val,
     }
+
+
+def _parse_date_or_none(value):
+    if not value:
+        return None
+    if hasattr(value, "year"):
+        return value
+    try:
+        return datetime.strptime(str(value).strip(), "%Y-%m-%d").date()
+    except ValueError:
+        return None
 
 
 @login_required(login_url="login")
@@ -154,12 +166,14 @@ def update_advance_status(request, adv_id, new_status):
 @login_required(login_url="login")
 def employee_portal(request):
     employees = Employee.objects.filter(status="active").order_by("employee_code")
-    selected_emp = None
     emp_id = request.GET.get("emp_id") or request.POST.get("emp_id")
-    if emp_id:
-        selected_emp = Employee.objects.filter(pk=emp_id, status="active").first()
-
     menu = request.GET.get("menu") or request.POST.get("menu") or ""
+
+    selected_emp = None
+    if emp_id:
+        # 休職・退職に変更した直後も選択表示が切れないよう pk で取得
+        selected_emp = Employee.objects.filter(pk=emp_id).first()
+
     today = timezone.localdate()
 
     leave_form = LeaveRequestForm(
@@ -212,6 +226,59 @@ def employee_portal(request):
                 return redirect(f"/portal/?emp_id={selected_emp.pk}")
             else:
                 messages.error(request, "前払い申請の入力内容を確認してください。")
+
+        elif menu == "edit":
+            full_name = (request.POST.get("full_name") or "").strip()
+            if not full_name:
+                messages.error(request, "氏名は必須です。")
+            else:
+                selected_emp.full_name = full_name
+                selected_emp.kana_name = (request.POST.get("kana_name") or "").strip()
+                selected_emp.client_company = (request.POST.get("client_company") or "").strip()
+
+                hire_date_parsed = _parse_date_or_none(request.POST.get("hire_date"))
+                if hire_date_parsed:
+                    selected_emp.hire_date = hire_date_parsed
+
+                hourly_wage_raw = (request.POST.get("hourly_wage") or "").strip()
+                if hourly_wage_raw != "":
+                    try:
+                        selected_emp.hourly_wage = int(float(hourly_wage_raw))
+                    except ValueError:
+                        pass
+
+                weekly_days_raw = (request.POST.get("weekly_work_days") or "").strip()
+                if weekly_days_raw != "":
+                    try:
+                        selected_emp.weekly_work_days = int(float(weekly_days_raw))
+                    except ValueError:
+                        pass
+
+                status_val = (request.POST.get("status") or "").strip()
+                if status_val in ("active", "inactive"):
+                    selected_emp.status = status_val
+
+                selected_emp.phone = (request.POST.get("phone") or "").strip()
+
+                birth_date_raw = (request.POST.get("birth_date") or "").strip()
+                if birth_date_raw == "":
+                    selected_emp.birth_date = None
+                else:
+                    birth_date_parsed = _parse_date_or_none(birth_date_raw)
+                    if birth_date_parsed:
+                        selected_emp.birth_date = birth_date_parsed
+
+                selected_emp.nationality = (request.POST.get("nationality") or "").strip()
+                selected_emp.memo = (request.POST.get("memo") or "").strip()
+                selected_emp.save()
+
+                try:
+                    sync_statutory_paid_leave(selected_emp)
+                except Exception:
+                    pass
+
+                messages.success(request, f"{selected_emp.full_name} の社員情報を更新しました。")
+                return redirect(f"/portal/?emp_id={selected_emp.pk}")
 
     leave_grants = []
     leave_requests = []

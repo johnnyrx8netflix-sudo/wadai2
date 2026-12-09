@@ -74,6 +74,9 @@
     .staff-row-item.active .text-muted {
       color: rgba(255, 255, 255, 0.85) !important;
     }
+    #apply-form-area {
+      scroll-margin-top: 72px;
+    }
   </style>
 </head>
 <body class="bg-light">
@@ -373,6 +376,39 @@
       </div>
     </div>
   </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      const STORAGE_KEY = "wadai_portal_scroll_y";
+
+      // 送信直前のスクロール位置を保存
+      document.querySelectorAll("form").forEach(function (form) {
+        form.addEventListener("submit", function () {
+          try {
+            sessionStorage.setItem(STORAGE_KEY, String(window.scrollY || window.pageYOffset || 0));
+          } catch (e) {}
+        });
+      });
+
+      // ページ表示時に保存されたスクロール位置へ戻す
+      window.addEventListener("DOMContentLoaded", function () {
+        let savedY = null;
+        try {
+          savedY = sessionStorage.getItem(STORAGE_KEY);
+          if (savedY !== null) {
+            sessionStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (e) {}
+
+        if (savedY !== null && !Number.isNaN(parseInt(savedY, 10))) {
+          const y = parseInt(savedY, 10);
+          requestAnimationFrame(function () {
+            window.scrollTo({ top: y, left: 0, behavior: "instant" });
+          });
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
