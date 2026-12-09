@@ -15,24 +15,22 @@ class EmployeeForm(forms.ModelForm):
             "client_company",
             "hourly_wage",
             "hire_date",
-            "weekly_work_days",
             "status",
             "memo",
         ]
         widgets = {
-            "birth_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
-            "hire_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
-            "memo": forms.Textarea(attrs={"rows": 2, "class": "form-control"}),
+            "employee_code": forms.TextInput(attrs={"class": "form-control", "autocomplete": "new-password"}),
+            "full_name": forms.TextInput(attrs={"class": "form-control", "autocomplete": "new-password"}),
+            "kana_name": forms.TextInput(attrs={"class": "form-control", "autocomplete": "new-password"}),
+            "birth_date": forms.DateInput(attrs={"class": "form-control", "type": "date", "autocomplete": "new-password"}),
+            "phone": forms.TextInput(attrs={"class": "form-control", "autocomplete": "new-password"}),
+            "nationality": forms.TextInput(attrs={"class": "form-control", "autocomplete": "new-password"}),
+            "client_company": forms.TextInput(attrs={"class": "form-control", "autocomplete": "new-password"}),
+            "hourly_wage": forms.NumberInput(attrs={"class": "form-control", "autocomplete": "new-password"}),
+            "hire_date": forms.DateInput(attrs={"class": "form-control", "type": "date", "autocomplete": "new-password"}),
+            "status": forms.Select(attrs={"class": "form-select", "autocomplete": "new-password"}),
+            "memo": forms.Textarea(attrs={"class": "form-control", "rows": 3, "autocomplete": "new-password"}),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for name, field in self.fields.items():
-            css = field.widget.attrs.get("class", "")
-            if isinstance(field.widget, forms.Select):
-                field.widget.attrs["class"] = f"{css} form-select".strip()
-            elif "form-control" not in css:
-                field.widget.attrs["class"] = f"{css} form-control".strip()
 
 
 class LeaveRequestForm(forms.ModelForm):
@@ -40,9 +38,9 @@ class LeaveRequestForm(forms.ModelForm):
         model = LeaveRequest
         fields = ["target_date", "leave_type", "reason"]
         widgets = {
-            "target_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
-            "leave_type": forms.Select(attrs={"class": "form-select"}),
-            "reason": forms.TextInput(attrs={"class": "form-control"}),
+            "target_date": forms.DateInput(attrs={"class": "form-control", "type": "date", "autocomplete": "off"}),
+            "leave_type": forms.Select(attrs={"class": "form-select", "autocomplete": "off"}),
+            "reason": forms.TextInput(attrs={"class": "form-control", "placeholder": "任意", "autocomplete": "off"}),
         }
 
 
@@ -51,9 +49,9 @@ class AdvancePaymentForm(forms.ModelForm):
         model = AdvancePayment
         fields = ["desired_date", "amount", "work_period_note"]
         widgets = {
-            "desired_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
-            "amount": forms.NumberInput(attrs={"class": "form-control"}),
-            "work_period_note": forms.TextInput(attrs={"class": "form-control"}),
+            "desired_date": forms.DateInput(attrs={"class": "form-control", "type": "date", "autocomplete": "off"}),
+            "amount": forms.NumberInput(attrs={"class": "form-control", "step": "100", "autocomplete": "off"}),
+            "work_period_note": forms.TextInput(attrs={"class": "form-control", "placeholder": "例：12/1〜12/8分", "autocomplete": "off"}),
         }
 
 
@@ -62,8 +60,8 @@ class EmployeeDocumentForm(forms.ModelForm):
         model = EmployeeDocument
         fields = ["doc_type", "title", "file", "expiry_date"]
         widgets = {
-            "doc_type": forms.Select(attrs={"class": "form-select"}),
-            "title": forms.TextInput(attrs={"class": "form-control"}),
+            "doc_type": forms.Select(attrs={"class": "form-select", "autocomplete": "off"}),
+            "title": forms.TextInput(attrs={"class": "form-control", "autocomplete": "off"}),
             "file": forms.ClearableFileInput(attrs={"class": "form-control"}),
-            "expiry_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
+            "expiry_date": forms.DateInput(attrs={"class": "form-control", "type": "date", "autocomplete": "off"}),
         }
