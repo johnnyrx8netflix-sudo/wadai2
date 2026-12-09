@@ -15,8 +15,14 @@ DEBUG = _raw_debug not in ("false", "0", "no", "off")
 if DEBUG:
     ALLOWED_HOSTS = ["*"]
 else:
-    _raw_hosts = os.environ.get("DJANGO_ALLOWED_HOSTS", "")
+    _raw_hosts = os.environ.get("DJANGO_ALLOWED_HOSTS", "wadai.onrender.com,.onrender.com")
     ALLOWED_HOSTS = [h.strip() for h in _raw_hosts.split(",") if h.strip()]
+
+_raw_csrf = os.environ.get(
+    "DJANGO_CSRF_TRUSTED_ORIGINS",
+    "https://wadai.onrender.com,https://*.onrender.com,https://wadai-support.jp,https://*.wadai-support.jp",
+)
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in _raw_csrf.split(",") if o.strip()]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -118,3 +124,24 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console"],
+            "level": "INFO",
+        },
+        "django.request": {
+            "handlers": ["console"],
+            "level": "ERROR",
+            "propagate": False,
+        },
+    },
+}

@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
-from django.db.models import Q
+from django.db.models import Q, Sum
 from .models import Employee, LeaveRequest, AdvancePayment, PaidLeaveGrant
 from .forms import (
     EmployeeForm,
@@ -11,6 +11,20 @@ from .forms import (
     EmployeeDocumentForm,
 )
 from .services import sync_statutory_paid_leave, consume_paid_leave
+
+
+def _build_employee_leave_stats(emp):
+    if not emp:
+        return {"total_granted": 0, "total_used": 0, "remaining": 0}
+    grants = PaidLeaveGrant.objects.filter(employee=emp)
+    total_granted = grants.aggregate(s=Sum("granted_days"))["s"] or 0
+    total_remaining = grants.aggregate(s=Sum("remaining_days"))["s"] or 0
+    total_used = max(0, total_granted - total_remaining)
+    return {
+        "total_granted": total_granted,
+        "total_used": total_used,
+        "remaining": emp.remaining_paid_leave,
+    }
 
 
 @login_required(login_url="login")
@@ -55,6 +69,7 @@ def admin_dashboard(request):
                 messages.success(request, "書類をアップロードしました。")
                 return redirect(f"/portal/?emp_id={selected_emp.pk}")
 
+    leave_stats = _build_employee_leave_stats(selected_emp)
     context = {
         "employees": employees,
         "selected_emp": selected_emp,
@@ -63,6 +78,7 @@ def admin_dashboard(request):
         "doc_form": EmployeeDocumentForm(),
         "pending_leaves_count": LeaveRequest.objects.filter(status="pending").count(),
         "pending_advances_count": AdvancePayment.objects.filter(status="pending").count(),
+        "leave_stats": leave_stats,
     }
     return render(request, "hr/admin_dashboard.html", context)
 
@@ -104,10 +120,11 @@ def update_leave_status(request, req_id, new_status):
         leave_req.reviewed_by = request.user.username
         leave_req.save()
         if new_status == "approved":
-            consume_paid_leave(leave_req.employee, leave_req.days_count)
+            days_val = leave_req.days_count or 1
+            consume_paid_leave(leave_req.employee, days_val)
             messages.success(
                 request,
-                f"有給申請を承認し、{leave_req.days_count}日を消化しました。",
+                f"有給申請を承認し、{days_val}日を消化しました。",
             )
         else:
             messages.info(request, "有給申請を却下しました。")
@@ -137,14 +154,19 @@ def employee_portal(request):
         selected_emp = Employee.objects.filter(pk=emp_id, status="active").first()
 
     menu = request.GET.get("menu") or request.POST.get("menu") or ""
+    today = timezone.localdate()
+
     leave_form = LeaveRequestForm(
         initial={
-            "start_date": timezone.localdate(),
-            "end_date": timezone.localdate(),
-            "days_count": 1.0,
+            "target_date": today,
+            "leave_type": "full",
         }
     )
-    advance_form = AdvancePaymentForm(initial={"request_date": timezone.localdate()})
+    advance_form = AdvancePaymentForm(
+        initial={
+            "desired_date": today,
+        }
+    )
 
     if request.method == "POST":
         if not selected_emp:
@@ -156,6 +178,7 @@ def employee_portal(request):
             if leave_form.is_valid():
                 req = leave_form.save(commit=False)
                 req.employee = selected_emp
+                req.days_count = 1
                 if selected_emp.remaining_paid_leave < req.days_count:
                     messages.error(
                         request,
@@ -190,6 +213,8 @@ def employee_portal(request):
         advance_requests = AdvancePayment.objects.filter(employee=selected_emp).order_by("-created_at")
         documents = selected_emp.documents.all().order_by("-uploaded_at")
 
+    leave_stats = _build_employee_leave_stats(selected_emp)
+
     return render(
         request,
         "hr/employee_portal.html",
@@ -203,5 +228,6 @@ def employee_portal(request):
             "leave_requests": leave_requests,
             "advance_requests": advance_requests,
             "documents": documents,
+            "leave_stats": leave_stats,
         },
     )
