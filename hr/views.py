@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
-from django.db.models import Q, Sum
+from django.db.models import Q
 from .models import Employee, LeaveRequest, AdvancePayment, PaidLeaveGrant
 from .forms import (
     EmployeeForm,
@@ -16,14 +16,15 @@ from .services import sync_statutory_paid_leave, consume_paid_leave
 def _build_employee_leave_stats(emp):
     if not emp:
         return {"total_granted": 0, "total_used": 0, "remaining": 0}
-    grants = PaidLeaveGrant.objects.filter(employee=emp)
-    total_granted = grants.aggregate(s=Sum("granted_days"))["s"] or 0
-    total_remaining = grants.aggregate(s=Sum("remaining_days"))["s"] or 0
-    total_used = max(0, total_granted - total_remaining)
+    grants = list(PaidLeaveGrant.objects.filter(employee=emp))
+    total_granted = round(sum(float(g.granted_days or 0) for g in grants), 2)
+    total_remaining = round(sum(float(g.remaining_days) for g in grants), 2)
+    total_used = round(max(0.0, total_granted - total_remaining), 2)
+    remaining_val = getattr(emp, "remaining_paid_leave", total_remaining)
     return {
         "total_granted": total_granted,
         "total_used": total_used,
-        "remaining": emp.remaining_paid_leave,
+        "remaining": remaining_val,
     }
 
 
@@ -90,9 +91,14 @@ def new_employee(request):
         if form.is_valid():
             emp = form.save()
             sync_statutory_paid_leave(emp)
+            rem = getattr(
+                emp,
+                "remaining_paid_leave",
+                _build_employee_leave_stats(emp)["remaining"],
+            )
             messages.success(
                 request,
-                f"{emp.full_name} さんを登録しました（有給残：{emp.remaining_paid_leave}日）。",
+                f"{emp.full_name} さんを登録しました（有給残：{rem}日）。",
             )
             return redirect(f"/portal/?emp_id={emp.pk}")
         else:
@@ -179,10 +185,15 @@ def employee_portal(request):
                 req = leave_form.save(commit=False)
                 req.employee = selected_emp
                 req.days_count = 1
-                if selected_emp.remaining_paid_leave < req.days_count:
+                rem_days = getattr(
+                    selected_emp,
+                    "remaining_paid_leave",
+                    _build_employee_leave_stats(selected_emp)["remaining"],
+                )
+                if rem_days < req.days_count:
                     messages.error(
                         request,
-                        f"有給残日数（{selected_emp.remaining_paid_leave}日）が不足しています。",
+                        f"有給残日数（{rem_days}日）が不足しています。",
                     )
                 else:
                     req.save()
