@@ -11,21 +11,21 @@ from .forms import (
     AdvancePaymentForm,
     EmployeeDocumentForm,
 )
-from .services import sync_statutory_paid_leave, consume_paid_leave
+from .services import sync_statutory_paid_leave, recalculate_leave_usage
 
 
 def _build_employee_leave_stats(emp):
     if not emp:
-        return {"total_granted": 0, "total_used": 0, "remaining": 0}
+        return {"total_granted": 0.0, "total_used": 0.0, "remaining": 0.0}
+
     grants = list(PaidLeaveGrant.objects.filter(employee=emp))
     total_granted = round(sum(float(g.granted_days or 0) for g in grants), 2)
-    total_remaining = round(sum(float(g.remaining_days) for g in grants), 2)
-    total_used = round(max(0.0, total_granted - total_remaining), 2)
-    remaining_val = getattr(emp, "remaining_paid_leave", total_remaining)
+    total_used = round(sum(float(g.used_days or 0) for g in grants), 2)
+    remaining = float(getattr(emp, "remaining_paid_leave", 0.0) or 0.0)
     return {
         "total_granted": total_granted,
         "total_used": total_used,
-        "remaining": remaining_val,
+        "remaining": round(remaining, 2),
     }
 
 
@@ -38,6 +38,15 @@ def _parse_date_or_none(value):
         return datetime.strptime(str(value).strip(), "%Y-%m-%d").date()
     except ValueError:
         return None
+
+
+def _calc_leave_days(leave_req) -> float:
+    if hasattr(leave_req, "days_needed"):
+        return float(leave_req.days_needed)
+    leave_type = (getattr(leave_req, "leave_type", "") or "").lower()
+    if leave_type in ("am", "pm", "half"):
+        return 0.5
+    return 1.0
 
 
 @login_required(login_url="login")
@@ -71,8 +80,7 @@ def admin_dashboard(request):
                     f"{emp.full_name} を登録し、法定有給を自動計算しました。",
                 )
                 return redirect(f"/portal/?emp_id={emp.pk}")
-            else:
-                messages.error(request, "社員登録の入力内容を確認してください。")
+            messages.error(request, "社員登録の入力内容を確認してください。")
         elif action == "upload_doc" and selected_emp:
             doc_form = EmployeeDocumentForm(request.POST, request.FILES)
             if doc_form.is_valid():
@@ -103,18 +111,13 @@ def new_employee(request):
         if form.is_valid():
             emp = form.save()
             sync_statutory_paid_leave(emp)
-            rem = getattr(
-                emp,
-                "remaining_paid_leave",
-                _build_employee_leave_stats(emp)["remaining"],
-            )
+            stats = _build_employee_leave_stats(emp)
             messages.success(
                 request,
-                f"{emp.full_name} さんを登録しました（有給残：{rem}日）。",
+                f"{emp.full_name} さんを登録しました（有給残：{stats['remaining']}日）。",
             )
             return redirect(f"/portal/?emp_id={emp.pk}")
-        else:
-            messages.error(request, "入力内容を確認してください。")
+        messages.error(request, "入力内容を確認してください。")
     else:
         form = EmployeeForm(initial={"hire_date": timezone.localdate()})
 
@@ -134,15 +137,13 @@ def update_leave_status(request, req_id, new_status):
     leave_req = get_object_or_404(LeaveRequest, pk=req_id)
     if leave_req.status == "pending" and new_status in ("approved", "rejected"):
         leave_req.status = new_status
-        leave_req.reviewed_at = timezone.now()
-        leave_req.reviewed_by = request.user.username
-        leave_req.save()
+        leave_req.save(update_fields=["status", "updated_at"])
         if new_status == "approved":
-            days_val = leave_req.days_count or 1
-            consume_paid_leave(leave_req.employee, days_val)
+            recalculate_leave_usage(leave_req.employee)
+            days_val = _calc_leave_days(leave_req)
             messages.success(
                 request,
-                f"有給申請を承認し、{days_val}日を消化しました。",
+                f"有給申請を承認し、{days_val}日を消化計算に反映しました。",
             )
         else:
             messages.info(request, "有給申請を却下しました。")
@@ -154,8 +155,7 @@ def update_advance_status(request, adv_id, new_status):
     adv = get_object_or_404(AdvancePayment, pk=adv_id)
     if new_status in ("approved", "rejected", "paid"):
         adv.status = new_status
-        adv.processed_at = timezone.now()
-        adv.save()
+        adv.save(update_fields=["status", "updated_at"])
         messages.success(
             request,
             f"前払い申請のステータスを「{adv.get_status_display()}」に更新しました。",
@@ -165,14 +165,15 @@ def update_advance_status(request, adv_id, new_status):
 
 @login_required(login_url="login")
 def employee_portal(request):
-    employees = Employee.objects.filter(status="active").order_by("employee_code")
+    employees = Employee.objects.all().order_by("employee_code")
     emp_id = request.GET.get("emp_id") or request.POST.get("emp_id")
     menu = request.GET.get("menu") or request.POST.get("menu") or ""
 
     selected_emp = None
     if emp_id:
-        # 休職・退職に変更した直後も選択表示が切れないよう pk で取得
         selected_emp = Employee.objects.filter(pk=emp_id).first()
+    if not selected_emp and request.method == "GET":
+        selected_emp = employees.first()
 
     today = timezone.localdate()
 
@@ -191,20 +192,16 @@ def employee_portal(request):
     if request.method == "POST":
         if not selected_emp:
             messages.error(request, "対象者を選択してください。")
-            return redirect("employee_portal")
+            return redirect("/portal/")
 
         if menu == "leave":
             leave_form = LeaveRequestForm(request.POST)
             if leave_form.is_valid():
                 req = leave_form.save(commit=False)
                 req.employee = selected_emp
-                req.days_count = 1
-                rem_days = getattr(
-                    selected_emp,
-                    "remaining_paid_leave",
-                    _build_employee_leave_stats(selected_emp)["remaining"],
-                )
-                if rem_days < req.days_count:
+                days_needed = _calc_leave_days(req)
+                rem_days = float(_build_employee_leave_stats(selected_emp)["remaining"] or 0)
+                if rem_days < days_needed:
                     messages.error(
                         request,
                         f"有給残日数（{rem_days}日）が不足しています。",
@@ -250,12 +247,12 @@ def employee_portal(request):
                 weekly_days_raw = (request.POST.get("weekly_work_days") or "").strip()
                 if weekly_days_raw != "":
                     try:
-                        selected_emp.weekly_work_days = int(float(weekly_days_raw))
+                        selected_emp.weekly_work_days = max(1, min(7, int(float(weekly_days_raw))))
                     except ValueError:
                         pass
 
                 status_val = (request.POST.get("status") or "").strip()
-                if status_val in ("active", "inactive"):
+                if status_val in ("active", "leave", "retired"):
                     selected_emp.status = status_val
 
                 selected_emp.phone = (request.POST.get("phone") or "").strip()
@@ -272,10 +269,7 @@ def employee_portal(request):
                 selected_emp.memo = (request.POST.get("memo") or "").strip()
                 selected_emp.save()
 
-                try:
-                    sync_statutory_paid_leave(selected_emp)
-                except Exception:
-                    pass
+                sync_statutory_paid_leave(selected_emp)
 
                 messages.success(request, f"{selected_emp.full_name} の社員情報を更新しました。")
                 return redirect(f"/portal/?emp_id={selected_emp.pk}")

@@ -80,7 +80,6 @@
   </style>
 </head>
 <body class="bg-light">
-  <!-- トップヘッダー：一番左にロゴ＋「和大サポート スタッフ管理」、右端に「新規入社」 -->
   <nav class="navbar bg-white border-bottom sticky-top shadow-sm">
     <div class="container-fluid px-3 px-md-4 d-flex justify-content-between align-items-center flex-nowrap gap-2">
       <a href="{% url 'employee_portal' %}" class="navbar-brand d-flex align-items-center gap-2 m-0 py-1 text-decoration-none">
@@ -101,17 +100,19 @@
     <div class="row justify-content-center">
       <div class="col-12 col-lg-8">
 
-        <!-- メッセージ -->
         {% if messages %}
           {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {% if message.tags == 'error' %}
+              <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {% else %}
+              <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {% endif %}
               {{ message }}
               <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
           {% endfor %}
         {% endif %}
 
-        <!-- 1. 全従業員リスト（縦スクロールでタップ切り替え） -->
         <div class="card shadow-sm border-0 mb-3">
           <div class="card-body p-3">
             <div class="d-flex justify-content-between align-items-center mb-2">
@@ -143,12 +144,13 @@
         </div>
 
         {% if selected_emp %}
-          <!-- 2. 選んだ従業員の画面（詳細情報 + 申請・訂正ボタン） -->
           <div class="card shadow-sm border-0 mb-3">
             <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
               <div>
                 <span class="badge bg-primary me-1">{{ selected_emp.employee_code }}</span>
-                <span class="badge bg-success">{{ selected_emp.get_status_display }}</span>
+                <span class="badge {% if selected_emp.status == 'active' %}bg-success{% else %}bg-secondary{% endif %}">
+                  {{ selected_emp.get_status_display }}
+                </span>
                 <h5 class="fw-bold mt-1 mb-0">
                   {{ selected_emp.full_name }}
                   {% if selected_emp.kana_name %}
@@ -204,7 +206,6 @@
 
               <hr>
 
-              <!-- 選んだ従業員の申請・訂正ボタン -->
               <div class="row g-2">
                 <div class="col-12 col-sm-4 d-grid">
                   <a href="?emp_id={{ selected_emp.pk }}&menu=leave#apply-form-area"
@@ -228,7 +229,6 @@
             </div>
           </div>
 
-          <!-- 3. 申請・情報訂正フォームエリア -->
           <div id="apply-form-area">
             {% if menu == "leave" %}
               <div class="card shadow-sm border-primary mb-3">
@@ -336,7 +336,8 @@
                         <label class="form-label fw-bold">在籍状況</label>
                         <select name="status" class="form-select">
                           <option value="active" {% if selected_emp.status == 'active' %}selected{% endif %}>在籍中</option>
-                          <option value="inactive" {% if selected_emp.status == 'inactive' %}selected{% endif %}>休職・退職</option>
+                          <option value="leave" {% if selected_emp.status == 'leave' %}selected{% endif %}>休職中</option>
+                          <option value="retired" {% if selected_emp.status == 'retired' %}selected{% endif %}>退職済</option>
                         </select>
                       </div>
                       <div class="col-12 col-sm-4">
@@ -364,7 +365,6 @@
             {% endif %}
           </div>
 
-          <!-- 4. 各種履歴・書類（承認／却下ボタン付き） -->
           <div class="card shadow-sm border-0 mb-3">
             <div class="card-header bg-white fw-bold">有給申請履歴</div>
             <div class="card-body p-3">
@@ -441,7 +441,12 @@
           </div>
 
           <div class="card shadow-sm border-0 mb-3">
-            <div class="card-header bg-white fw-bold">有給付与履歴</div>
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+              <span class="fw-bold">有給付与履歴</span>
+              <a href="{% url 'recalculate_leave' selected_emp.pk %}" class="btn btn-sm btn-outline-primary">
+                有給再計算
+              </a>
+            </div>
             <div class="card-body p-3">
               {% if leave_grants %}
                 <div class="list-group list-group-flush">
@@ -449,7 +454,7 @@
                     <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
                       <div>
                         <div class="fw-bold">付与日：{{ g.grant_date }}（期限：{{ g.expiry_date }}）</div>
-                        <div class="small text-muted">付与：{{ g.granted_days }}日 / 残：{{ g.remaining_days }}日</div>
+                        <div class="small text-muted">付与：{{ g.granted_days }}日 / 消化：{{ g.used_days }}日 / 残：{{ g.remaining_days }}日</div>
                       </div>
                     </div>
                   {% endfor %}
@@ -494,17 +499,14 @@
         } catch (e) {}
       }
 
-      // フォーム送信直前のスクロール位置を保存
       document.querySelectorAll("form").forEach(function (form) {
         form.addEventListener("submit", saveScrollY);
       });
 
-      // 承認・却下ボタン押下直前のスクロール位置を保存
       document.querySelectorAll(".js-keep-scroll").forEach(function (el) {
         el.addEventListener("click", saveScrollY);
       });
 
-      // ページ表示時に保存されたスクロール位置へ戻す
       window.addEventListener("DOMContentLoaded", function () {
         let savedY = null;
         try {

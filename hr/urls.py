@@ -17,6 +17,14 @@ urlpatterns = [
     path("new/", views.new_employee, name="new_employee"),
     path("dashboard/", views.admin_dashboard, name="admin_dashboard"),
     path("recalculate/<int:emp_id>/", views.recalculate_leave, name="recalculate_leave"),
-    path("leave/<int:req_id>/<str:new_status>/", views.update_leave_status, name="update_leave_status"),
-    path("advance/<int:adv_id>/<str:new_status>/", views.update_advance_status, name="update_advance_status"),
+    path(
+        "leave/<int:req_id>/<str:new_status>/",
+        views.update_leave_status,
+        name="update_leave_status",
+    ),
+    path(
+        "advance/<int:adv_id>/<str:new_status>/",
+        views.update_advance_status,
+        name="update_advance_status",
+    ),
 ]
