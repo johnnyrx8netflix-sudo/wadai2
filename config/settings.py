@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-0610@bo87$+&5n6zh8wkbhk0mlh(l^+-_as-igc@k6o0n)td6l
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["wadai2.onrender.com", "localhost", "127.0.0.1"]
 
 
 # Application definition
