@@ -1,0 +1,27 @@
+{% extends "staff_hub/_base_hub.html" %}
+{% block content %}
+<div class="card">
+  {% if apps %}
+  <table>
+    <thead>
+      <tr><th>申請日</th><th>社員番号</th><th>氏名</th><th>派遣先</th><th>申請金額</th><th>希望日</th><th>理由</th></tr>
+    </thead>
+    <tbody>
+      {% for a in apps %}
+      <tr>
+        <td>{{ a.created_at|date:"Y/m/d" }}</td>
+        <td>{{ a.employee.employee_no }}</td>
+        <td><a class="emp-link" href="{% url 'staff_hub:employee_detail' a.employee.pk %}">{{ a.employee.name }}</a></td>
+        <td>{{ a.employee.client_company.name|default:"未設定" }}</td>
+        <td>{{ a.amount }}円</td>
+        <td>{{ a.pay_date }}</td>
+        <td>{{ a.reason|default:"-" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">前払い申請データはまだありません。従業員詳細画面から登録できます。</div>
+  {% endif %}
+</div>
+{% endblock %}

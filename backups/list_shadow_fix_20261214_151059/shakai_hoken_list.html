@@ -1,0 +1,40 @@
+{% extends "staff_hub/_base_hub.html" %}
+{% block content %}
+<style id="wadaiListCardShadow">
+  .card {
+    background: var(--surface, #ffffff) !important;
+    border: 1px solid var(--border, #e2e8f0) !important;
+    border-radius: 14px !important;
+    box-shadow: 10px 14px 28px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.12) !important;
+  }
+</style>
+
+<div class="card">
+  {% if employees %}
+  <table>
+    <thead>
+      <tr><th>社員番号</th><th>氏名</th><th>派遣先</th><th>加入状況</th><th>資格取得日</th></tr>
+    </thead>
+    <tbody>
+      {% for e in employees %}
+      <tr>
+        <td>{{ e.employee_no }}</td>
+        <td><a class="emp-link" href="{% url 'staff_hub:employee_detail' e.pk %}">{{ e.name }}</a></td>
+        <td>{{ e.client_company.name|default:"未設定" }}</td>
+        <td>
+          {% if e.shakai_hoken %}
+            <span class="badge badge-on">加入中</span>
+          {% else %}
+            <span class="badge badge-off">未加入</span>
+          {% endif %}
+        </td>
+        <td>{{ e.shakai_hoken_date|default:"-" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">従業員データがありません。</div>
+  {% endif %}
+</div>
+{% endblock %}

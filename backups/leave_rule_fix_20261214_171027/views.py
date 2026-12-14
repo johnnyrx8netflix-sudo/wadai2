@@ -1,0 +1,318 @@
+from decimal import Decimal
+from django.views.decorators.http import require_POST
+from django.utils import timezone
+from datetime import date
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required, user_passes_test
+from django.contrib.auth.hashers import make_password
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from .forms import (
+    ClientCompanyForm,
+    EmployeeForm,
+    DocumentFileForm,
+    LeaveApplicationForm,
+    AdvanceApplicationForm,
+    PinInputForm,
+)
+from .models import ClientCompany, Employee, DocumentFile, AdminPin, LeaveApplication, AdvanceApplication
+
+
+def is_owner_admin(user):
+    return user.is_authenticated and user.is_superuser
+
+
+@login_required
+def employee_list(request):
+    employees = Employee.objects.select_related("client_company").all()
+    return render(request, "staff_hub/employee_list.html", {"employees": employees})
+
+
+@login_required
+def employee_create(request):
+    if request.method == "POST":
+        form = EmployeeForm(request.POST)
+        if form.is_valid():
+            emp = form.save()
+            messages.success(request, f"{emp.name} さんを登録しました。")
+            return redirect("staff_hub:employee_detail", pk=emp.pk)
+    else:
+        form = EmployeeForm(initial={"hire_date": date.today()})
+    return render(request, "staff_hub/employee_form.html", {"form": form, "title": "新規入社"})
+
+
+@login_required
+def employee_detail(request, pk):
+    emp = get_object_or_404(Employee.objects.select_related("client_company"), pk=pk)
+
+    if request.method == "POST" and "save_doc" in request.POST:
+        kind = request.POST.get("doc_kind")
+        existing = DocumentFile.objects.filter(employee=emp, doc_kind=kind).first()
+        doc_form = DocumentFileForm(request.POST, request.FILES, instance=existing)
+        if doc_form.is_valid():
+            doc = doc_form.save(commit=False)
+            doc.employee = emp
+            doc.save()
+            messages.success(request, f"{doc.get_doc_kind_display()} を保存・差し替えしました。")
+            return redirect("staff_hub:employee_detail", pk=emp.pk)
+    else:
+        doc_form = DocumentFileForm()
+
+    if request.method == "POST" and "save_leave" in request.POST:
+        leave_form = LeaveApplicationForm(request.POST)
+        if leave_form.is_valid():
+            app_obj = leave_form.save(commit=False)
+            app_obj.employee = emp
+            if app_obj.days > emp.remaining_leave_days:
+                messages.error(request, "残有給日数を超えています。")
+            else:
+                app_obj.save()
+                emp.leave_used += app_obj.days
+                emp.save(update_fields=["leave_used"])
+                messages.success(request, "有給申請を登録しました。")
+                return redirect("staff_hub:employee_detail", pk=emp.pk)
+    else:
+        leave_form = LeaveApplicationForm(initial={"start_date": date.today(), "end_date": date.today()})
+
+    if request.method == "POST" and "save_advance" in request.POST:
+        adv_form = AdvanceApplicationForm(request.POST)
+        if adv_form.is_valid():
+            adv_obj = adv_form.save(commit=False)
+            adv_obj.employee = emp
+            adv_obj.save()
+            messages.success(request, f"{adv_obj.amount:,}円 の前払い申請を登録しました。")
+            return redirect("staff_hub:employee_detail", pk=emp.pk)
+    else:
+        adv_form = AdvanceApplicationForm()
+
+    session_key = f"pin_ok_emp_{emp.pk}"
+    can_access_mynumber = is_owner_admin(request.user)
+    is_unlocked = can_access_mynumber and bool(request.session.get(session_key, False))
+    pin_form = PinInputForm()
+
+    if request.method == "POST" and "unlock_pin" in request.POST:
+        if not can_access_mynumber:
+            messages.error(request, "閲覧権限がありません。")
+        else:
+            pin_form = PinInputForm(request.POST)
+            if pin_form.is_valid():
+                pin_obj = AdminPin.objects.filter(user=request.user).first()
+                if pin_obj and pin_obj.verify_pin(pin_form.cleaned_data["pin"]):
+                    request.session[session_key] = True
+                    is_unlocked = True
+                    messages.success(request, "暗証番号を確認しました。")
+                else:
+                    messages.error(request, "暗証番号が違います。")
+    elif request.method == "POST" and "lock_pin" in request.POST:
+        request.session[session_key] = False
+        is_unlocked = False
+
+    return render(
+        request,
+        "staff_hub/employee_detail.html",
+        {
+            "emp": emp,
+            "total_leave_days": emp.statutory_total_days(),
+            "remaining_leave_days": emp.remaining_leave_days,
+            "doc_form": doc_form,
+            "leave_form": leave_form,
+            "adv_form": adv_form,
+            "pin_form": pin_form,
+            "docs": emp.docs.all(),
+            "leave_apps": emp.leave_apps.all()[:10],
+            "advance_apps": emp.advance_apps.all()[:10],
+            "can_access_mynumber": can_access_mynumber,
+            "is_unlocked": is_unlocked,
+        },
+    )
+
+
+@login_required
+def employee_edit(request, pk):
+    emp = get_object_or_404(Employee, pk=pk)
+    if request.method == "POST":
+        post_data = request.POST.copy()
+        if not post_data.get("hire_date") and emp.hire_date:
+            post_data["hire_date"] = emp.hire_date.isoformat()
+        if not post_data.get("weekly_days"):
+            post_data["weekly_days"] = str(emp.weekly_days or 5)
+        if not post_data.get("leave_adjust"):
+            post_data["leave_adjust"] = str(emp.leave_adjust if emp.leave_adjust is not None else "0.0")
+        if not post_data.get("nationality"):
+            post_data["nationality"] = emp.nationality or "日本"
+
+        form = EmployeeForm(post_data, request.FILES, instance=emp)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "情報を訂正しました。")
+            return HttpResponse("""<!doctype html>
+<html><head><meta charset="utf-8"><script>
+(function(){
+  try {
+    if (window.opener && !window.opener.closed) {
+      window.opener.location.reload();
+      window.close();
+      return;
+    }
+  } catch (e) {}
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.location.reload();
+      return;
+    }
+  } catch (e) {}
+  window.location.replace("/hub/employees/");
+})();
+</script></head><body></body></html>""")
+        else:
+            err_items = []
+            for fname, errs in form.errors.items():
+                label = form.fields[fname].label if fname in form.fields else fname
+                err_items.append(f"{label}: {errs.as_text().replace('*', '').strip()}")
+            messages.error(request, "保存できませんでした: " + " / ".join(err_items))
+    else:
+        form = EmployeeForm(instance=emp)
+    return render(request, "staff_hub/employee_form.html", {"form": form, "emp": emp, "title": "情報訂正"})
+
+
+@login_required
+def employee_quit(request, pk):
+    emp = get_object_or_404(Employee, pk=pk)
+    if request.method == "POST":
+        emp.status = "retired"
+        emp.quit_date = date.today()
+        emp.save(update_fields=["status", "quit_date"])
+        messages.success(request, f"{emp.name} さんを退社処理しました。")
+    return redirect("staff_hub:employee_detail", pk=emp.pk)
+
+
+@login_required
+def client_list(request):
+    edit_id = request.POST.get("edit_id") or request.GET.get("edit")
+    editing_client = None
+    if edit_id:
+        editing_client = get_object_or_404(ClientCompany, pk=edit_id)
+
+    if request.method == "POST":
+        form = ClientCompanyForm(request.POST, instance=editing_client)
+        if form.is_valid():
+            form.save()
+            if editing_client:
+                messages.success(request, f"派遣先「{editing_client.name}」を更新しました。")
+            else:
+                messages.success(request, "派遣先会社を登録しました。")
+            return redirect("staff_hub:client_list")
+    else:
+        form = ClientCompanyForm(instance=editing_client)
+
+    return render(
+        request,
+        "staff_hub/client_list.html",
+        {
+            "form": form,
+            "clients": ClientCompany.objects.all(),
+            "editing_client": editing_client,
+        },
+    )
+
+
+@login_required
+@user_passes_test(is_owner_admin)
+def pin_setup(request):
+    if request.method == "POST":
+        form = PinInputForm(request.POST)
+        if form.is_valid():
+            raw = form.cleaned_data["pin"]
+            obj, _ = AdminPin.objects.get_or_create(
+                user=request.user,
+                defaults={"pin_hash": make_password(raw)},
+            )
+            obj.set_pin(raw)
+            obj.save()
+            messages.success(request, "マイナンバー用の暗証番号を設定しました。")
+            return redirect("staff_hub:employee_list")
+    else:
+        form = PinInputForm()
+    return render(request, "staff_hub/pin_setup.html", {"form": form})
+
+@login_required
+def leave_list(request):
+    apps = LeaveApplication.objects.select_related("employee", "employee__client_company").order_by("-created_at")
+    return render(request, "staff_hub/leave_list.html", {"apps": apps, "active_menu": "leave", "page_title": "有給申請一覧", "page_desc": "従業員の有給休暇申請履歴を確認できます。"})
+
+
+@login_required
+def advance_list(request):
+    apps = AdvanceApplication.objects.select_related("employee", "employee__client_company").order_by("-created_at")
+    return render(request, "staff_hub/advance_list.html", {"apps": apps, "active_menu": "advance", "page_title": "前払い申請一覧", "page_desc": "従業員の前払い申請履歴を確認できます。"})
+
+
+@login_required
+def shakai_hoken_list(request):
+    employees = Employee.objects.select_related("client_company").order_by("employee_no")
+    return render(request, "staff_hub/shakai_hoken_list.html", {"employees": employees, "active_menu": "shakai", "page_title": "社会保険申請", "page_desc": "健康保険・厚生年金の加入状況と資格取得日を確認できます。"})
+
+
+@login_required
+def koyo_hoken_list(request):
+    employees = Employee.objects.select_related("client_company").order_by("employee_no")
+    return render(request, "staff_hub/koyo_hoken_list.html", {"employees": employees, "active_menu": "koyo", "page_title": "雇用保険申請", "page_desc": "雇用保険の加入状況・資格取得日・被保険者番号を確認できます。"})
+
+
+@login_required
+@require_POST
+def approve_leave(request, pk):
+    app_obj = get_object_or_404(LeaveApplication.objects.select_related("employee"), pk=pk)
+    if app_obj.status != "approved":
+        emp = app_obj.employee
+        days = app_obj.days or Decimal("0.0")
+        app_obj.status = "approved"
+        app_obj.approved_at = timezone.now()
+        app_obj.save(update_fields=["status", "approved_at"])
+        if days > 0:
+            emp.leave_used = ((emp.leave_used or Decimal("0.0")) + Decimal(str(days))).quantize(Decimal("0.1"))
+            emp.save(update_fields=["leave_used"])
+        messages.success(request, f"{emp.name} さんの有給申請（{days}日）を承認し、消化日数に反映しました。")
+    return redirect("staff_hub:leave_list")
+
+
+@login_required
+@require_POST
+def approve_advance(request, pk):
+    app_obj = get_object_or_404(AdvanceApplication, pk=pk)
+    if app_obj.status != "approved":
+        app_obj.status = "approved"
+        app_obj.approved_at = timezone.now()
+        app_obj.save(update_fields=["status", "approved_at"])
+        messages.success(request, f"{app_obj.employee.name} さんの前払い申請（{app_obj.amount}円）を承認しました。")
+    return redirect("staff_hub:advance_list")
+
+
+@login_required
+@require_POST
+def cancel_leave(request, pk):
+    app_obj = get_object_or_404(LeaveApplication.objects.select_related("employee"), pk=pk)
+    emp = app_obj.employee
+    emp_name = emp.name
+    days = app_obj.days or Decimal("0.0")
+    app_obj.delete()
+    if days > 0:
+        current_used = emp.leave_used or Decimal("0.0")
+        restored = current_used - Decimal(str(days))
+        if restored < Decimal("0.0"):
+            restored = Decimal("0.0")
+        emp.leave_used = restored.quantize(Decimal("0.1"))
+        emp.save(update_fields=["leave_used"])
+    messages.info(request, f"{emp_name} さんの有給申請（{days}日）をキャンセルし、消化日数も元に戻しました。")
+    return redirect("staff_hub:leave_list")
+
+
+@login_required
+@require_POST
+def cancel_advance(request, pk):
+    app_obj = get_object_or_404(AdvanceApplication, pk=pk)
+    emp_name = app_obj.employee.name
+    amount = app_obj.amount
+    app_obj.delete()
+    messages.info(request, f"{emp_name} さんの前払い申請（{amount}円）をキャンセルして削除しました。")
+    return redirect("staff_hub:advance_list")

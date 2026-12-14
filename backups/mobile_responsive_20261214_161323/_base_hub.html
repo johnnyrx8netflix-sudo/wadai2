@@ -1,0 +1,548 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }} | WADAI SUPPORT</title>
+  <style>
+:root{--bg:#f1f5f9;--surface:#fff;--surface-alt:#f8fafc;--border:#e2e8f0;--border-strong:#cbd5e1;--text:#0f172a;--sub:#475569;--muted:#64748b;--primary:#2563eb;--primary-soft:#eff6ff;--sidebar-w:248px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;background:var(--bg);color:var(--text)}
+.shell,.layout{display:flex;min-height:100vh}
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto;z-index:30}
+.side-head{padding:16px;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);padding:0;margin:0;border:none}
+.logo-box{width:40px;height:40px;display:grid;place-items:center;flex-shrink:0}
+.logo-box img{width:38px;height:38px;object-fit:contain;display:block}
+.brand-name,.brand-title{font-size:14px;font-weight:800;line-height:1.2;letter-spacing:0.02em}
+.brand-sub{font-size:11px;color:var(--muted);font-weight:600;line-height:1.2}
+.side-nav{padding:14px 12px;flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.nav-list,.nav-sec{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;border:none}
+.nav-sec + .nav-sec{padding-top:14px;border-top:1px solid var(--border)}
+.nav-title{font-size:11px;font-weight:700;color:var(--muted);padding:8px 10px 4px}
+.nav-link{display:block;padding:9px 12px;border-radius:9px;text-decoration:none;color:var(--sub);font-size:13.5px;font-weight:600;line-height:1.35;border:1px solid transparent}
+.nav-link:hover{background:var(--surface-alt);color:var(--text)}
+.nav-link.active{background:var(--primary-soft);color:var(--primary);border:1px solid #bfdbfe;font-weight:700}
+.side-foot{padding:12px 14px;border-top:1px solid var(--border);background:var(--surface-alt);font-size:12px;color:var(--sub);line-height:1.5;margin:0;border-radius:0}
+.main-col{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column}
+
+    .topbar{height:56px;background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;font-size:13px;color:var(--muted);position:sticky;top:0;z-index:20}
+    .topbar strong{color:var(--text);margin-left:4px}
+    .container{padding:24px 28px;max-width:1180px;width:100%}
+    .page-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+    .eyebrow{font-size:12px;color:var(--muted);margin-bottom:4px}
+    h1{margin:0 0 6px;font-size:26px;line-height:1.25}
+    .desc{margin:0;color:var(--muted);font-size:14px}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;font-size:13px;font-weight:600}
+    .btn:hover{background:var(--surface-alt)}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--border)}
+    th{background:var(--surface-alt);color:var(--muted);font-size:12px;font-weight:600}
+    tr:last-child td{border-bottom:none}
+    .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600}
+    .badge-on{background:#dcfce7;color:#166534}
+    .badge-off{background:#f1f5f9;color:#475569}
+    .empty{padding:32px;text-align:center;color:var(--muted)}
+    a.emp-link{color:var(--primary);font-weight:600;text-decoration:none}
+  </style>
+
+<style id="wadaiGlobalCalAndDepth">
+  body { background: var(--bg, #f1f5f9) !important; color: var(--text); }
+  .shell,
+  .layout,
+  .main-col {
+    background: var(--bg, #f1f5f9) !important;
+  }
+  .main-col .container {
+    background: transparent !important;
+  }
+  .main-col .eyebrow,
+  .main-col .desc {
+    color: var(--muted, #64748b) !important;
+  }
+  .main-col h1 {
+    color: var(--text, #0f172a) !important;
+  }
+  .card {
+    position: relative;
+    z-index: 10;
+    background: #ffffff !important;
+    color: var(--text) !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow:
+      0 25px 60px -12px rgba(0, 0, 0, 0.72),
+      0 10px 24px -6px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  }
+  .wadai-date-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .wadai-date-text {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .wadai-date-text:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  .wadai-date-text::placeholder {
+    color: #cbd5e1;
+  }
+  .wadai-date-btn {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .wadai-date-btn:hover {
+    background: var(--primary-soft);
+    border-color: #93c5fd;
+    color: var(--primary);
+  }
+  .wadai-cal-popover {
+    position: fixed;
+    z-index: 9999;
+    width: 300px;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+    padding: 14px;
+    display: none;
+  }
+  .wadai-cal-popover.is-open {
+    display: block;
+  }
+  .wadai-cal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .wadai-cal-selects {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    justify-content: center;
+  }
+  .wadai-cal-selects select {
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .wadai-cal-nav {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wadai-cal-nav:hover {
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  .wadai-cal-wk {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+  .wadai-cal-wk div:first-child { color: #dc2626; }
+  .wadai-cal-wk div:last-child { color: #2563eb; }
+  .wadai-cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .wadai-cal-day {
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .wadai-cal-day:hover:not(:disabled) {
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  .wadai-cal-day.is-today {
+    border: 1.5px solid #2563eb;
+    font-weight: 800;
+  }
+  .wadai-cal-day.is-selected {
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 800;
+  }
+  .wadai-cal-day:disabled {
+    opacity: 0.2;
+    cursor: default;
+  }
+  .wadai-cal-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    gap: 8px;
+  }
+  .wadai-cal-foot button {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wadai-cal-foot .btn-today {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #2563eb;
+  }
+</style>
+
+</head>
+<body>
+{% with url_name=request.resolver_match.url_name %}
+<div class="shell">
+  <aside class="sidebar">
+    <div>
+      <div class="side-head">
+        <a href="{% url 'staff_hub:employee_list' %}" class="brand">
+          <div class="logo-box">
+            <img src="{% static 'img/logo.png' %}" alt="WADAI SUPPORT" onerror="this.style.display='none';document.getElementById('svgLogo').style.display='block';">
+            <svg id="svgLogo" style="display:none;width:36px;height:36px" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#2563eb" stroke-width="2.5" fill="#eff6ff"/><path d="M9 13L14 27L20 16L26 27L31 13" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <div class="brand-name">WADAI SUPPORT</div>
+            <div class="brand-sub">管理画面</div>
+          </div>
+        </a>
+      </div>
+      <nav class="side-nav">
+        <div class="nav-sec">
+          <a href="{% url 'staff_hub:employee_list' %}" class="nav-link{% if active_menu == 'employees' or url_name == 'employee_list' or url_name == 'index' %} active{% endif %}">従業員一覧</a>
+          <a href="{% url 'staff_hub:leave_list' %}" class="nav-link{% if active_menu == 'leave' or url_name == 'leave_list' %} active{% endif %}">有給申請一覧</a>
+          <a href="{% url 'staff_hub:advance_list' %}" class="nav-link{% if active_menu == 'advance' or url_name == 'advance_list' %} active{% endif %}">前払い申請一覧</a>
+          <a href="{% url 'staff_hub:shakai_hoken_list' %}" class="nav-link{% if active_menu == 'shakai' or url_name == 'shakai_hoken_list' %} active{% endif %}">社会保険申請</a>
+          <a href="{% url 'staff_hub:koyo_hoken_list' %}" class="nav-link{% if active_menu == 'koyo' or url_name == 'koyo_hoken_list' %} active{% endif %}">雇用保険申請</a>
+        </div>
+        <div class="nav-sec">
+          <a href="{% url 'staff_hub:client_list' %}" class="nav-link{% if active_menu == 'clients' or url_name == 'client_list' %} active{% endif %}">派遣先追加・編集</a>
+          <div class="nav-title">設定</div>
+          <a href="{% url 'staff_hub:pin_setup' %}" class="nav-link{% if active_menu == 'pin' or url_name == 'pin_setup' %} active{% endif %}" style="padding-left:20px;">暗証番号設定</a>
+        </div>
+      </nav>
+    </div>
+    <div class="side-foot">従業員データは安全に管理されています</div>
+  </aside>
+  <div class="main-col">
+    <div class="topbar">ワークスペース / <strong>{{ page_title }}</strong></div>
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">管理ワークスペース</div>
+          <h1>{{ page_title }}</h1>
+          <p class="desc">{{ page_desc }}</p>
+        </div>
+        <a href="{% url 'staff_hub:employee_list' %}" class="btn">従業員一覧へ戻る</a>
+      </div>
+      {% block content %}<style id="wadaiListCardShadow">
+  .card,
+  .card * {
+    --wadai-shadow: 12px 16px 32px rgba(15, 23, 42, 0.24), 0 4px 14px rgba(15, 23, 42, 0.14);
+  }
+  .card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 12px 16px 32px rgba(15, 23, 42, 0.24), 0 4px 14px rgba(15, 23, 42, 0.14) !important;
+  }
+</style>
+
+<style id="wadaiGlobalListUnifiedStyle">
+  .card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 12px 16px 32px rgba(15, 23, 42, 0.22), 0 4px 14px rgba(15, 23, 42, 0.12) !important;
+  }
+  .card table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .card thead th {
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+  }
+  .card tbody td {
+    padding: 12px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  .card tbody tr:hover {
+    background: #f8fafc;
+  }
+  .card tbody tr:last-child td {
+    border-bottom: none;
+  }
+</style>
+
+{% endblock %}
+    </div>
+  </div>
+</div>
+{% endwith %}
+
+<div id="wadaiCalPopover" class="wadai-cal-popover" onclick="event.stopPropagation()">
+  <div class="wadai-cal-top">
+    <button type="button" class="wadai-cal-nav" id="wadaiCalPrev">‹</button>
+    <div class="wadai-cal-selects">
+      <select id="wadaiCalYear"></select>
+      <select id="wadaiCalMonth"></select>
+    </div>
+    <button type="button" class="wadai-cal-nav" id="wadaiCalNext">›</button>
+  </div>
+  <div class="wadai-cal-wk">
+    <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+  </div>
+  <div id="wadaiCalDays" class="wadai-cal-days"></div>
+  <div class="wadai-cal-foot">
+    <button type="button" class="btn-today" id="wadaiCalToday">今日</button>
+    <div style="display:flex;gap:6px;">
+      <button type="button" id="wadaiCalClear">クリア</button>
+      <button type="button" id="wadaiCalClose">閉じる</button>
+    </div>
+  </div>
+</div>
+<script id="wadaiGlobalCalScript">
+(function() {
+  var targetInput = null;
+  var displayInput = null;
+  var curYear = 2026;
+  var curMonth = 11;
+
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function ensureSelects() {
+    var ys = document.getElementById("wadaiCalYear");
+    var ms = document.getElementById("wadaiCalMonth");
+    if (!ys || ys.options.length > 0) return;
+    for (var y = 1940; y <= 2035; y++) {
+      var op = document.createElement("option");
+      op.value = y;
+      op.textContent = y + "年";
+      ys.appendChild(op);
+    }
+    for (var m = 0; m < 12; m++) {
+      var mop = document.createElement("option");
+      mop.value = m;
+      mop.textContent = (m + 1) + "月";
+      ms.appendChild(mop);
+    }
+  }
+
+  function applyDate(val) {
+    if (!targetInput) return;
+    targetInput.value = val || "";
+    targetInput.dispatchEvent(new Event("change", { bubbles: true }));
+    if (displayInput) {
+      displayInput.value = val ? val.replace(/-/g, "/") : "";
+    }
+  }
+
+  function renderDays() {
+    ensureSelects();
+    var ys = document.getElementById("wadaiCalYear");
+    var ms = document.getElementById("wadaiCalMonth");
+    var grid = document.getElementById("wadaiCalDays");
+    if (!ys || !ms || !grid) return;
+
+    ys.value = curYear;
+    ms.value = curMonth;
+    grid.innerHTML = "";
+
+    var firstDay = new Date(curYear, curMonth, 1).getDay();
+    var totalDays = new Date(curYear, curMonth + 1, 0).getDate();
+    var now = new Date();
+    var todayStr = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+    var selStr = targetInput ? targetInput.value : "";
+
+    for (var i = 0; i < firstDay; i++) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "wadai-cal-day";
+      b.disabled = true;
+      grid.appendChild(b);
+    }
+
+    for (var d = 1; d <= totalDays; d++) {
+      var ds = curYear + "-" + pad2(curMonth + 1) + "-" + pad2(d);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wadai-cal-day";
+      btn.textContent = d;
+      if (ds === todayStr) btn.classList.add("is-today");
+      if (ds === selStr) btn.classList.add("is-selected");
+      btn.setAttribute("data-d", ds);
+      btn.onclick = function() {
+        applyDate(this.getAttribute("data-d"));
+        closePop();
+      };
+      grid.appendChild(btn);
+    }
+  }
+
+  function openPop(anchorEl, inpEl, dispEl) {
+    var pop = document.getElementById("wadaiCalPopover");
+    if (!pop) return;
+    targetInput = inpEl;
+    displayInput = dispEl;
+
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((inpEl.value || "").trim());
+    if (m) {
+      curYear = parseInt(m[1], 10);
+      curMonth = parseInt(m[2], 10) - 1;
+    } else {
+      var now = new Date();
+      curYear = now.getFullYear();
+      curMonth = now.getMonth();
+    }
+
+    renderDays();
+    pop.classList.add("is-open");
+
+    var rect = anchorEl.getBoundingClientRect();
+    var top = rect.bottom + 6;
+    var left = rect.left;
+    var popW = 300;
+    var popH = 330;
+    if (left + popW > window.innerWidth - 12) {
+      left = Math.max(12, window.innerWidth - popW - 12);
+    }
+    if (top + popH > window.innerHeight - 12) {
+      top = Math.max(12, rect.top - popH - 6);
+    }
+    pop.style.top = top + "px";
+    pop.style.left = left + "px";
+  }
+
+  function closePop() {
+    var pop = document.getElementById("wadaiCalPopover");
+    if (pop) pop.classList.remove("is-open");
+  }
+
+  function upgradeDateInputs() {
+    var inputs = document.querySelectorAll('input[type="date"]:not([data-wadai-cal="1"])');
+    inputs.forEach(function(inp) {
+      inp.setAttribute("data-wadai-cal", "1");
+      inp.type = "hidden";
+
+      var wrap = document.createElement("div");
+      wrap.className = "wadai-date-group";
+
+      var disp = document.createElement("input");
+      disp.type = "text";
+      disp.readOnly = true;
+      disp.className = "wadai-date-text";
+      disp.placeholder = "年 / 月 / 日 を選択";
+      if (inp.value) {
+        disp.value = inp.value.replace(/-/g, "/");
+      }
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wadai-date-btn";
+      btn.textContent = "カレンダー";
+
+      disp.onclick = function(e) { e.stopPropagation(); openPop(wrap, inp, disp); };
+      btn.onclick = function(e) { e.stopPropagation(); openPop(wrap, inp, disp); };
+
+      inp.parentNode.insertBefore(wrap, inp.nextSibling);
+      wrap.appendChild(disp);
+      wrap.appendChild(btn);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    upgradeDateInputs();
+
+    document.getElementById("wadaiCalPrev")?.addEventListener("click", function() {
+      curMonth -= 1;
+      if (curMonth < 0) { curMonth = 11; curYear -= 1; }
+      renderDays();
+    });
+    document.getElementById("wadaiCalNext")?.addEventListener("click", function() {
+      curMonth += 1;
+      if (curMonth > 11) { curMonth = 0; curYear += 1; }
+      renderDays();
+    });
+    document.getElementById("wadaiCalYear")?.addEventListener("change", function() {
+      curYear = parseInt(this.value, 10);
+      renderDays();
+    });
+    document.getElementById("wadaiCalMonth")?.addEventListener("change", function() {
+      curMonth = parseInt(this.value, 10);
+      renderDays();
+    });
+    document.getElementById("wadaiCalToday")?.addEventListener("click", function() {
+      var now = new Date();
+      var ds = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+      applyDate(ds);
+      closePop();
+    });
+    document.getElementById("wadaiCalClear")?.addEventListener("click", function() {
+      applyDate("");
+      closePop();
+    });
+    document.getElementById("wadaiCalClose")?.addEventListener("click", closePop);
+    document.addEventListener("click", closePop);
+  });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2048 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title|default:"従業員情報入力" }} | WADAI SUPPORT</title>
+  <style>:root {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-alt: #f8fafc;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --sub: #475569;
+  --muted: #64748b;
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --ok-bg: #f0fdf4;
+  --ok-text: #15803d;
+  --ok-border: #86efac;
+  --danger-bg: #fef2f2;
+  --danger-text: #dc2626;
+  --danger-border: #fecaca;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+
+
+
+
+.brand img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+.topbar {
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.top-left { display: flex; align-items: center; gap: 10px; }
+.burger {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+}
+.crumb { font-size: 13px; color: var(--muted); }
+.crumb strong { color: var(--text); }
+.user-badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.container { max-width: 1360px; width: 100%; margin: 0 auto; padding: 24px; }
+.page-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.eyebrow { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+h1 { margin: 0; font-size: 24px; font-weight: 800; color: var(--text); }
+.desc { margin: 4px 0 0; font-size: 13px; color: var(--sub); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 15px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--primary); color: #ffffff; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-outline { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.btn-outline:hover { background: var(--surface-alt); }
+.btn-danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.search {
+  flex: 1;
+  min-width: 220px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  font-size: 13.5px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.stat {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  text-align: center;
+  background: var(--surface);
+}
+.stat.active { border-color: var(--primary); background: var(--primary-soft); }
+.stat-v { font-size: 21px; font-weight: 800; color: var(--primary); }
+.stat-k { font-size: 12px; font-weight: 700; color: var(--sub); margin-top: 2px; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: #93c5fd;
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+}
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--sub);
+}
+.pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border: 1px solid var(--ok-border);
+}
+.emp-name { margin: 0 0 12px; font-size: 18px; font-weight: 800; color: var(--text); }
+.meta { border-top: 1px solid #f1f5f9; padding-top: 10px; display: grid; gap: 6px; font-size: 13px; }
+.meta-row { display: flex; justify-content: space-between; gap: 8px; }
+.meta-k { color: var(--muted); font-weight: 600; }
+.meta-v { color: var(--text); font-weight: 700; }
+
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; font-weight: 700; }
+.field input, .field select, .field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  font-size: 14px;
+  background: #ffffff;
+}
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.detail-box { padding: 14px 16px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); }
+.detail-k { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.detail-v { font-size: 15px; font-weight: 800; }
+.foot-actions { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px; }
+
+.backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 25; }
+@media (max-width: 1080px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .burger { display: inline-block; }
+  
+  .sidebar.open { left: 0; }
+  .backdrop.open { display: block; }
+  .topbar { padding: 0 14px; }
+  .container { padding: 16px 12px 32px; }
+  h1 { font-size: 20px; }
+  .cards, .form-grid, .detail-grid { grid-template-columns: 1fr; }
+  .actions { width: 100%; }
+  .actions .btn { flex: 1; }
+}    .date-picker-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .date-display {
+      flex: 1;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong, #cbd5e1);
+      font-size: 14px;
+      color: var(--text, #0f172a);
+      background: #ffffff;
+      cursor: pointer;
+    }
+    .date-display:focus {
+      outline: none;
+      border-color: var(--primary, #2563eb);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+    .date-clear-btn {
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong, #cbd5e1);
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .date-clear-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .cal-popup {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      width: 300px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+      padding: 14px;
+      color: #0f172a;
+    }
+    .cal-popup.open { display: block; }
+    .cal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .cal-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cal-nav-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+    .cal-selects {
+      display: flex;
+      gap: 6px;
+      flex: 1;
+      justify-content: center;
+    }
+    .cal-selects select {
+      padding: 5px 6px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      font-weight: 700;
+      background: #ffffff;
+      color: #0f172a;
+    }
+    .cal-weekdays, .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 3px;
+      text-align: center;
+    }
+    .cal-weekdays div {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      padding: 4px 0;
+    }
+    .cal-weekdays div:first-child { color: #dc2626; }
+    .cal-weekdays div:last-child { color: #2563eb; }
+    .cal-day {
+      height: 34px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .cal-day:hover:not(:disabled) { background: #eff6ff; color: #2563eb; font-weight: 800; }
+    .cal-day.selected { background: #2563eb; color: #ffffff; font-weight: 800; }
+    .cal-day.today { border: 1px solid #2563eb; }
+    .cal-day:disabled { opacity: 0.25; cursor: default; }
+    .cal-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .cal-foot button {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .cal-foot button.today-btn {
+      background: #eff6ff;
+      color: #2563eb;
+      border-color: #bfdbfe;
+    }
+      .form-grid {
+      grid-template-columns: 1fr !important;
+      max-width: 760px;
+    }
+    .field input:not([type="checkbox"]):not([type="hidden"]),
+    .field select,
+    .field textarea,
+    .date-display {
+      background-color: #f1f5f9 !important;
+      border: 1.5px solid #94a3b8 !important;
+      color: #0f172a;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field input:not([type="checkbox"]):not([type="hidden"]):focus,
+    .field select:focus,
+    .field textarea:focus,
+    .date-display:focus {
+      outline: none;
+      background-color: #ffffff !important;
+      border: 2px solid #2563eb !important;
+    }
+    .field input.is-filled:not([type="checkbox"]):not([type="hidden"]),
+    .field select.is-filled,
+    .field textarea.is-filled,
+    .date-display.is-filled {
+      background-color: #ffffff !important;
+      border: 3px solid #2563eb !important;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+    }
+      .form-grid {
+      grid-template-columns: 1fr !important;
+      max-width: 780px;
+      gap: 22px !important;
+    }
+    .field {
+      gap: 8px !important;
+    }
+    .field label {
+      font-size: 14px !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+    }
+    .field input:not([type="checkbox"]):not([type="hidden"]),
+    .field select,
+    .field textarea,
+    .date-display {
+      padding: 12px 14px !important;
+      font-size: 15px !important;
+      line-height: 1.4 !important;
+      border-radius: 10px !important;
+      background-color: #e9eff6 !important;
+      border: 1.5px solid #64748b !important;
+      color: #0f172a !important;
+    }
+    .field input:not([type="checkbox"]):not([type="hidden"]):focus,
+    .field select:focus,
+    .field textarea:focus,
+    .date-display:focus {
+      background-color: #ffffff !important;
+      border: 2.5px solid #1d4ed8 !important;
+    }
+    .field input.is-filled:not([type="checkbox"]):not([type="hidden"]),
+    .field select.is-filled,
+    .field textarea.is-filled,
+    .date-display.is-filled {
+      background-color: #ffffff !important;
+      border: 3px solid #2563eb !important;
+      font-weight: 700 !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+      .cond-box {
+      display: none;
+      margin-top: 8px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 2px solid #93c5fd;
+    }
+    .cond-box.is-open {
+      display: block;
+    }
+    .cond-box-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1d4ed8;
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #bfdbfe;
+    }
+    .cond-sub-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+      /* 送信ボタン群が縦に伸びるレイアウト崩れを防止 */
+    form button[type="submit"],
+    form input[type="submit"],
+    form a.btn,
+    form button.btn,
+    .form-actions button,
+    .form-actions a {
+      height: auto !important;
+      min-height: 42px !important;
+      max-height: 48px !important;
+      align-self: flex-start !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: auto !important;
+    }
+    .form-actions {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 10px !important;
+      margin-top: 20px !important;
+    }
+      #condExtraSection {
+      display: block !important;
+      width: 100% !important;
+      max-width: 780px !important;
+      clear: both !important;
+      margin-top: 20px !important;
+    }
+    .cond-box {
+      display: none;
+      width: 100% !important;
+      box-sizing: border-box;
+      margin-top: 14px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 2px solid #93c5fd;
+    }
+    .cond-box.is-open {
+      display: block !important;
+    }
+    .doc-upload-box {
+      display: block !important;
+      width: 100% !important;
+      box-sizing: border-box;
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #94a3b8;
+    }
+    .doc-upload-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .doc-file-input {
+      width: 100% !important;
+      padding: 10px !important;
+      background-color: #ffffff !important;
+      border: 1.5px dashed #64748b !important;
+      border-radius: 10px !important;
+      font-size: 14px !important;
+    }
+    .doc-file-names {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: #2563eb;
+      font-weight: 700;
+    }
+      /* フォーム全体を縦1列にし、保存ボタン群を必ず最下部に配置 */
+    form { display: block !important; width: 100% !important; max-width: 820px !important; }
+    .form-actions {
+      order: 999 !important;
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 12px !important;
+      margin-top: 28px !important;
+      padding-top: 18px !important;
+      border-top: 1px solid #cbd5e1 !important;
+      width: 100% !important;
+    }
+    #condExtraSection {
+      order: 500 !important;
+      display: block !important;
+      width: 100% !important;
+      max-width: 780px !important;
+      margin-top: 20px !important;
+    }
+
+    /* 添付書類プレビューカード一覧 */
+    .doc-preview-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .doc-preview-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 10px;
+    }
+    .doc-preview-thumb {
+      width: 68px;
+      height: 50px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      flex-shrink: 0;
+    }
+    .doc-preview-badge {
+      width: 68px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .doc-preview-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .doc-preview-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-all;
+    }
+    .doc-preview-sub {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 2px;
+    }
+      /* 入力カードと右横プレビューを並べるレイアウト */
+    .cond-box.is-open,
+    .doc-upload-box {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: flex-start !important;
+      gap: 20px !important;
+      max-width: 1160px !important;
+    }
+    .cond-box.is-open > .cond-box-title,
+    .doc-upload-box > .doc-upload-title {
+      flex: 0 0 100% !important;
+      width: 100% !important;
+      margin-bottom: 4px !important;
+    }
+    .cond-box.is-open > .cond-sub-grid,
+    .doc-upload-box > .cond-sub-grid {
+      flex: 1 1 480px !important;
+      min-width: 300px !important;
+    }
+    .side-preview-panel {
+      flex: 0 0 340px !important;
+      width: 340px !important;
+      min-height: 210px;
+      padding: 14px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px dashed #93c5fd;
+      box-sizing: border-box;
+    }
+    .side-preview-header {
+      font-size: 13px;
+      font-weight: 800;
+      color: #1d4ed8;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #dbeafe;
+    }
+    .side-preview-empty {
+      font-size: 12.5px;
+      color: #64748b;
+      line-height: 1.6;
+      padding: 24px 8px;
+      text-align: center;
+    }
+    .side-preview-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+    }
+    .side-preview-card:last-child {
+      margin-bottom: 0;
+    }
+    .side-preview-img {
+      width: 72px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #94a3b8;
+      flex-shrink: 0;
+    }
+    .side-preview-badge {
+      width: 72px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .side-preview-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .side-preview-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-all;
+    }
+    .side-preview-size {
+      font-size: 11.5px;
+      color: #475569;
+      margin-top: 2px;
+    }
+    @media (max-width: 960px) {
+      .side-preview-panel {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+      }
+    }
+  
+:root{--bg:#f1f5f9;--surface:#fff;--surface-alt:#f8fafc;--border:#e2e8f0;--border-strong:#cbd5e1;--text:#0f172a;--sub:#475569;--muted:#64748b;--primary:#2563eb;--primary-soft:#eff6ff;--sidebar-w:248px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;background:var(--bg);color:var(--text)}
+.shell,.layout{display:flex;min-height:100vh}
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto;z-index:30}
+.side-head{padding:16px;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);padding:0;margin:0;border:none}
+.logo-box{width:40px;height:40px;display:grid;place-items:center;flex-shrink:0}
+.logo-box img{width:38px;height:38px;object-fit:contain;display:block}
+.brand-name,.brand-title{font-size:14px;font-weight:800;line-height:1.2;letter-spacing:0.02em}
+.brand-sub{font-size:11px;color:var(--muted);font-weight:600;line-height:1.2}
+.side-nav{padding:14px 12px;flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.nav-list,.nav-sec{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;border:none}
+.nav-sec + .nav-sec{padding-top:14px;border-top:1px solid var(--border)}
+.nav-title{font-size:11px;font-weight:700;color:var(--muted);padding:8px 10px 4px}
+.nav-link{display:block;padding:9px 12px;border-radius:9px;text-decoration:none;color:var(--sub);font-size:13.5px;font-weight:600;line-height:1.35;border:1px solid transparent}
+.nav-link:hover{background:var(--surface-alt);color:var(--text)}
+.nav-link.active{background:var(--primary-soft);color:var(--primary);border:1px solid #bfdbfe;font-weight:700}
+.side-foot{padding:12px 14px;border-top:1px solid var(--border);background:var(--surface-alt);font-size:12px;color:var(--sub);line-height:1.5;margin:0;border-radius:0}
+.main-col{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column}
+
+</style>
+
+<style id="wadaiFormVisibleOverride">
+  main.container,
+  section.panel,
+  section.panel > form,
+  form .form-grid,
+  form .field,
+  #shainShimeiField {
+    visibility: visible !important;
+    opacity: 1 !important;
+    overflow: visible !important;
+    min-height: 0 !important;
+  }
+  section.panel {
+    display: block !important;
+    height: auto !important;
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    padding: 22px !important;
+  }
+  section.panel > form {
+    display: block !important;
+    height: auto !important;
+    width: 100% !important;
+    max-width: 820px !important;
+  }
+  form .form-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+    gap: 18px !important;
+  }
+  form .field {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    gap: 6px !important;
+  }
+</style>
+
+
+<style id="wadaiFinalFormDisplay">
+  .shell { display: flex !important; min-height: 100vh !important; }
+  .main-col {
+    margin-left: var(--sidebar-w, 248px) !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: block !important;
+  }
+  main.container {
+    display: block !important;
+    max-width: 1200px !important;
+    width: 100% !important;
+    padding: 24px !important;
+    box-sizing: border-box !important;
+  }
+  section.panel {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 120px !important;
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 14px !important;
+    padding: 24px !important;
+    box-sizing: border-box !important;
+  }
+  section.panel form {
+    display: block !important;
+    width: 100% !important;
+    max-width: 780px !important;
+    height: auto !important;
+  }
+  section.panel .form-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+    width: 100% !important;
+  }
+  section.panel .field {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    width: 100% !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  section.panel input:not([type="hidden"]):not([type="checkbox"]),
+  section.panel select,
+  section.panel textarea {
+    display: block !important;
+    width: 100% !important;
+    padding: 10px 12px !important;
+    border: 1.5px solid #94a3b8 !important;
+    border-radius: 9px !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 14px !important;
+    box-sizing: border-box !important;
+  }
+  #id_name {
+    border: 2px solid #2563eb !important;
+    font-weight: 700 !important;
+    font-size: 15px !important;
+  }
+  section.panel .foot-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    margin-top: 24px !important;
+    padding-top: 16px !important;
+    border-top: 1px solid #cbd5e1 !important;
+  }
+  @media (max-width: 900px) {
+    .main-col { margin-left: 0 !important; }
+  }
+</style>
+
+</head>
+<body>
+<div class="shell">
+<div id="backdrop" class="backdrop" onclick="toggleNav(false)"></div>
+<aside id="sidebar" class="sidebar">
+    <div>
+      <div class="side-head">
+        <a href="{% url 'staff_hub:employee_list' %}" class="brand">
+          <div class="logo-box">
+            <img src="{% static 'img/logo.png' %}" alt="WADAI SUPPORT" onerror="this.style.display='none';document.getElementById('svgLogo').style.display='block';">
+            <svg id="svgLogo" style="display:none;width:36px;height:36px" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#2563eb" stroke-width="2.5" fill="#eff6ff"/><path d="M9 13L14 27L20 16L26 27L31 13" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <div class="brand-name">WADAI SUPPORT</div>
+            <div class="brand-sub">管理画面</div>
+          </div>
+        </a>
+      </div>
+      <nav class="side-nav">
+        <div class="nav-sec">
+          <a href="{% url 'staff_hub:employee_list' %}" class="nav-link{% if active_menu == 'employees' or request.resolver_match.url_name == 'employee_list' or request.resolver_match.url_name == 'index' %} active{% endif %}">従業員一覧</a>
+          <a href="{% url 'staff_hub:leave_list' %}" class="nav-link{% if active_menu == 'leave' or request.resolver_match.url_name == 'leave_list' %} active{% endif %}">有給申請一覧</a>
+          <a href="{% url 'staff_hub:advance_list' %}" class="nav-link{% if active_menu == 'advance' or request.resolver_match.url_name == 'advance_list' %} active{% endif %}">前払い申請一覧</a>
+          <a href="{% url 'staff_hub:shakai_hoken_list' %}" class="nav-link{% if active_menu == 'shakai' or request.resolver_match.url_name == 'shakai_hoken_list' %} active{% endif %}">社会保険申請</a>
+          <a href="{% url 'staff_hub:koyo_hoken_list' %}" class="nav-link{% if active_menu == 'koyo' or request.resolver_match.url_name == 'koyo_hoken_list' %} active{% endif %}">雇用保険申請</a>
+        </div>
+        <div class="nav-sec">
+          <a href="{% url 'staff_hub:client_list' %}" class="nav-link{% if active_menu == 'clients' or request.resolver_match.url_name == 'client_list' %} active{% endif %}">派遣先追加・編集</a>
+          <div class="nav-title">設定</div>
+          <a href="{% url 'staff_hub:pin_setup' %}" class="nav-link{% if active_menu == 'pin' or request.resolver_match.url_name == 'pin_setup' %} active{% endif %}" style="padding-left:20px;">暗証番号設定</a>
+        </div>
+      </nav>
+    </div>
+    <div class="side-foot">従業員データは安全に管理されています</div>
+  </aside>
+  <div class="main-col">
+    <header class="topbar">
+      <div class="top-left">
+        <button type="button" class="burger" onclick="toggleNav()">&#9776;</button>
+        <div class="crumb">ワークスペース / <strong>従業員情報入力</strong></div>
+      </div>
+      <a href="{% url 'staff_hub:employee_create' %}" class="btn btn-primary">+ 新規入社登録</a>
+    </header>
+    <main class="container">
+      <div class="page-top">
+        <div>
+          <div class="eyebrow">管理ワークスペース</div>
+          <h1>{{ title|default:"新規入社" }}</h1>
+        </div>
+      </div>
+
+      {% if messages %}
+      <div class="panel" style="margin-bottom:16px;">
+        {% for m in messages %}<div>{{ m }}</div>{% endfor %}
+      </div>
+      {% endif %}
+
+      <section class="panel" style="display:block;background:#ffffff;border:1px solid #cbd5e1;border-radius:14px;padding:22px;">
+        <form method="post" enctype="multipart/form-data" style="display:block;width:100%;max-width:780px;">
+          {% csrf_token %}
+
+          <div class="field" id="shainShimeiField" style="display:flex;flex-direction:column;gap:6px;margin-bottom:18px;">
+            <label for="id_name" style="font-size:14px;font-weight:800;color:#0f172a;">社員氏名 <span style="color:#dc2626;">*</span></label>
+            <input type="text" id="id_name" name="name" value="{{ form.name.value|default:'' }}" maxlength="120" required placeholder="例：山田 太郎 / MORI JOHNNY MAKOTO" style="width:100%;padding:11px 14px;border-radius:9px;border:2px solid #2563eb;background:#ffffff;color:#0f172a;font-size:15px;font-weight:700;">
+            {% if form.name.errors %}<small style="color:#dc2626;font-weight:700;">{{ form.name.errors|striptags }}</small>{% endif %}
+          </div>
+
+          <div class="form-grid" style="display:grid;grid-template-columns:1fr;gap:18px;">
+            {% for field in form %}
+              {% if field.name != 'name' %}
+              <div class="field" style="display:flex;flex-direction:column;gap:6px;">
+                <label for="{{ field.id_for_label }}" style="font-size:14px;font-weight:800;color:#0f172a;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small style="color:#64748b;">{{ field.help_text }}</small>{% endif %}
+                {% if field.errors %}<small style="color:#dc2626;font-weight:700;">{{ field.errors|striptags }}</small>{% endif %}
+              </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <div class="foot-actions" style="margin-top:24px;padding-top:16px;border-top:1px solid #cbd5e1;display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="submit" class="btn btn-primary">保存する</button>
+            <a href="{% url 'staff_hub:employee_list' %}" class="btn btn-outline">一覧へ戻る</a>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+function toggleNav(force) {
+  var sb = document.getElementById("sidebar");
+  var bd = document.getElementById("backdrop");
+  var next = typeof force === "boolean" ? force : !sb.classList.contains("open");
+  sb.classList.toggle("open", next);
+  bd.classList.toggle("open", next);
+}
+function filterCards() {
+  var q = (document.getElementById("q")?.value || "").toLowerCase().trim();
+  var items = document.querySelectorAll(".card[data-search]");
+  var n = 0;
+  items.forEach(function(el) {
+    var ok = !q || (el.dataset.search || "").indexOf(q) !== -1;
+    el.style.display = ok ? "block" : "none";
+    if (ok) n++;
+  });
+  var c = document.getElementById("cnt");
+  if (c) c.textContent = n;
+}
+</script>
+<div id="wadaiCalPopup" class="cal-popup" onclick="event.stopPropagation()">
+  <div class="cal-head">
+    <button type="button" class="cal-nav-btn" onclick="shiftCalMonth(-1)">‹</button>
+    <div class="cal-selects">
+      <select id="calYearSelect" onchange="onCalSelectChange()"></select>
+      <select id="calMonthSelect" onchange="onCalSelectChange()"></select>
+    </div>
+    <button type="button" class="cal-nav-btn" onclick="shiftCalMonth(1)">›</button>
+  </div>
+  <div class="cal-weekdays">
+    <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+  </div>
+  <div id="calDaysGrid" class="cal-days"></div>
+  <div class="cal-foot">
+    <button type="button" class="today-btn" onclick="pickToday()">今日</button>
+    <button type="button" onclick="closeCal()">閉じる</button>
+  </div>
+</div>
+<script>
+(function() {
+  var activeTarget = null;
+  var activeDisplay = null;
+  var viewYear = 2026;
+  var viewMonth = 11; // 0-indexed (11 = Dec)
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function initYearMonthSelects() {
+    var ys = document.getElementById("calYearSelect");
+    var ms = document.getElementById("calMonthSelect");
+    if (!ys || ys.options.length > 0) return;
+    for (var y = 1940; y <= 2035; y++) {
+      var opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y + "年";
+      ys.appendChild(opt);
+    }
+    for (var m = 0; m < 12; m++) {
+      var mopt = document.createElement("option");
+      mopt.value = m;
+      mopt.textContent = (m + 1) + "月";
+      ms.appendChild(mopt);
+    }
+  }
+
+  function renderCalendar() {
+    initYearMonthSelects();
+    var ys = document.getElementById("calYearSelect");
+    var ms = document.getElementById("calMonthSelect");
+    var grid = document.getElementById("calDaysGrid");
+    ys.value = viewYear;
+    ms.value = viewMonth;
+    grid.innerHTML = "";
+
+    var firstDay = new Date(viewYear, viewMonth, 1).getDay();
+    var daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+    var now = new Date();
+    var todayStr = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+    var selectedStr = activeTarget ? activeTarget.value : "";
+
+    for (var i = 0; i < firstDay; i++) {
+      var emptyBtn = document.createElement("button");
+      emptyBtn.type = "button";
+      emptyBtn.className = "cal-day";
+      emptyBtn.disabled = true;
+      grid.appendChild(emptyBtn);
+    }
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var ds = viewYear + "-" + pad(viewMonth + 1) + "-" + pad(d);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-day";
+      btn.textContent = d;
+      if (ds === todayStr) btn.classList.add("today");
+      if (ds === selectedStr) btn.classList.add("selected");
+      btn.setAttribute("data-date", ds);
+      btn.onclick = function() {
+        var val = this.getAttribute("data-date");
+        setDateValue(val);
+        closeCal();
+      };
+      grid.appendChild(btn);
+    }
+  }
+
+  function setDateValue(isoDate) {
+    if (!activeTarget) return;
+    activeTarget.value = isoDate || "";
+    activeTarget.dispatchEvent(new Event("change", { bubbles: true }));
+    if (activeDisplay) {
+      activeDisplay.value = isoDate ? isoDate.replace(/-/g, "/") : "";
+    }
+  }
+
+  window.shiftCalMonth = function(delta) {
+    viewMonth += delta;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    else if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCalendar();
+  };
+
+  window.onCalSelectChange = function() {
+    viewYear = parseInt(document.getElementById("calYearSelect").value, 10);
+    viewMonth = parseInt(document.getElementById("calMonthSelect").value, 10);
+    renderCalendar();
+  };
+
+  window.pickToday = function() {
+    var n = new Date();
+    var s = n.getFullYear() + "-" + pad(n.getMonth() + 1) + "-" + pad(n.getDate());
+    setDateValue(s);
+    closeCal();
+  };
+
+  window.closeCal = function() {
+    var pop = document.getElementById("wadaiCalPopup");
+    if (pop) pop.classList.remove("open");
+    activeTarget = null;
+    activeDisplay = null;
+  };
+
+  function openCalFor(inputEl, displayEl) {
+    activeTarget = inputEl;
+    activeDisplay = displayEl;
+    var cur = (inputEl.value || "").trim();
+    var parts = cur.split("-");
+    if (parts.length === 3 && !isNaN(parseInt(parts[0], 10))) {
+      viewYear = parseInt(parts[0], 10);
+      viewMonth = parseInt(parts[1], 10) - 1;
+    } else {
+      var d = new Date();
+      viewYear = d.getFullYear();
+      viewMonth = d.getMonth();
+    }
+    renderCalendar();
+    var pop = document.getElementById("wadaiCalPopup");
+    pop.classList.add("open");
+    var rect = displayEl.getBoundingClientRect();
+    var top = rect.bottom + 6;
+    var left = rect.left;
+    if (top + 310 > window.innerHeight) top = Math.max(8, rect.top - 310);
+    if (left + 308 > window.innerWidth) left = Math.max(8, window.innerWidth - 308);
+    pop.style.top = top + "px";
+    pop.style.left = left + "px";
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    // 社保加入・雇用保険加入（資格取得日ではない「加入」チェックボックス）を非表示にする
+    document.querySelectorAll(".field").forEach(function(fld) {
+      var lbl = (fld.querySelector("label")?.textContent || "").replace(/\s+/g, "");
+      if (lbl.indexOf("加入") !== -1 && lbl.indexOf("資格取得日") === -1) {
+        var cb = fld.querySelector("input[type='checkbox']");
+        if (cb) cb.checked = false;
+        fld.style.display = "none";
+      }
+    });
+
+    // すべての日付入力欄をカスタムカレンダー化
+    var dateInputs = document.querySelectorAll("input[type='date'], input[name*='date']");
+    dateInputs.forEach(function(inp) {
+      if (inp.dataset.calReady) return;
+      inp.dataset.calReady = "1";
+      var origType = inp.getAttribute("type");
+      if (origType === "date") {
+        inp.setAttribute("type", "text");
+      }
+      inp.style.display = "none";
+
+      var wrap = document.createElement("div");
+      wrap.className = "date-picker-wrap";
+
+      var disp = document.createElement("input");
+      disp.type = "text";
+      disp.readOnly = true;
+      disp.className = "date-display";
+      disp.placeholder = "年 / 月 / 日 を選択";
+      if (inp.value) disp.value = inp.value.replace(/-/g, "/");
+
+      var clr = document.createElement("button");
+      clr.type = "button";
+      clr.className = "date-clear-btn";
+      clr.textContent = "クリア";
+      clr.onclick = function(ev) {
+        ev.stopPropagation();
+        inp.value = "";
+        disp.value = "";
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+
+      disp.onclick = function(ev) {
+        ev.stopPropagation();
+        openCalFor(inp, disp);
+      };
+
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(disp);
+      wrap.appendChild(clr);
+      wrap.appendChild(inp);
+    });
+  });
+
+  document.addEventListener("click", function() {
+    closeCal();
+  });
+})();
+</script>
+<script>
+(function() {
+  function syncFilledState(el) {
+    if (!el) return;
+    if (el.tagName === "SELECT") {
+      var val = (el.value || "").trim();
+      var hasVal = val !== "" && val !== "None";
+      el.classList.toggle("is-filled", hasVal);
+      return;
+    }
+    var v = (el.value || "").trim();
+    el.classList.toggle("is-filled", v.length > 0);
+  }
+
+  function refreshAllFilled() {
+    document.querySelectorAll(".field input, .field select, .field textarea, .date-display").forEach(function(el) {
+      syncFilledState(el);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    refreshAllFilled();
+    document.addEventListener("input", function(e) {
+      syncFilledState(e.target);
+    });
+    document.addEventListener("change", function(e) {
+      syncFilledState(e.target);
+      if (e.target && e.target.dataset && e.target.dataset.calReady) {
+        var wrap = e.target.closest(".date-picker-wrap");
+        var disp = wrap ? wrap.querySelector(".date-display") : null;
+        if (disp) {
+          disp.value = e.target.value ? e.target.value.replace(/-/g, "/") : "";
+          syncFilledState(disp);
+        }
+      }
+    });
+    document.addEventListener("click", function() {
+      setTimeout(refreshAllFilled, 30);
+    });
+  });
+})();
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  document.querySelectorAll("select option").forEach(function(opt) {
+    var t = (opt.textContent || "").trim();
+    if (opt.value === "" || /select an option/i.test(t) || t === "---------") {
+      opt.textContent = "";
+    }
+  });
+  document.querySelectorAll("select").forEach(function(sel) {
+    if (typeof syncFilledState === "function") {
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    var hasVal = (sel.value || "").trim() !== "" && (sel.value || "").trim() !== "None";
+    sel.classList.toggle("is-filled", hasVal);
+  });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var hideTargets = ["雇用保険被保険者番号", "マイナンバー", "週所定労働日数", "有給付与日数 調整"];
+  document.querySelectorAll(".field").forEach(function(fld) {
+    var lbl = (fld.querySelector("label")?.textContent || "").replace(/\s+/g, "");
+    if (hideTargets.some(function(t) { return lbl.indexOf(t.replace(/\s+/g, "")) !== -1; })) {
+      fld.style.display = "none";
+    }
+  });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var form = document.querySelector("form");
+  if (!form || document.getElementById("condExtraSection")) return;
+
+  var container = document.createElement("div");
+  container.id = "condExtraSection";
+  container.style.maxWidth = "780px";
+  container.style.marginTop = "20px";
+
+  // 既存フォームから「通勤手段」「国籍」フィールドを探す
+  var commuteField = null;
+  var nationalityField = null;
+  document.querySelectorAll(".field").forEach(function(f) {
+    var l = (f.querySelector("label")?.textContent || "").replace(/\s+/g, "");
+    if (!commuteField && (l.indexOf("通勤手段") !== -1 || l.indexOf("通勤方法") !== -1)) {
+      commuteField = f;
+    }
+    if (!nationalityField && l.indexOf("国籍") !== -1) {
+      nationalityField = f;
+    }
+  });
+
+  // 見つからない場合は補助入力欄を作成
+  var fallbackCommuteSel = null;
+  if (!commuteField) {
+    var cf = document.createElement("div");
+    cf.className = "field";
+    cf.style.marginBottom = "18px";
+    cf.innerHTML = '<label>通勤手段</label>' +
+      '<select id="extraCommuteType">' +
+      '<option value=""></option>' +
+      '<option value="car">車通勤</option>' +
+      '<option value="other">車以外（徒歩・自転車・公共交通機関など）</option>' +
+      '</select>';
+    container.appendChild(cf);
+    fallbackCommuteSel = cf.querySelector("select");
+  }
+
+  var fallbackNatInput = null;
+  if (!nationalityField) {
+    var nf = document.createElement("div");
+    nf.className = "field";
+    nf.style.marginBottom = "18px";
+    nf.innerHTML = '<label>国籍</label>' +
+      '<input type="text" id="extraNationality" value="日本" placeholder="例：日本、ブラジル、ベトナム、フィリピンなど">';
+    container.appendChild(nf);
+    fallbackNatInput = nf.querySelector("input");
+  }
+
+  // 車通勤時の免許証ブロック
+  var carBox = document.createElement("div");
+  carBox.id = "carLicenseBox";
+  carBox.className = "cond-box";
+  carBox.innerHTML =
+    '<div class="cond-box-title">運転免許証情報（車通勤の場合）</div>' +
+    '<div class="cond-sub-grid">' +
+      '<div class="field">' +
+        '<label for="id_license_number">運転免許証番号</label>' +
+        '<input type="text" id="id_license_number" name="license_number" maxlength="20" placeholder="12桁の番号を入力">' +
+      '</div>' +
+      '<div class="field">' +
+        '<label for="id_license_expiry_date">免許証 有効期限</label>' +
+        '<input type="date" id="id_license_expiry_date" name="license_expiry_date">' +
+      '</div>' +
+    '</div>';
+
+  // 日本人国籍以外の在留カードブロック
+  var resBox = document.createElement("div");
+  resBox.id = "residenceCardBox";
+  resBox.className = "cond-box";
+  resBox.innerHTML =
+    '<div class="cond-box-title">在留カード情報（日本国籍以外の場合）</div>' +
+    '<div class="cond-sub-grid">' +
+      '<div class="field">' +
+        '<label for="id_residence_card_number">在留カード番号</label>' +
+        '<input type="text" id="id_residence_card_number" name="residence_card_number" maxlength="20" placeholder="例：AB1234567CD">' +
+      '</div>' +
+      '<div class="field">' +
+        '<label for="id_residence_status">在留資格</label>' +
+        '<input type="text" id="id_residence_status" name="residence_status" placeholder="例：定住者、永住者、技術・人文知識・国際業務">' +
+      '</div>' +
+      '<div class="field">' +
+        '<label for="id_residence_expiry_date">在留期間（満了日）</label>' +
+        '<input type="date" id="id_residence_expiry_date" name="residence_expiry_date">' +
+      '</div>' +
+    '</div>';
+
+  container.appendChild(carBox);
+  container.appendChild(resBox);
+
+  var submitBtn = form.querySelector("button[type='submit'], input[type='submit']");
+  if (submitBtn && submitBtn.parentNode) {
+    submitBtn.parentNode.insertBefore(container, submitBtn);
+  } else {
+    form.appendChild(container);
+  }
+
+  function isCarCommute() {
+    if (fallbackCommuteSel) {
+      return fallbackCommuteSel.value === "car";
+    }
+    if (commuteField) {
+      var el = commuteField.querySelector("select, input");
+      if (el) {
+        var txt = (el.tagName === "SELECT" && el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : "") + " " + (el.value || "");
+        return /車|自動車|マイカー|car/i.test(txt);
+      }
+    }
+    return false;
+  }
+
+  function isNonJapanese() {
+    var val = "";
+    if (fallbackNatInput) {
+      val = (fallbackNatInput.value || "").trim();
+    } else if (nationalityField) {
+      var el = nationalityField.querySelector("select, input");
+      if (el) {
+        val = (el.tagName === "SELECT" && el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : (el.value || "")).trim();
+      }
+    }
+    if (!val) return false;
+    var norm = val.replace(/\s+/g, "");
+    return !/^(日本|日本国|日本人|japan|japanese)$/i.test(norm);
+  }
+
+  function refreshConditionalBoxes() {
+    carBox.classList.toggle("is-open", isCarCommute());
+    resBox.classList.toggle("is-open", isNonJapanese());
+  }
+
+  refreshConditionalBoxes();
+  form.addEventListener("change", refreshConditionalBoxes);
+  form.addEventListener("input", refreshConditionalBoxes);
+
+  // 新しく追加された日付欄にもカスタムカレンダーを適用
+  if (typeof openCalFor === "undefined") {
+    container.querySelectorAll("input[type='date']").forEach(function(dInp) {
+      dInp.addEventListener("focus", function() {
+        if (this.type === "date") this.type = "date";
+      });
+    });
+  }
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var mainCountries = ["日本", "ブラジル", "フィリピン", "ベトナム", "ペルー"];
+  var otherCountries = [
+    "ボリビア", "ネパール", "インドネシア", "ミャンマー", "スリランカ",
+    "中国", "韓国", "台湾", "タイ", "カンボジア",
+    "アメリカ", "イギリス", "カナダ", "オーストラリア", "その他"
+  ];
+
+  function buildCountrySelect(targetEl) {
+    if (!targetEl) return null;
+    if (targetEl.tagName === "SELECT") {
+      return targetEl;
+    }
+    var curVal = (targetEl.value || "").trim();
+    var sel = document.createElement("select");
+    sel.id = targetEl.id || "id_nationality";
+    if (targetEl.name) sel.name = targetEl.name;
+    sel.className = targetEl.className || "";
+
+    var emptyOpt = document.createElement("option");
+    emptyOpt.value = "";
+    emptyOpt.textContent = "";
+    sel.appendChild(emptyOpt);
+
+    mainCountries.forEach(function(c) {
+      var opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      sel.appendChild(opt);
+    });
+
+    var sepOpt = document.createElement("option");
+    sepOpt.value = "";
+    sepOpt.textContent = "──────────";
+    sepOpt.disabled = true;
+    sel.appendChild(sepOpt);
+
+    otherCountries.forEach(function(c) {
+      if (mainCountries.indexOf(c) === -1) {
+        var opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        sel.appendChild(opt);
+      }
+    });
+
+    if (curVal && curVal !== "日本") {
+      var exists = Array.from(sel.options).some(function(o) { return !o.disabled && o.value === curVal; });
+      if (!exists) {
+        var customOpt = document.createElement("option");
+        customOpt.value = curVal;
+        customOpt.textContent = curVal;
+        sel.appendChild(customOpt);
+      }
+      sel.value = curVal;
+    } else if (curVal === "日本") {
+      sel.value = "日本";
+    }
+
+    targetEl.parentNode.replaceChild(sel, targetEl);
+    return sel;
+  }
+
+  // 国籍欄（既存または補助）をセレクト化
+  var natSelect = null;
+  document.querySelectorAll(".field").forEach(function(f) {
+    var l = (f.querySelector("label")?.textContent || "").replace(/\s+/g, "");
+    if (!natSelect && l.indexOf("国籍") !== -1) {
+      var inp = f.querySelector("input, select");
+      natSelect = buildCountrySelect(inp);
+    }
+  });
+  var extraNat = document.getElementById("extraNationality");
+  if (extraNat) {
+    var built = buildCountrySelect(extraNat);
+    if (!natSelect) natSelect = built;
+  }
+
+  var resBox = document.getElementById("residenceCardBox");
+  function updateResidenceVisibility() {
+    if (!resBox || !natSelect) return;
+    var v = (natSelect.value || "").trim();
+    var isForeign = v !== "" && v !== "日本" && !/^(日本|日本国|日本人|japan|japanese)$/i.test(v);
+    resBox.classList.toggle("is-open", isForeign);
+    var hasVal = v !== "" && v !== "None";
+    natSelect.classList.toggle("is-filled", hasVal);
+  }
+
+  if (natSelect) {
+    updateResidenceVisibility();
+    natSelect.addEventListener("change", updateResidenceVisibility);
+  }
+
+  // ボタンの親コンテナを整えて縦伸びを解消
+  var form = document.querySelector("form");
+  if (form) {
+    var btns = Array.from(form.querySelectorAll("button[type='submit'], input[type='submit'], a[href*='list'], a[href*='employee']"));
+    var actionBtns = btns.filter(function(b) {
+      var t = (b.textContent || b.value || "").trim();
+      return t.indexOf("保存") !== -1 || t.indexOf("一覧") !== -1 || t.indexOf("戻る") !== -1;
+    });
+    if (actionBtns.length > 0) {
+      var firstBtn = actionBtns[0];
+      var wrapper = firstBtn.closest(".form-actions");
+      if (!wrapper) {
+        wrapper = document.createElement("div");
+        wrapper.className = "form-actions";
+        firstBtn.parentNode.insertBefore(wrapper, firstBtn);
+        actionBtns.forEach(function(b) { wrapper.appendChild(b); });
+      }
+    }
+  }
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var form = document.querySelector("form");
+  if (!form) return;
+
+  // ファイル送信のため enctype を確実に設定
+  if (!form.getAttribute("enctype")) {
+    form.setAttribute("enctype", "multipart/form-data");
+  }
+
+  var container = document.getElementById("condExtraSection");
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "condExtraSection";
+  }
+
+  // 在留カードブロックがなければ作成
+  var resBox = document.getElementById("residenceCardBox");
+  if (!resBox) {
+    resBox = document.createElement("div");
+    resBox.id = "residenceCardBox";
+    resBox.className = "cond-box";
+    resBox.innerHTML =
+      '<div class="cond-box-title">在留カード情報（日本国籍以外の場合）</div>' +
+      '<div class="cond-sub-grid">' +
+        '<div class="field">' +
+          '<label for="id_residence_card_number">在留カード番号</label>' +
+          '<input type="text" id="id_residence_card_number" name="residence_card_number" maxlength="20" placeholder="例：AB1234567CD">' +
+        '</div>' +
+        '<div class="field">' +
+          '<label for="id_residence_status">在留資格</label>' +
+          '<input type="text" id="id_residence_status" name="residence_status" placeholder="例：定住者、永住者、技術・人文知識・国際業務">' +
+        '</div>' +
+        '<div class="field">' +
+          '<label for="id_residence_expiry_date">在留期間（満了日）</label>' +
+          '<input type="date" id="id_residence_expiry_date" name="residence_expiry_date">' +
+        '</div>' +
+        '<div class="field">' +
+          '<label for="id_residence_card_front">在留カード 写真（表・裏）</label>' +
+          '<input type="file" id="id_residence_card_front" name="residence_card_files" class="doc-file-input" accept="image/*,.pdf" multiple>' +
+          '<div class="doc-file-names" id="resFilesPreview"></div>' +
+        '</div>' +
+      '</div>';
+    container.appendChild(resBox);
+  } else if (resBox.parentNode !== container) {
+    container.appendChild(resBox);
+  }
+
+  // 運転免許証ブロックにも写真添付欄を追加
+  var carBox = document.getElementById("carLicenseBox");
+  if (carBox && !document.getElementById("id_license_photo")) {
+    var carGrid = carBox.querySelector(".cond-sub-grid") || carBox;
+    var licUpload = document.createElement("div");
+    licUpload.className = "field";
+    licUpload.innerHTML =
+      '<label for="id_license_photo">運転免許証 写真（表・裏）</label>' +
+      '<input type="file" id="id_license_photo" name="license_files" class="doc-file-input" accept="image/*,.pdf" multiple>' +
+      '<div class="doc-file-names" id="licFilesPreview"></div>';
+    carGrid.appendChild(licUpload);
+  }
+
+  // その他書類添付セクションを追加
+  if (!document.getElementById("generalDocsBox")) {
+    var docBox = document.createElement("div");
+    docBox.id = "generalDocsBox";
+    docBox.className = "doc-upload-box";
+    docBox.innerHTML =
+      '<div class="doc-upload-title">提出書類の添付（履歴書・契約書・その他書類）</div>' +
+      '<div class="cond-sub-grid">' +
+        '<div class="field">' +
+          '<label for="id_attached_documents">書類ファイルを選択（複数可・画像/PDF）</label>' +
+          '<input type="file" id="id_attached_documents" name="attached_documents" class="doc-file-input" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" multiple>' +
+          '<div class="doc-file-names" id="genFilesPreview"></div>' +
+        '</div>' +
+      '</div>';
+    container.appendChild(docBox);
+  }
+
+  // ボタンの直前に配置
+  var submitBtn = form.querySelector("button[type='submit'], input[type='submit']");
+  var anchor = submitBtn ? (submitBtn.closest(".form-actions") || submitBtn) : null;
+  if (anchor && anchor.parentNode) {
+    if (container.parentNode !== anchor.parentNode || container.nextSibling !== anchor) {
+      anchor.parentNode.insertBefore(container, anchor);
+    }
+  } else if (container.parentNode !== form) {
+    form.appendChild(container);
+  }
+
+  // 国籍セレクトの値を監視して在留カード欄を表示／非表示
+  function findNationalitySelect() {
+    var found = null;
+    document.querySelectorAll(".field").forEach(function(f) {
+      var l = (f.querySelector("label")?.textContent || "").replace(/\s+/g, "");
+      if (!found && l.indexOf("国籍") !== -1) {
+        var s = f.querySelector("select");
+        if (s) found = s;
+      }
+    });
+    if (!found) {
+      var byId = document.getElementById("id_nationality") || document.getElementById("extraNationality");
+      if (byId && byId.tagName === "SELECT") found = byId;
+    }
+    return found;
+  }
+
+  function refreshResBox() {
+    var sel = findNationalitySelect();
+    if (!sel || !resBox) return;
+    var val = (sel.value || "").trim();
+    var isForeign = val !== "" && val !== "日本" && !/^(日本|日本国|日本人|japan|japanese)$/i.test(val);
+    resBox.classList.toggle("is-open", isForeign);
+    resBox.style.display = isForeign ? "block" : "none";
+  }
+
+  refreshResBox();
+  document.addEventListener("change", function(e) {
+    refreshResBox();
+    if (e.target && e.target.type === "file") {
+      var prevId =
+        e.target.id === "id_residence_card_front" ? "resFilesPreview" :
+        e.target.id === "id_license_photo" ? "licFilesPreview" :
+        e.target.id === "id_attached_documents" ? "genFilesPreview" : null;
+      if (prevId) {
+        var prevEl = document.getElementById(prevId);
+        if (prevEl) {
+          var names = Array.from(e.target.files || []).map(function(f) { return f.name; });
+          prevEl.textContent = names.length ? ("選択中: " + names.join("、 ")) : "";
+        }
+      }
+    }
+  });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var form = document.querySelector("form");
+  if (!form) return;
+
+  // 保存・戻るボタン群をまとめて最下部 (.form-actions) に移動
+  var allBtns = Array.from(form.querySelectorAll("button, input[type='submit'], a.btn, a[href*='employee'], a[href*='list']"));
+  var actionEls = allBtns.filter(function(el) {
+    if (el.closest("#condExtraSection")) return false;
+    if (el.type === "button" && /クリア|clear|カレンダー/i.test(el.textContent || "")) return false;
+    var txt = (el.textContent || el.value || "").trim();
+    return el.type === "submit" || txt.indexOf("保存") !== -1 || txt.indexOf("登録") !== -1 || txt.indexOf("一覧") !== -1 || txt.indexOf("戻る") !== -1;
+  });
+
+  if (actionEls.length > 0) {
+    var actionsBar = form.querySelector(".form-actions");
+    if (!actionsBar) {
+      actionsBar = document.createElement("div");
+      actionsBar.className = "form-actions";
+      form.appendChild(actionsBar);
+    }
+    actionEls.forEach(function(el) {
+      el.style.position = "static";
+      el.style.float = "none";
+      el.style.margin = "0";
+      actionsBar.appendChild(el);
+    });
+  }
+
+  // 添付ファイル欄にプレビューコンテナを付与
+  var fileInputs = Array.from(form.querySelectorAll("input[type='file']"));
+  fileInputs.forEach(function(inp, idx) {
+    var listId = "docPreviewList_" + idx;
+    var listEl = document.getElementById(listId);
+    if (!listEl) {
+      listEl = document.createElement("div");
+      listEl.id = listId;
+      listEl.className = "doc-preview-list";
+      inp.insertAdjacentElement("afterend", listEl);
+    }
+
+    function renderFiles() {
+      listEl.innerHTML = "";
+      var files = Array.from(inp.files || []);
+      if (files.length === 0) return;
+
+      files.forEach(function(file) {
+        var card = document.createElement("div");
+        card.className = "doc-preview-card";
+
+        var kb = Math.max(1, Math.round(file.size / 1024));
+        var ext = (file.name.split(".").pop() || "FILE").toUpperCase();
+
+        if (file.type && file.type.indexOf("image/") === 0) {
+          var img = document.createElement("img");
+          img.className = "doc-preview-thumb";
+          img.alt = file.name;
+          var reader = new FileReader();
+          reader.onload = function(ev) { img.src = ev.target.result; };
+          reader.readAsDataURL(file);
+          card.appendChild(img);
+        } else {
+          var badge = document.createElement("div");
+          badge.className = "doc-preview-badge";
+          badge.textContent = ext.slice(0, 5);
+          card.appendChild(badge);
+        }
+
+        var meta = document.createElement("div");
+        meta.className = "doc-preview-meta";
+        meta.innerHTML =
+          '<div class="doc-preview-name"></div>' +
+          '<div class="doc-preview-sub"></div>';
+        meta.querySelector(".doc-preview-name").textContent = file.name;
+        meta.querySelector(".doc-preview-sub").textContent = kb + " KB ・ " + (file.type || "添付書類");
+        card.appendChild(meta);
+
+        listEl.appendChild(card);
+      });
+    }
+
+    inp.addEventListener("change", renderFiles);
+    renderFiles();
+  });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var boxes = Array.from(document.querySelectorAll("#residenceCardBox, #carLicenseBox, #generalDocsBox"));
+
+  boxes.forEach(function(box, bIdx) {
+    var fileInput = box.querySelector("input[type='file']");
+    if (!fileInput) return;
+
+    var panelId = "sidePreviewPanel_" + bIdx;
+    var panel = document.getElementById(panelId);
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.id = panelId;
+      panel.className = "side-preview-panel";
+      box.appendChild(panel);
+    }
+
+    // 入力欄直下の重複リストがあれば隠して右パネルに集約
+    var inlineNext = fileInput.nextElementSibling;
+    if (inlineNext && inlineNext.classList && inlineNext.classList.contains("doc-preview-list")) {
+      inlineNext.style.display = "none";
+    }
+
+    function drawSidePreview() {
+      panel.innerHTML = "";
+      var head = document.createElement("div");
+      head.className = "side-preview-header";
+      head.textContent = "添付書類プレビュー";
+      panel.appendChild(head);
+
+      var files = Array.from(fileInput.files || []);
+      if (files.length === 0) {
+        var empty = document.createElement("div");
+        empty.className = "side-preview-empty";
+        empty.textContent = "ファイルを選択すると、ここにプレビューが表示されます（画像・PDF対応）。";
+        panel.appendChild(empty);
+        return;
+      }
+
+      files.forEach(function(file) {
+        var card = document.createElement("div");
+        card.className = "side-preview-card";
+
+        var kb = Math.max(1, Math.round(file.size / 1024));
+        var ext = (file.name.split(".").pop() || "FILE").toUpperCase();
+
+        if (file.type && file.type.indexOf("image/") === 0) {
+          var img = document.createElement("img");
+          img.className = "side-preview-img";
+          img.alt = file.name;
+          var reader = new FileReader();
+          reader.onload = function(ev) { img.src = ev.target.result; };
+          reader.readAsDataURL(file);
+          card.appendChild(img);
+        } else {
+          var badge = document.createElement("div");
+          badge.className = "side-preview-badge";
+          badge.textContent = ext.slice(0, 5);
+          card.appendChild(badge);
+        }
+
+        var info = document.createElement("div");
+        info.className = "side-preview-info";
+        var nEl = document.createElement("div");
+        nEl.className = "side-preview-name";
+        nEl.textContent = file.name;
+        var sEl = document.createElement("div");
+        sEl.className = "side-preview-size";
+        sEl.textContent = kb + " KB";
+        info.appendChild(nEl);
+        info.appendChild(sEl);
+        card.appendChild(info);
+
+        panel.appendChild(card);
+      });
+    }
+
+    fileInput.addEventListener("change", drawSidePreview);
+    drawSidePreview();
+  });
+});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var form = document.querySelector("form");
+  if (!form) return;
+  form.addEventListener("submit", function() {
+    var items = [];
+    var inputs = Array.from(form.querySelectorAll("input[type='file']"));
+    var pending = 0;
+
+    inputs.forEach(function(inp, idx) {
+      var lbl = (inp.closest(".field")?.querySelector("label")?.textContent || "").trim() || ("添付書類 " + (idx + 1));
+      Array.from(inp.files || []).forEach(function(f) {
+        pending++;
+        var entry = {
+          category: lbl,
+          name: f.name,
+          type: f.type || "application/octet-stream",
+          sizeKb: Math.max(1, Math.round(f.size / 1024)),
+          dataUrl: null
+        };
+        items.push(entry);
+        if (f.type && f.type.indexOf("image/") === 0 && f.size <= 3 * 1024 * 1024) {
+          var reader = new FileReader();
+          reader.onload = function(ev) {
+            entry.dataUrl = ev.target.result;
+            try { sessionStorage.setItem("wadai_last_emp_docs", JSON.stringify(items)); } catch (e) {}
+          };
+          reader.readAsDataURL(f);
+        }
+      });
+    });
+    try { sessionStorage.setItem("wadai_last_emp_docs", JSON.stringify(items)); } catch (e) {}
+  });
+});
+</script>
+<script id="wadaiCenterRightFormScript">
+document.addEventListener("DOMContentLoaded", function() {
+  var form = document.querySelector("form");
+  if (!form || document.getElementById("wadaiEmpFormSplit")) return;
+
+  if (!form.getAttribute("enctype")) {
+    form.setAttribute("enctype", "multipart/form-data");
+  }
+
+  var split = document.createElement("div");
+  split.id = "wadaiEmpFormSplit";
+  split.className = "emp-form-split";
+
+  var centerCol = document.createElement("div");
+  centerCol.id = "wadaiEmpFormCenter";
+  centerCol.className = "emp-form-center";
+
+  var rightCol = document.createElement("aside");
+  rightCol.id = "wadaiEmpFormRight";
+  rightCol.className = "emp-form-right";
+
+  // 既存の要素を中央列に移動
+  var existingChildren = Array.from(form.children);
+  existingChildren.forEach(function(ch) {
+    if (ch.tagName === "INPUT" && ch.type === "hidden") {
+      centerCol.appendChild(ch);
+    } else {
+      centerCol.appendChild(ch);
+    }
+  });
+
+  split.appendChild(centerCol);
+  split.appendChild(rightCol);
+  form.appendChild(split);
+
+  // 右列に配置する書類添付カードを作成
+  function ensureRightCard(id, titleText, labelText, inputId, inputName, acceptStr) {
+    var card = document.getElementById(id);
+    if (!card) {
+      card = document.createElement("div");
+      card.id = id;
+      card.className = "side-doc-card";
+      card.innerHTML =
+        '<div class="side-doc-title"></div>' +
+        '<div class="field" style="margin-bottom:0;">' +
+          '<label for="' + inputId + '"></label>' +
+          '<input type="file" id="' + inputId + '" name="' + inputName + '" class="doc-file-input" accept="' + acceptStr + '" multiple>' +
+          '<div class="side-preview-panel" id="' + inputId + '_preview"></div>' +
+        '</div>';
+      card.querySelector(".side-doc-title").textContent = titleText;
+      card.querySelector("label").textContent = labelText;
+    }
+    rightCol.appendChild(card);
+    return card;
+  }
+
+  var licCard = ensureRightCard(
+    "rightLicenseCard",
+    "運転免許証 添付（車通勤）",
+    "免許証 写真・PDF（表・裏・複数可）",
+    "id_license_files",
+    "license_files",
+    "image/*,.pdf"
+  );
+
+  var resCard = ensureRightCard(
+    "rightResidenceCard",
+    "在留カード 添付（日本国籍以外）",
+    "在留カード 写真・PDF（表・裏・複数可）",
+    "id_residence_card_files",
+    "residence_card_files",
+    "image/*,.pdf"
+  );
+
+  var genCard = ensureRightCard(
+    "rightGeneralDocsCard",
+    "提出書類の添付（履歴書・契約書・その他）",
+    "書類ファイルを選択（複数可・画像/PDF）",
+    "id_attached_documents",
+    "attached_documents",
+    "image/*,.pdf,.doc,.docx,.xls,.xlsx"
+  );
+
+  // 中央にあった古い添付欄・汎用ドキュメントボックスは整理して右列へ集約
+  var oldGen = centerCol.querySelector("#generalDocsBox");
+  if (oldGen) {
+    var oldInputs = oldGen.querySelectorAll("input[type='file']");
+    if (oldInputs.length > 0 && !document.getElementById("id_attached_documents")) {
+      var targetField = genCard.querySelector(".field");
+      oldInputs.forEach(function(oi) { targetField.insertBefore(oi, targetField.firstChild.nextSibling); });
+    }
+    oldGen.remove();
+  }
+
+  centerCol.querySelectorAll("#resCardUploadField, #carLicenseUploadField").forEach(function(f) {
+    f.remove();
+  });
+
+  // 国籍セレクトと連動して在留カード添付枠を表示/非表示
+  function getNationalitySelect() {
+    var s = null;
+    centerCol.querySelectorAll(".field").forEach(function(f) {
+      var l = (f.querySelector("label")?.textContent || "").replace(/\s+/g, "");
+      if (!s && l.indexOf("国籍") !== -1) {
+        s = f.querySelector("select");
+      }
+    });
+    return s || document.getElementById("id_nationality") || document.getElementById("extraNationality");
+  }
+
+  function syncRightVisibility() {
+    var natSel = getNationalitySelect();
+    var v = natSel ? (natSel.value || "").trim() : "";
+    var isForeign = v !== "" && v !== "日本" && !/^(日本|日本国|日本人|japan|japanese)$/i.test(v);
+    resCard.style.display = isForeign ? "block" : "none";
+  }
+
+  syncRightVisibility();
+  centerCol.addEventListener("change", syncRightVisibility);
+  centerCol.addEventListener("input", syncRightVisibility);
+
+  // 右列の各ファイル入力にプレビュー描画を接続
+  rightCol.querySelectorAll("input[type='file']").forEach(function(inp) {
+    var panel = inp.parentElement.querySelector(".side-preview-panel");
+    if (!panel) return;
+
+    function renderBoxPreview() {
+      panel.innerHTML = "";
+      var head = document.createElement("div");
+      head.className = "side-preview-header";
+      head.textContent = "プレビュー";
+      panel.appendChild(head);
+
+      var files = Array.from(inp.files || []);
+      if (files.length === 0) {
+        var empty = document.createElement("div");
+        empty.className = "side-preview-empty";
+        empty.textContent = "ここに添付書類のプレビューが表示されます。";
+        panel.appendChild(empty);
+        return;
+      }
+
+      files.forEach(function(file) {
+        var card = document.createElement("div");
+        card.className = "side-preview-card";
+
+        var kb = Math.max(1, Math.round(file.size / 1024));
+        var ext = (file.name.split(".").pop() || "FILE").toUpperCase();
+
+        if (file.type && file.type.indexOf("image/") === 0) {
+          var img = document.createElement("img");
+          img.className = "side-preview-img";
+          img.alt = file.name;
+          var reader = new FileReader();
+          reader.onload = function(ev) { img.src = ev.target.result; };
+          reader.readAsDataURL(file);
+          card.appendChild(img);
+        } else {
+          var badge = document.createElement("div");
+          badge.className = "side-preview-badge";
+          badge.textContent = ext.slice(0, 5);
+          card.appendChild(badge);
+        }
+
+        var info = document.createElement("div");
+        info.className = "side-preview-info";
+        var nEl = document.createElement("div");
+        nEl.className = "side-preview-name";
+        nEl.textContent = file.name;
+        var sEl = document.createElement("div");
+        sEl.className = "side-preview-size";
+        sEl.textContent = kb + " KB";
+        info.appendChild(nEl);
+        info.appendChild(sEl);
+        card.appendChild(info);
+
+        panel.appendChild(card);
+      });
+    }
+
+    inp.addEventListener("change", renderBoxPreview);
+    renderBoxPreview();
+  });
+});
+</script>
+<script id="wadaiHideMyNumberScript">
+document.addEventListener("DOMContentLoaded", function() {
+  var form = document.querySelector("form");
+  if (!form) return;
+
+  form.querySelectorAll(".field, div, tr, p").forEach(function(el) {
+    if (el.children.length > 6) return;
+    var lbl = (el.querySelector("label")?.textContent || el.textContent || "").replace(/\s+/g, "");
+    var hasInput = !!el.querySelector("input[name*='my_number' i], input[id*='my_number' i], input[name*='mynumber' i], input[id*='mynumber' i]");
+    if (hasInput || (lbl.indexOf("マイナンバー") !== -1 && el.querySelector("input, select, textarea"))) {
+      el.style.setProperty("display", "none", "important");
+    }
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,893 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>従業員一覧 | WADAI SUPPORT</title>
+  <style>
+    :root{--bg:#f1f5f9;--surface:#fff;--surface-alt:#f8fafc;--border:#e2e8f0;--border-strong:#cbd5e1;--text:#0f172a;--sub:#475569;--muted:#64748b;--primary:#2563eb;--primary-soft:#eff6ff;--ok-bg:#f0fdf4;--ok-text:#15803d;--ok-border:#86efac}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;background:var(--bg);color:var(--text)}
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    .topbar{height:56px;background:var(--surface);border-bottom:1px solid var(--border);padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20}
+    .top-left{display:flex;align-items:center;gap:10px}
+    .burger{display:none;width:36px;height:36px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:18px;cursor:pointer}
+    .crumb{font-size:13px;color:var(--muted)}
+    .crumb strong{color:var(--text)}
+    .user-badge{padding:5px 12px;border-radius:999px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;font-weight:700}
+    .container{max-width:1360px;width:100%;margin:0 auto;padding:24px}
+    .page-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px}
+    .eyebrow{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:3px}
+    h1{margin:0;font-size:24px;font-weight:800}
+    .desc{margin:4px 0 0;font-size:13px;color:var(--sub)}
+    .actions{display:flex;flex-wrap:wrap;gap:10px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;padding:9px 15px;border-radius:9px;font-size:13px;font-weight:700;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-outline{background:var(--surface);color:var(--text);border-color:var(--border-strong)}
+    .panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:18px;box-shadow:0 2px 8px rgba(15,23,42,.03)}
+    .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+    .search{flex:1;min-width:220px;padding:9px 13px;border-radius:9px;border:1px solid var(--border-strong);font-size:13.5px}
+    .stats-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+    .stat-box{border:1px solid var(--border);border-radius:12px;padding:14px 16px;text-align:center;background:var(--surface);cursor:pointer}
+    .stat-box.active{border-color:var(--primary);background:var(--primary-soft)}
+    .stat-num{font-size:24px;font-weight:800;color:var(--primary);line-height:1.15}
+    .stat-lbl{font-size:13px;font-weight:700;color:var(--sub);margin-top:4px}
+    .list-panel{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:0 2px 10px rgba(15,23,42,.04);overflow:hidden}
+    .scroll-list{max-height:58vh;overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+    th,td{padding:13px 18px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+    th{position:sticky;top:0;background:var(--surface-alt);color:var(--sub);font-size:12px;font-weight:800;z-index:2;border-bottom:1px solid var(--border-strong)}
+    tbody tr:hover{background:var(--primary-soft)}
+    .emp-link{color:var(--primary);font-weight:800;text-decoration:none}
+    .emp-link:hover{text-decoration:underline}
+    .pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok-text);border:1px solid var(--ok-border)}
+    .backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:25}
+    @media(max-width:820px){
+      .burger{display:inline-block}
+      
+      .sidebar.open{left:0}
+      .backdrop.open{display:block}
+      .topbar{padding:0 14px}
+      .container{padding:16px 12px 32px}
+      h1{font-size:20px}
+      .stats-3{grid-template-columns:1fr;gap:8px}
+      .scroll-list{max-height:62vh}
+      .actions{width:100%}
+      .actions .btn{flex:1}
+    }
+  
+:root{--bg:#f1f5f9;--surface:#fff;--surface-alt:#f8fafc;--border:#e2e8f0;--border-strong:#cbd5e1;--text:#0f172a;--sub:#475569;--muted:#64748b;--primary:#2563eb;--primary-soft:#eff6ff;--sidebar-w:248px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;background:var(--bg);color:var(--text)}
+.shell,.layout{display:flex;min-height:100vh}
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto;z-index:30}
+.side-head{padding:16px;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);padding:0;margin:0;border:none}
+.logo-box{width:40px;height:40px;display:grid;place-items:center;flex-shrink:0}
+.logo-box img{width:38px;height:38px;object-fit:contain;display:block}
+.brand-name,.brand-title{font-size:14px;font-weight:800;line-height:1.2;letter-spacing:0.02em}
+.brand-sub{font-size:11px;color:var(--muted);font-weight:600;line-height:1.2}
+.side-nav{padding:14px 12px;flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.nav-list,.nav-sec{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;border:none}
+.nav-sec + .nav-sec{padding-top:14px;border-top:1px solid var(--border)}
+.nav-title{font-size:11px;font-weight:700;color:var(--muted);padding:8px 10px 4px}
+.nav-link{display:block;padding:9px 12px;border-radius:9px;text-decoration:none;color:var(--sub);font-size:13.5px;font-weight:600;line-height:1.35;border:1px solid transparent}
+.nav-link:hover{background:var(--surface-alt);color:var(--text)}
+.nav-link.active{background:var(--primary-soft);color:var(--primary);border:1px solid #bfdbfe;font-weight:700}
+.side-foot{padding:12px 14px;border-top:1px solid var(--border);background:var(--surface-alt);font-size:12px;color:var(--sub);line-height:1.5;margin:0;border-radius:0}
+.main-col{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column}
+
+
+.quick-btn-leave{background:#16a34a;border-color:#15803d;color:#ffffff}
+.quick-btn-leave:hover{background:#15803d;border-color:#166534;color:#ffffff}
+.quick-btn-advance{background:#facc15;border-color:#eab308;color:#1e293b}
+.quick-btn-advance:hover{background:#eab308;border-color:#ca8a04;color:#0f172a}
+
+</style>
+</head>
+<body>
+<div class="shell">
+  <div id="backdrop" class="backdrop" onclick="toggleNav(false)"></div>
+  <aside id="sidebar" class="sidebar">
+    <div>
+      <div class="side-head">
+        <a href="{% url 'staff_hub:employee_list' %}" class="brand">
+          <div class="logo-box">
+            <img src="{% static 'img/logo.png' %}" alt="WADAI SUPPORT" onerror="this.style.display='none';document.getElementById('svgLogo').style.display='block';">
+            <svg id="svgLogo" style="display:none;width:36px;height:36px" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#2563eb" stroke-width="2.5" fill="#eff6ff"/><path d="M9 13L14 27L20 16L26 27L31 13" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <div class="brand-name">WADAI SUPPORT</div>
+            <div class="brand-sub">管理画面</div>
+          </div>
+        </a>
+      </div>
+      <nav class="side-nav">
+        <div class="nav-sec">
+          <a href="{% url 'staff_hub:employee_list' %}" class="nav-link{% if active_menu == 'employees' or request.resolver_match.url_name == 'employee_list' or request.resolver_match.url_name == 'index' %} active{% endif %}">従業員一覧</a>
+          <a href="{% url 'staff_hub:leave_list' %}" class="nav-link{% if active_menu == 'leave' or request.resolver_match.url_name == 'leave_list' %} active{% endif %}">有給申請一覧</a>
+          <a href="{% url 'staff_hub:advance_list' %}" class="nav-link{% if active_menu == 'advance' or request.resolver_match.url_name == 'advance_list' %} active{% endif %}">前払い申請一覧</a>
+          <a href="{% url 'staff_hub:shakai_hoken_list' %}" class="nav-link{% if active_menu == 'shakai' or request.resolver_match.url_name == 'shakai_hoken_list' %} active{% endif %}">社会保険申請</a>
+          <a href="{% url 'staff_hub:koyo_hoken_list' %}" class="nav-link{% if active_menu == 'koyo' or request.resolver_match.url_name == 'koyo_hoken_list' %} active{% endif %}">雇用保険申請</a>
+        </div>
+        <div class="nav-sec">
+          <a href="{% url 'staff_hub:client_list' %}" class="nav-link{% if active_menu == 'clients' or request.resolver_match.url_name == 'client_list' %} active{% endif %}">派遣先追加・編集</a>
+          <div class="nav-title">設定</div>
+          <a href="{% url 'staff_hub:pin_setup' %}" class="nav-link{% if active_menu == 'pin' or request.resolver_match.url_name == 'pin_setup' %} active{% endif %}" style="padding-left:20px;">暗証番号設定</a>
+        </div>
+      </nav>
+    </div>
+    <div class="side-foot">従業員データは安全に管理されています</div>
+  </aside>
+  <div class="main-col">
+    <header class="topbar">
+      <div class="top-left">
+        <button type="button" class="burger" onclick="toggleNav()">&#9776;</button>
+        <button type="button" id="wadaiBackBtn" class="wadai-back-btn" onclick="wadaiGoBackHideMain()">&larr; 戻る</button>
+      </div>
+      </header>
+    <main class="container">
+      <div class="page-top">
+        <div>
+          <div class="eyebrow">管理ワークスペース</div>
+          <h1>従業員一覧</h1>
+          <p class="desc">登録済み従業員の在籍状況・派遣先・入社情報を確認できます。</p>
+        </div>
+        <div class="actions">
+          <a href="{% url 'staff_hub:employee_create' %}" class="btn btn-primary">+ 新規入社</a>
+        </div>
+      </div>
+      {% if messages %}<div class="panel">{% for m in messages %}<div>{{ m }}</div>{% endfor %}</div>{% endif %}
+      <section class="panel">
+        <div class="toolbar">
+          <input id="q" type="search" class="search" placeholder="社員番号・氏名・派遣先で検索..." oninput="applyFilters()">
+          <div style="font-size:13px;font-weight:700;color:var(--sub)">表示件数: <span id="cnt">{{ employees|length }}</span> 件</div>
+        </div>
+        <div class="stats-3">
+          <div class="stat-box" data-filter="active" onclick="setStatusFilter('active',this)"><div class="stat-num" id="cntActive">0</div><div class="stat-lbl">在籍中</div></div>
+          <div class="stat-box" data-filter="leave" onclick="setStatusFilter('leave',this)"><div class="stat-num" id="cntLeave">0</div><div class="stat-lbl">休業・産休・育休</div></div>
+          <div class="stat-box" data-filter="quit" onclick="setStatusFilter('quit',this)"><div class="stat-num" id="cntQuit">0</div><div class="stat-lbl">退社</div></div>
+        </div>
+      </section>
+      <section class="list-panel">
+        <div class="scroll-list">
+          <table>
+            <thead><tr><th>社員番号</th><th>氏名</th><th>派遣先</th><th>入社日</th><th>状況</th></tr></thead>
+            <tbody>
+              {% for e in employees %}
+              <tr data-status="{{ e.get_status_display }}" data-search="{{ e.employee_no|lower }} {{ e.name|lower }} {{ e.client_company.name|default:'未設定'|lower }}">
+                <td>{{ e.employee_no }}</td>
+                <td><a href="{% url 'staff_hub:employee_detail' e.pk %}" class="emp-link">{{ e.name }}</a></td>
+                <td>{{ e.client_company.name|default:"未設定" }}</td>
+                <td>{{ e.hire_date }}</td>
+                <td><span class="pill">{{ e.get_status_display }}{% if e.quit_date %}（{{ e.quit_date }}）{% endif %}</span></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:32px">従業員データがありません。「+ 新規入社」から登録してください。</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script>
+var cur="all";
+function toggleNav(f){var s=document.getElementById("sidebar"),b=document.getElementById("backdrop"),n=typeof f==="boolean"?f:!s.classList.contains("open");s.classList.toggle("open",n);b.classList.toggle("open",n)}
+function setStatusFilter(m){cur=(cur===m&&m!=="all")?"all":m;document.querySelectorAll(".stat-box").forEach(function(x){x.classList.toggle("active",x.dataset.filter===cur)});applyFilters()}
+function applyFilters(){var q=(document.getElementById("q")?.value||"").toLowerCase().trim(),n=0;document.querySelectorAll("tbody tr[data-search]").forEach(function(r){var s=r.dataset.status||"",ms=true;if(cur==="active")ms=s.indexOf("退社")===-1&&s.indexOf("休")===-1;else if(cur==="leave")ms=s.indexOf("休")!==-1||s.indexOf("産")!==-1||s.indexOf("育")!==-1;else if(cur==="quit")ms=s.indexOf("退社")!==-1;var mt=!q||(r.dataset.search||"").indexOf(q)!==-1,ok=ms&&mt;r.style.display=ok?"":"none";if(ok)n++});var c=document.getElementById("cnt");if(c)c.textContent=n}
+document.addEventListener("DOMContentLoaded",function(){var a=0,l=0,qt=0;document.querySelectorAll("tbody tr[data-status]").forEach(function(r){var s=r.dataset.status||"";if(s.indexOf("退社")!==-1)qt++;else if(s.indexOf("休")!==-1||s.indexOf("産")!==-1||s.indexOf("育")!==-1)l++;else a++});if(document.getElementById("cntActive"))document.getElementById("cntActive").textContent=a;if(document.getElementById("cntLeave"))document.getElementById("cntLeave").textContent=l;if(document.getElementById("cntQuit"))document.getElementById("cntQuit").textContent=qt});
+</script>
+<style id="wadaiListCardShadow">
+  .card,
+  .card * {
+    --wadai-shadow: 12px 16px 32px rgba(15, 23, 42, 0.24), 0 4px 14px rgba(15, 23, 42, 0.14);
+  }
+  .card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 12px 16px 32px rgba(15, 23, 42, 0.24), 0 4px 14px rgba(15, 23, 42, 0.14) !important;
+  }
+</style>
+
+<style id="wadaiGlobalListUnifiedStyle">
+  .card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 12px 16px 32px rgba(15, 23, 42, 0.22), 0 4px 14px rgba(15, 23, 42, 0.12) !important;
+  }
+  .card table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .card thead th {
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+  }
+  .card tbody td {
+    padding: 12px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  .card tbody tr:hover {
+    background: #f8fafc;
+  }
+  .card tbody tr:last-child td {
+    border-bottom: none;
+  }
+</style>
+
+
+<style id="wadaiEmpListMobileStyle">
+  @media (max-width: 768px) {
+    .burger,
+    #wadaiMobileBurger,
+    .menu-btn {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+    .sidebar {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      height: 100vh !important;
+      width: min(272px, 82vw) !important;
+      transform: translateX(-100%) !important;
+      transition: transform 0.2s ease !important;
+      z-index: 40 !important;
+    }
+    .sidebar.open,
+    .sidebar.is-open,
+    .sidebar.show {
+      transform: translateX(0) !important;
+    }
+    .main-col,
+    .content,
+    .layout > div:not(.sidebar) {
+      margin-left: 0 !important;
+      width: 100% !important;
+      max-width: 100vw !important;
+      overflow-x: clip !important;
+    }
+    .topbar {
+      padding: 0 12px !important;
+    }
+    .container {
+      padding: 14px 12px !important;
+      max-width: 100% !important;
+    }
+    .page-top {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 10px !important;
+    }
+    .page-top h1 {
+      font-size: 20px !important;
+    }
+    .actions,
+    .page-top .btn,
+    .page-top a.btn {
+      width: 100% !important;
+    }
+    .toolbar {
+      flex-direction: column !important;
+      align-items: stretch !important;
+    }
+    .search {
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    .stats-3 {
+      grid-template-columns: 1fr !important;
+      gap: 10px !important;
+    }
+    .stat-box {
+      padding: 12px 14px !important;
+    }
+    .scroll-list {
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      min-width: 540px !important;
+      font-size: 13px !important;
+    }
+    th, td {
+      padding: 10px 12px !important;
+      white-space: nowrap;
+    }
+  }
+</style>
+<script id="wadaiEmpListMobileScript">
+  (function() {
+    var burger = document.querySelector(".burger, .menu-btn, [data-burger]");
+    var sidebar = document.querySelector(".sidebar");
+    if (!burger || !sidebar) return;
+
+    var backdrop = document.getElementById("wadaiEmpBackdrop");
+    if (!backdrop) {
+      backdrop = document.createElement("div");
+      backdrop.id = "wadaiEmpBackdrop";
+      backdrop.style.cssText = "display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:30;";
+      document.body.appendChild(backdrop);
+    }
+
+    function openMenu() {
+      sidebar.classList.add("open");
+      backdrop.style.display = "block";
+    }
+    function closeMenu() {
+      sidebar.classList.remove("open");
+      backdrop.style.display = "none";
+    }
+
+    burger.addEventListener("click", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (sidebar.classList.contains("open")) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
+    }, true);
+
+    backdrop.addEventListener("click", closeMenu);
+    sidebar.addEventListener("click", function(e) {
+      if (window.innerWidth <= 768 && e.target.closest("a")) {
+        closeMenu();
+      }
+    });
+  })();
+</script>
+
+
+<style id="wadaiAllMobileStyle">
+  @media (max-width: 768px) {
+    .burger,
+    #wadaiMobileBurger,
+    .menu-btn,
+    .mobile-menu-btn,
+    [data-burger] {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+    }
+
+    .sidebar,
+    aside.sidebar,
+    .side-nav-panel,
+    nav.sidebar {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      width: min(276px, 82vw) !important;
+      max-width: 82vw !important;
+      transform: translateX(-100%) !important;
+      transition: transform 0.22s ease !important;
+      z-index: 90 !important;
+    }
+
+    .sidebar.open,
+    .sidebar.is-open,
+    .sidebar.show,
+    aside.sidebar.open,
+    aside.sidebar.is-open,
+    aside.sidebar.show {
+      transform: translateX(0) !important;
+    }
+
+    .main-col,
+    .main,
+    .content,
+    .page-wrap,
+    .shell > div:not(.sidebar):not(.wadai-sidebar-backdrop),
+    .layout > div:not(.sidebar):not(.wadai-sidebar-backdrop) {
+      margin-left: 0 !important;
+      padding-left: 0 !important;
+      width: 100% !important;
+      max-width: 100vw !important;
+      min-width: 0 !important;
+      overflow-x: clip !important;
+    }
+
+    .topbar {
+      padding: 0 12px !important;
+      gap: 8px !important;
+      min-height: 54px !important;
+      height: auto !important;
+    }
+
+    .container,
+    .page-container,
+    .main-container {
+      padding: 14px 12px !important;
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    .page-head,
+    .page-top,
+    .detail-head,
+    .hero-card,
+    .header-actions {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 10px !important;
+    }
+
+    h1 {
+      font-size: 20px !important;
+      line-height: 1.3 !important;
+      word-break: break-word;
+    }
+
+    .grid,
+    .grid-2,
+    .grid-3,
+    .cards-grid,
+    .info-grid,
+    .stats-3,
+    .summary-grid,
+    .detail-grid,
+    .form-grid {
+      grid-template-columns: 1fr !important;
+      gap: 10px !important;
+    }
+
+    .toolbar,
+    .filter-bar,
+    .actions,
+    .btn-row,
+    .quick-actions {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+
+    .search,
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    input[type="date"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      min-height: 42px;
+      font-size: 15px !important;
+    }
+
+    .btn,
+    a.btn,
+    button.btn,
+    .quick-btn {
+      min-height: 42px;
+      font-size: 13.5px !important;
+      justify-content: center !important;
+    }
+
+    .card,
+    .panel,
+    .list-panel,
+    .table-wrap,
+    .scroll-list {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px !important;
+    }
+
+    table {
+      min-width: 540px !important;
+      font-size: 13px !important;
+    }
+
+    th,
+    td {
+      padding: 10px 10px !important;
+      white-space: nowrap;
+    }
+
+    .modal,
+    .modal-card,
+    .modal-box,
+    .dialog {
+      width: calc(100vw - 20px) !important;
+      max-width: calc(100vw - 20px) !important;
+      max-height: 88vh !important;
+      overflow-y: auto !important;
+      padding: 16px !important;
+    }
+  }
+</style>
+<script id="wadaiAllMobileScript">
+  (function() {
+    if (window.__wadaiMobileBound) return;
+    window.__wadaiMobileBound = true;
+
+    function getSidebar() {
+      return document.querySelector(".sidebar, aside.sidebar, nav.sidebar");
+    }
+
+    function ensureBackdrop() {
+      var bd = document.getElementById("wadaiAllMobileBackdrop");
+      if (!bd) {
+        bd = document.createElement("div");
+        bd.id = "wadaiAllMobileBackdrop";
+        bd.style.cssText = "display:none;position:fixed;inset:0;background:rgba(15,23,42,.48);z-index:80;";
+        bd.addEventListener("click", closeSidebar);
+        document.body.appendChild(bd);
+      }
+      return bd;
+    }
+
+    function openSidebar() {
+      var sb = getSidebar();
+      if (!sb) return;
+      sb.classList.add("open");
+      ensureBackdrop().style.display = "block";
+    }
+
+    function closeSidebar() {
+      var sb = getSidebar();
+      if (sb) sb.classList.remove("open");
+      var bd = document.getElementById("wadaiAllMobileBackdrop");
+      if (bd) bd.style.display = "none";
+    }
+
+    function toggleSidebar() {
+      var sb = getSidebar();
+      if (!sb) return;
+      if (sb.classList.contains("open")) {
+        closeSidebar();
+      } else {
+        openSidebar();
+      }
+    }
+
+    window.wadaiOpenSidebar = openSidebar;
+    window.wadaiCloseSidebar = closeSidebar;
+    window.wadaiToggleSidebar = toggleSidebar;
+
+    var burger = document.querySelector(".burger, #wadaiMobileBurger, .menu-btn, .mobile-menu-btn, [data-burger]");
+    if (!burger) {
+      var topbar = document.querySelector(".topbar");
+      var sb = getSidebar();
+      if (topbar && sb) {
+        burger = document.createElement("button");
+        burger.type = "button";
+        burger.id = "wadaiMobileBurger";
+        burger.className = "wadai-burger";
+        burger.setAttribute("aria-label", "メニュー");
+        burger.innerHTML = "&#9776;";
+        burger.style.cssText = "display:none;width:36px;height:36px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:18px;line-height:1;cursor:pointer;";
+        topbar.insertBefore(burger, topbar.firstChild);
+      }
+    }
+
+    if (burger) {
+      burger.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleSidebar();
+      }, true);
+    }
+
+    document.addEventListener("click", function(e) {
+      if (window.innerWidth <= 768 && e.target && e.target.closest(".sidebar a, aside.sidebar a, nav.sidebar a")) {
+        closeSidebar();
+      }
+    });
+  })();
+</script>
+
+
+<style id="wadaiStatsRowMobileStyle">
+  @media (max-width: 768px) {
+    .stats-3 {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 6px !important;
+      margin-top: 10px !important;
+    }
+    .stat-box {
+      padding: 8px 4px !important;
+      border-radius: 10px !important;
+      min-width: 0 !important;
+    }
+    .stat-num {
+      font-size: 18px !important;
+      line-height: 1.15 !important;
+    }
+    .stat-lbl {
+      font-size: 10.5px !important;
+      line-height: 1.25 !important;
+      margin-top: 3px !important;
+      word-break: keep-all;
+    }
+  }
+</style>
+
+
+<style id="wadaiBurgerFixStyle">
+  @media (max-width: 820px) {
+    .burger,
+    #wadaiMobileBurger,
+    button.burger {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      z-index: 50 !important;
+    }
+    #sidebar.sidebar,
+    aside.sidebar {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      bottom: 0 !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      width: min(276px, 82vw) !important;
+      max-width: 82vw !important;
+      display: flex !important;
+      flex-direction: column !important;
+      background: #ffffff !important;
+      transform: translate3d(-100%, 0, 0) !important;
+      transition: transform 0.2s ease !important;
+      z-index: 9999 !important;
+    }
+    #sidebar.sidebar.open,
+    #sidebar.sidebar.is-open,
+    #sidebar.sidebar[data-mobile-open="1"],
+    aside.sidebar.open,
+    aside.sidebar[data-mobile-open="1"] {
+      transform: translate3d(0, 0, 0) !important;
+      left: 0 !important;
+      display: flex !important;
+      visibility: visible !important;
+      opacity: 1 !important;
+    }
+    #backdrop.backdrop,
+    #wadaiBurgerBackdrop {
+      z-index: 9990 !important;
+    }
+  }
+</style>
+<script id="wadaiBurgerFixScript">
+  (function() {
+    function getSb() {
+      return document.getElementById("sidebar") || document.querySelector("aside.sidebar, .sidebar");
+    }
+    function getBd() {
+      var bd = document.getElementById("backdrop") || document.getElementById("wadaiBurgerBackdrop");
+      if (!bd) {
+        bd = document.createElement("div");
+        bd.id = "wadaiBurgerBackdrop";
+        bd.style.cssText = "display:none;position:fixed;inset:0;background:rgba(15,23,42,.48);z-index:9990;";
+        document.body.appendChild(bd);
+      }
+      return bd;
+    }
+
+    function setOpen(flag) {
+      var sb = getSb();
+      var bd = getBd();
+      if (!sb) return;
+      if (flag) {
+        sb.classList.add("open");
+        sb.setAttribute("data-mobile-open", "1");
+        bd.classList.add("open");
+        bd.style.display = "block";
+      } else {
+        sb.classList.remove("open");
+        sb.removeAttribute("data-mobile-open");
+        bd.classList.remove("open");
+        bd.style.display = "none";
+      }
+    }
+
+    window.toggleNav = function(force) {
+      var sb = getSb();
+      if (!sb) return;
+      var isOpen = sb.classList.contains("open") || sb.getAttribute("data-mobile-open") === "1";
+      var next = typeof force === "boolean" ? force : !isOpen;
+      setOpen(next);
+    };
+
+    document.addEventListener("click", function(e) {
+      var btn = e.target && e.target.closest ? e.target.closest(".burger, #wadaiMobileBurger, [onclick*='toggleNav']") : null;
+      if (btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.toggleNav();
+        return;
+      }
+      var bd = document.getElementById("backdrop") || document.getElementById("wadaiBurgerBackdrop");
+      if (bd && e.target === bd) {
+        setOpen(false);
+        return;
+      }
+      var sb = getSb();
+      if (window.innerWidth <= 820 && sb && e.target && e.target.closest && e.target.closest("#sidebar a, aside.sidebar a, .sidebar a")) {
+        setOpen(false);
+      }
+    }, true);
+  })();
+</script>
+
+
+<style id="wadaiTopBackBtnStyle">
+  .wadai-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 12px;
+    min-height: 36px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .wadai-back-btn:hover {
+    background: #f8fafc;
+  }
+</style>
+
+
+
+
+<style id="wadaiDrawerMainStyle">
+  @media (max-width: 820px) {
+    body.wadai-menu-only .main-col {
+      display: block !important;
+      filter: brightness(0.62) !important;
+      pointer-events: none !important;
+      user-select: none !important;
+    }
+    body.wadai-menu-only #sidebar.sidebar,
+    body.wadai-menu-only aside.sidebar,
+    #sidebar.sidebar.open,
+    aside.sidebar.open,
+    #sidebar.sidebar[data-mobile-open="1"],
+    aside.sidebar[data-mobile-open="1"] {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      bottom: 0 !important;
+      width: 72vw !important;
+      max-width: 320px !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      transform: translate3d(0, 0, 0) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      background: #ffffff !important;
+      box-shadow: 8px 0 28px rgba(15, 23, 42, 0.28) !important;
+      z-index: 9999 !important;
+    }
+    body.wadai-menu-only #backdrop,
+    body.wadai-menu-only #wadaiBurgerBackdrop {
+      display: block !important;
+      position: fixed !important;
+      inset: 0 !important;
+      background: rgba(15, 23, 42, 0.45) !important;
+      z-index: 9990 !important;
+    }
+  }
+</style>
+<script id="wadaiBackHideMainScript">
+  function wadaiShowMenuOnly() {
+    document.body.classList.add("wadai-menu-only");
+    var sb = document.getElementById("sidebar") || document.querySelector("aside.sidebar, .sidebar");
+    if (sb) {
+      sb.classList.add("open");
+      sb.setAttribute("data-mobile-open", "1");
+    }
+    var bd = document.getElementById("backdrop") || document.getElementById("wadaiBurgerBackdrop");
+    if (bd) {
+      bd.classList.add("open");
+      bd.style.display = "block";
+    }
+  }
+
+  function wadaiRestoreMain() {
+    document.body.classList.remove("wadai-menu-only");
+    var mainCol = document.querySelector(".main-col");
+    if (mainCol) {
+      mainCol.style.removeProperty("display");
+      mainCol.style.removeProperty("filter");
+      mainCol.style.removeProperty("pointer-events");
+    }
+  }
+
+  function wadaiGoBackHideMain() {
+    wadaiShowMenuOnly();
+  }
+
+  document.addEventListener("click", function(e) {
+    var bd = document.getElementById("backdrop") || document.getElementById("wadaiBurgerBackdrop");
+    if (bd && e.target === bd && document.body.classList.contains("wadai-menu-only")) {
+      wadaiRestoreMain();
+      if (typeof window.toggleNav === "function") {
+        window.toggleNav(false);
+      }
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest("#sidebar a, aside.sidebar a, .sidebar a")) {
+      wadaiRestoreMain();
+    }
+  }, true);
+</script>
+
+
+<script id="wadaiInitialMenuOpenScript">
+  (function() {
+    function applyInitialMenuIfMobile() {
+      if (window.innerWidth <= 820) {
+        if (typeof window.wadaiShowMenuOnly === "function") {
+          window.wadaiShowMenuOnly();
+        } else {
+          document.body.classList.add("wadai-menu-only");
+          var sb = document.getElementById("sidebar") || document.querySelector("aside.sidebar, .sidebar");
+          if (sb) {
+            sb.classList.add("open");
+            sb.setAttribute("data-mobile-open", "1");
+          }
+          var bd = document.getElementById("backdrop") || document.getElementById("wadaiBurgerBackdrop");
+          if (bd) {
+            bd.classList.add("open");
+            bd.style.display = "block";
+          }
+        }
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", applyInitialMenuIfMobile);
+    } else {
+      applyInitialMenuIfMobile();
+    }
+    window.addEventListener("load", applyInitialMenuIfMobile);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,263 @@
+{% extends 'staff_hub/_base_hub.html' %}
+{% block content %}
+
+<div class="page-head" style="display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:18px; flex-wrap:wrap;">
+  <div>
+    <div class="eyebrow">管理ワークスペース</div>
+    <h1 style="margin:4px 0 6px;">派遣先一覧・追加</h1>
+    <div class="desc" style="color:#64748b; font-size:14px;">登録済みの派遣先一覧を確認できます。会社名をクリックすると内容を訂正できます。</div>
+  </div>
+  <div>
+    <button type="button" class="btn btn-primary" id="openClientModalBtn">+ 派遣先追加</button>
+  </div>
+</div>
+
+{% if messages %}
+  <div class="card" style="padding:12px 16px; margin-bottom:16px;">
+    {% for m in messages %}<div>{{ m }}</div>{% endfor %}
+  </div>
+{% endif %}
+
+<div class="card" style="padding:18px;">
+  {% if clients %}
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>派遣先会社名</th>
+            <th>所在地</th>
+            <th>電話番号</th>
+            <th>就業場所</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in clients %}
+            <tr>
+              <td style="font-weight:600;">
+                <a href="?edit={{ c.pk }}" style="color:#2563eb; text-decoration:none;">{{ c.name }}</a>
+              </td>
+              <td>{{ c.address|default:"-" }}</td>
+              <td>{{ c.phone|default:"-" }}</td>
+              <td>{{ c.workplace_name|default:c.workplace_address|default:"-" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div style="padding:28px; text-align:center; color:#64748b;">
+      登録されている派遣先はまだありません。「+ 派遣先追加」から登録してください。
+    </div>
+  {% endif %}
+</div>
+
+<div class="client-modal-backdrop{% if editing_client or form.errors %} is-open{% endif %}" id="clientModalBackdrop">
+  <div class="card" id="clientCreateCard" style="padding:24px; max-width:820px; width:100%; margin:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <h2 style="margin:0; font-size:18px;">
+        {% if editing_client %}派遣先情報の訂正（{{ editing_client.name }}）{% else %}新規派遣先追加{% endif %}
+      </h2>
+      <button type="button" class="btn btn-outline" id="closeClientModalBtn" aria-label="閉じる">✕</button>
+    </div>
+
+<form method="post">
+  {% csrf_token %}
+  {% if editing_client %}<input type="hidden" name="edit_id" value="{{ editing_client.pk }}">{% endif %}
+  <div class="form-grid">
+    {% for field in form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}<div class="errorlist">{{ field.errors }}</div>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+  <div style="margin-top:20px; display:flex; gap:10px; justify-content:flex-end;">
+    <button type="button" class="btn btn-outline" id="cancelClientModalBtn">キャンセル</button>
+    <button type="submit" class="btn btn-primary">保存する</button>
+  </div>
+</form>
+
+  </div>
+</div>
+
+<style id="wadaiClientCleanStyle">
+  body { background: #f1f5f9 !important; }
+  .card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 12px 16px 32px rgba(15, 23, 42, 0.22), 0 4px 14px rgba(15, 23, 42, 0.12) !important;
+  }
+  .card table { width: 100%; border-collapse: collapse; }
+  .card thead th {
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+  }
+  .card tbody td {
+    padding: 12px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  .card tbody tr:hover { background: #f8fafc; }
+  .card tbody tr:last-child td { border-bottom: none; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 13px; font-weight: 600; color: #334155; }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 14px;
+    box-sizing: border-box;
+    background: #fff;
+  }
+  .client-modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(15, 23, 42, 0.36);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    overflow-y: auto;
+    padding: 36px 16px;
+  }
+  .client-modal-backdrop.is-open {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  #clientCreateCard {
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28) !important;
+  }
+  @media (max-width: 720px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script id="wadaiClientModalScript">
+(function() {
+  var backdrop = document.getElementById("clientModalBackdrop");
+  var openBtn = document.getElementById("openClientModalBtn");
+  var closeBtn = document.getElementById("closeClientModalBtn");
+  var cancelBtn = document.getElementById("cancelClientModalBtn");
+  if (!backdrop || !openBtn) return;
+
+  function openNewModal() {
+    var editInput = backdrop.querySelector('input[name="edit_id"]');
+    if (editInput) {
+      window.location.href = window.location.pathname;
+      return;
+    }
+    backdrop.classList.add("is-open");
+  }
+  function closeModal() {
+    backdrop.classList.remove("is-open");
+    var editInput = backdrop.querySelector('input[name="edit_id"]');
+    if (editInput) {
+      window.location.href = window.location.pathname;
+    }
+  }
+
+  openBtn.addEventListener("click", openNewModal);
+  if (closeBtn) closeBtn.addEventListener("click", closeModal);
+  if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+  backdrop.addEventListener("click", function(e) {
+    if (e.target === backdrop) closeModal();
+  });
+  document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape" && backdrop.classList.contains("is-open")) {
+      closeModal();
+    }
+  });
+})();
+</script>
+<script>
+function toggleNav(force) {
+  var sb = document.getElementById("sidebar");
+  var bd = document.getElementById("backdrop");
+  var next = typeof force === "boolean" ? force : !sb.classList.contains("open");
+  sb.classList.toggle("open", next);
+  bd.classList.toggle("open", next);
+}
+function filterCards() {
+  var q = (document.getElementById("q")?.value || "").toLowerCase().trim();
+  var items = document.querySelectorAll(".card[data-search]");
+  var n = 0;
+  items.forEach(function(el) {
+    var ok = !q || (el.dataset.search || "").indexOf(q) !== -1;
+    el.style.display = ok ? "block" : "none";
+    if (ok) n++;
+  });
+  var c = document.getElementById("cnt");
+  if (c) c.textContent = n;
+}
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  var grid = document.querySelector(".form-grid");
+  if (grid) {
+    var fields = Array.from(grid.querySelectorAll(".field"));
+    var groups = [
+      { title: "1. 派遣先基本情報", keys: ["会社", "所在地", "電話", "代表者"] },
+      { title: "2. 責任者・指揮命令者・苦情申出先", keys: ["責任者", "指揮命令者", "苦情"] },
+      { title: "3. 就業場所・業務内容・就業条件（個別契約書）", keys: ["就業場所", "抵触日", "業務内容", "契約期間", "就業日", "時間外", "安全", "福利厚生"] },
+      { title: "4. 派遣単価・請求・特記事項", keys: ["単価", "割増", "締日", "特記事項", "メモ"] }
+    ];
+    var placed = new Set();
+    var frag = document.createDocumentFragment();
+    groups.forEach(function(g) {
+      var matched = fields.filter(function(f, idx) {
+        if (placed.has(idx)) return false;
+        var lbl = (f.querySelector("label")?.textContent || "");
+        return g.keys.some(function(k) { return lbl.indexOf(k) !== -1; });
+      });
+      if (matched.length > 0) {
+        var h = document.createElement("div");
+        h.className = "sec-head";
+        h.textContent = g.title;
+        frag.appendChild(h);
+        var subGrid = document.createElement("div");
+        subGrid.className = "form-grid";
+        matched.forEach(function(f, idx) {
+          placed.add(fields.indexOf(f));
+          subGrid.appendChild(f);
+        });
+        frag.appendChild(subGrid);
+      }
+    });
+    var rest = fields.filter(function(_, idx) { return !placed.has(idx); });
+    if (rest.length > 0) {
+      var h2 = document.createElement("div");
+      h2.className = "sec-head";
+      h2.textContent = "その他項目";
+      frag.appendChild(h2);
+      var subGrid2 = document.createElement("div");
+      subGrid2.className = "form-grid";
+      rest.forEach(function(f) { subGrid2.appendChild(f); });
+      frag.appendChild(subGrid2);
+    }
+    grid.parentNode.replaceChild(frag, grid);
+  }
+
+  function syncField(el) {
+    if (!el) return;
+    var v = (el.value || "").trim();
+    el.classList.toggle("is-filled", v !== "" && v !== "None");
+  }
+  document.querySelectorAll(".field input, .field select, .field textarea").forEach(function(el) {
+    syncField(el);
+    el.addEventListener("input", function() { syncField(el); });
+    el.addEventListener("change", function() { syncField(el); });
+  });
+});
+</script>
+{% endblock %}

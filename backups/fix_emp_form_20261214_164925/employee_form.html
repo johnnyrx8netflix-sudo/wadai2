@@ -1,0 +1,873 @@
+{% extends "staff_hub/_base_hub.html" %}
+{% block content %}
+<style id="wadaiNaturalOverlayStyle">
+  /* ベース背景を明るいライトグレーに戻し、オーバーレイも自然な濃さに調整 */
+  body,
+  .shell,
+  .layout,
+  .main-col,
+  .main-col .container {
+    background: #f1f5f9 !important;
+  }
+  .emp-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 999 !important;
+    background: rgba(15, 23, 42, 0.36) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    overflow-y: auto !important;
+    padding: 36px 16px !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+  }
+  .form-card {
+    width: 100% !important;
+    max-width: 780px !important;
+    margin: auto !important;
+    padding: 24px 28px !important;
+    background: #ffffff !important;
+    color: var(--text, #0f172a) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22) !important;
+  }
+</style>
+
+<style id="wadaiSameAsLeaveAdvance">
+  /* 背景を暗くぼかし、白いカードを中央に浮かせる（有給・前払いと同じ雰囲気） */
+  .emp-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    overflow-y: auto;
+    padding: 36px 16px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .form-card {
+    width: 100%;
+    max-width: 780px;
+    margin: auto;
+    padding: 24px 28px;
+    background: #ffffff !important;
+    color: var(--text, #0f172a) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35) !important;
+  }
+  .wadai-date-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 0 !important;
+  }
+  .wadai-date-group .wadai-date-text {
+    width: 100%;
+    padding: 10px 38px 10px 12px !important;
+    border-radius: 8px !important;
+    border: 1px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 14px !important;
+  }
+  .wadai-date-group .wadai-date-btn {
+    position: absolute !important;
+    right: 6px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    font-size: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 6px !important;
+  }
+  .wadai-date-group .wadai-date-btn::before {
+    content: "📅";
+    font-size: 15px;
+  }
+  .wadai-cal-popover {
+    z-index: 2000 !important;
+  }
+</style>
+<div class="emp-overlay">
+
+<style>
+  .form-card {
+    padding: 24px;
+    max-width: 820px;
+  }
+  .form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .form-row-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .form-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .req-mark {
+    color: #dc2626;
+    margin-left: 2px;
+  }
+  .form-control-base,
+  .form-select-base,
+  .form-textarea-base {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .form-control-base:focus,
+  .form-select-base:focus,
+  .form-textarea-base:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  .form-control-base::placeholder,
+  .form-textarea-base::placeholder {
+    color: #cbd5e1;
+    font-weight: 400;
+  }
+  .sub-box {
+    margin-top: 4px;
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+  }
+  .sub-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .cond-box {
+    display: none;
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: 12px;
+    background: var(--surface-alt);
+    border: 1px solid #bfdbfe;
+  }
+  .cond-box.is-open {
+    display: block;
+  }
+  .cond-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 12px;
+  }
+  .cond-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .cond-block:last-child {
+    margin-bottom: 0;
+  }
+  .cond-block-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .form-actions {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--primary);
+    background: var(--primary);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-submit:hover {
+    opacity: 0.92;
+  }
+  .field-err {
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  @media (max-width: 720px) {
+    .sub-grid-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+
+<div class="card form-card">
+  {% if messages %}
+  <div style="margin-bottom:14px;">
+    {% for m in messages %}<div>{{ m }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if form.non_field_errors %}
+  <div class="field-err" style="margin-bottom:14px;">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" id="employeeCreateForm">
+    {% csrf_token %}
+
+    <div class="form-stack">
+            <!-- 入社日 -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_hire_date">入社日<span class="req-mark">*</span></label>
+        <input class="form-control-base" type="date" id="id_hire_date" name="hire_date" value="{{ form.hire_date.value|date:'Y-m-d'|default:form.hire_date.value|default:'' }}" required>
+        {% if form.hire_date.errors %}<div class="field-err">{{ form.hire_date.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <!-- 1. 社員番号 -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_employee_no">社員番号<span class="req-mark">*</span></label>
+        <input class="form-control-base" type="text" id="id_employee_no" name="employee_no" value="{{ form.employee_no.value|default:'' }}" required placeholder="例：EMP-001">
+        {% if form.employee_no.errors %}<div class="field-err">{{ form.employee_no.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <!-- 2. 社員氏名 -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_name">社員氏名<span class="req-mark">*</span></label>
+        <input class="form-control-base" type="text" id="id_name" name="name" value="{{ form.name.value|default:'' }}" required placeholder="例：山田 太郎">
+        {% if form.name.errors %}<div class="field-err">{{ form.name.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <!-- 3. 生年月日 -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_birth_date">生年月日</label>
+        <input class="form-control-base" type="date" id="id_birth_date" name="birth_date" value="{{ form.birth_date.value|date:'Y-m-d'|default:form.birth_date.value|default:'' }}">
+        {% if form.birth_date.errors %}<div class="field-err">{{ form.birth_date.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <!-- 4. 携帯番号 -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_phone">携帯番号</label>
+        <input class="form-control-base" type="tel" id="id_phone" name="phone" value="{{ form.phone.value|default:'' }}" placeholder="例：090-1234-5678">
+        {% if form.phone.errors %}<div class="field-err">{{ form.phone.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <!-- 5. 通勤方法 -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_commute_method">通勤方法</label>
+        <select class="form-select-base" id="id_commute_method" name="commute_method">
+          <option value="">選択してください</option>
+          <option value="car">車</option>
+          <option value="motorcycle">バイク・原付</option>
+          <option value="bicycle">自転車</option>
+          <option value="train_bus">電車・バス</option>
+          <option value="walk">徒歩</option>
+        </select>
+      </div>
+
+      <!-- 6. 口座情報（別々の入力欄） -->
+      <div class="form-row-item">
+        <label class="form-label">口座情報</label>
+        <div class="sub-box">
+          <div class="sub-grid-2">
+            <div class="form-row-item">
+              <label class="form-label" for="id_bank_name">金融機関名</label>
+              <input class="form-control-base" type="text" id="id_bank_name" name="bank_name" placeholder="例：静岡銀行">
+            </div>
+            <div class="form-row-item">
+              <label class="form-label" for="id_bank_branch">支店名</label>
+              <input class="form-control-base" type="text" id="id_bank_branch" name="bank_branch" placeholder="例：浜松営業部">
+            </div>
+            <div class="form-row-item">
+              <label class="form-label" for="id_bank_account_type">口座種別</label>
+              <select class="form-select-base" id="id_bank_account_type" name="bank_account_type">
+                <option value="">選択してください</option>
+                <option value="普通">普通</option>
+                <option value="当座">当座</option>
+                <option value="貯蓄">貯蓄</option>
+              </select>
+            </div>
+            <div class="form-row-item">
+              <label class="form-label" for="id_bank_account_number">口座番号</label>
+              <input class="form-control-base" type="text" id="id_bank_account_number" name="bank_account_number" inputmode="numeric" placeholder="例：1234567">
+            </div>
+            <div class="form-row-item" style="grid-column: 1 / -1;">
+              <label class="form-label" for="id_bank_account_holder">口座名義人</label>
+              <input class="form-control-base" type="text" id="id_bank_account_holder" name="bank_account_holder" placeholder="例：ヤマダ タロウ">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. 国籍 -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_nationality">国籍</label>
+        <select class="form-select-base" id="id_nationality" name="nationality">
+          <option value="日本" selected>日本</option>
+          <option value="ブラジル">ブラジル</option>
+          <option value="フィリピン">フィリピン</option>
+          <option value="ベトナム">ベトナム</option>
+          <option value="ペルー">ペルー</option>
+          <option value="ネパール">ネパール</option>
+          <option value="インドネシア">インドネシア</option>
+          <option value="中国">中国</option>
+          <option value="その他">その他</option>
+        </select>
+      </div>
+
+      <!-- 8. 郵便番号 -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_postal_code">郵便番号</label>
+        <input class="form-control-base" type="text" id="id_postal_code" name="postal_code" value="{{ form.postal_code.value|default:'' }}" placeholder="例：430-0926">
+        {% if form.postal_code.errors %}<div class="field-err">{{ form.postal_code.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <!-- 9. 住所 -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_address">住所</label>
+        <input class="form-control-base" type="text" id="id_address" name="address" value="{{ form.address.value|default:'' }}" placeholder="例：静岡県浜松市中央区砂山町...">
+        {% if form.address.errors %}<div class="field-err">{{ form.address.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <!-- 10. 派遣先 -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_client_company">派遣先</label>
+        {{ form.client_company }}
+        {% if form.client_company.errors %}<div class="field-err">{{ form.client_company.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <!-- 11. 時給 -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_hourly_wage">時給</label>
+        <input class="form-control-base" type="number" id="id_hourly_wage" name="hourly_wage" min="0" step="1" placeholder="例：1300">
+      </div>
+    </div>
+
+    <!-- 外国人（日本国籍以外）の場合：在留カードの情報 -->
+    <div id="foreignerResidencePanel" class="cond-box">
+      <div class="cond-title">在留カードの情報</div>
+      <div class="sub-grid-2">
+        <div class="form-row-item" style="grid-column: 1 / -1;">
+          <label class="form-label" for="id_residence_name_romaji">氏名（ローマ字）</label>
+          <input class="form-control-base" type="text" id="id_residence_name_romaji" name="residence_name_romaji" placeholder="例：YAMADA TARO" style="text-transform:uppercase;">
+        </div>
+        <div class="form-row-item">
+          <label class="form-label" for="id_residence_card_no">在留カード番号</label>
+          <input class="form-control-base" type="text" id="id_residence_card_no" name="residence_card_no" maxlength="30" placeholder="例：AB1234567CD">
+        </div>
+        <div class="form-row-item">
+          <label class="form-label" for="id_residence_status">在留資格</label>
+          <input class="form-control-base" type="text" id="id_residence_status" name="residence_status" placeholder="例：定住者">
+        </div>
+        <div class="form-row-item">
+          <label class="form-label" for="id_residence_expiry">在留期間満了日</label>
+          <input class="form-control-base" type="date" id="id_residence_expiry" name="residence_expiry">
+        </div>
+        <div class="form-row-item">
+          <label class="form-label" for="id_residence_card_file">在留カード 写真・書類</label>
+          <input class="form-control-base" type="file" id="id_residence_card_file" name="residence_card_file" accept="image/*,.pdf" multiple>
+        </div>
+      </div>
+    </div>
+
+    <!-- 通勤方法が車の場合：車検証・自賠責保険・任意保険 -->
+    <div id="carInsurancePanel" class="cond-box">
+      <div class="cond-title">車両・保険情報（通勤方法：車）</div>
+
+      <div class="cond-block">
+        <div class="cond-block-title">車検証</div>
+        <div class="sub-grid-2">
+          <div class="form-row-item">
+            <label class="form-label" for="id_shaken_no">車台番号 / 登録番号</label>
+            <input class="form-control-base" type="text" id="id_shaken_no" name="shaken_no" placeholder="例：浜松 580 あ 12-34">
+          </div>
+          <div class="form-row-item">
+            <label class="form-label" for="id_shaken_expiry">車検有効期限</label>
+            <input class="form-control-base" type="date" id="id_shaken_expiry" name="shaken_expiry">
+          </div>
+          <div class="form-row-item" style="grid-column: 1 / -1;">
+            <label class="form-label" for="id_shaken_file">車検証 書類</label>
+            <input class="form-control-base" type="file" id="id_shaken_file" name="shaken_file" accept="image/*,.pdf" multiple>
+          </div>
+        </div>
+      </div>
+
+      <div class="cond-block">
+        <div class="cond-block-title">自賠責保険</div>
+        <div class="sub-grid-2">
+          <div class="form-row-item">
+            <label class="form-label" for="id_jibaiseki_info">保険会社・証明書番号</label>
+            <input class="form-control-base" type="text" id="id_jibaiseki_info" name="jibaiseki_info" placeholder="例：〇〇損保">
+          </div>
+          <div class="form-row-item">
+            <label class="form-label" for="id_jibaiseki_expiry">満了日</label>
+            <input class="form-control-base" type="date" id="id_jibaiseki_expiry" name="jibaiseki_expiry">
+          </div>
+          <div class="form-row-item" style="grid-column: 1 / -1;">
+            <label class="form-label" for="id_jibaiseki_file">自賠責保険証明書 書類</label>
+            <input class="form-control-base" type="file" id="id_jibaiseki_file" name="jibaiseki_file" accept="image/*,.pdf" multiple>
+          </div>
+        </div>
+      </div>
+
+      <div class="cond-block">
+        <div class="cond-block-title">任意保険</div>
+        <div class="sub-grid-2">
+          <div class="form-row-item">
+            <label class="form-label" for="id_voluntary_info">保険会社・証券番号</label>
+            <input class="form-control-base" type="text" id="id_voluntary_info" name="voluntary_insurance_info" placeholder="例：〇〇海上">
+          </div>
+          <div class="form-row-item">
+            <label class="form-label" for="id_voluntary_expiry">満了日</label>
+            <input class="form-control-base" type="date" id="id_voluntary_expiry" name="voluntary_insurance_expiry">
+          </div>
+          <div class="form-row-item" style="grid-column: 1 / -1;">
+            <label class="form-label" for="id_voluntary_file">任意保険証券 書類</label>
+            <input class="form-control-base" type="file" id="id_voluntary_file" name="voluntary_insurance_file" accept="image/*,.pdf" multiple>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn-submit">保存する</button>
+      <a href="{% url 'staff_hub:employee_list' %}" class="btn">一覧へ戻る</a>
+    </div>
+  </form>
+</div>
+
+<script>
+(function() {
+  function syncPanels() {
+    var commuteEl = document.getElementById("id_commute_method");
+    var natEl = document.getElementById("id_nationality");
+    var carPanel = document.getElementById("carInsurancePanel");
+    var resPanel = document.getElementById("foreignerResidencePanel");
+
+    if (commuteEl && carPanel) {
+      var cVal = (commuteEl.value || "").trim().toLowerCase();
+      carPanel.classList.toggle("is-open", cVal === "car" || cVal.indexOf("車") !== -1);
+    }
+
+    if (natEl && resPanel) {
+      var nVal = (natEl.value || "").trim().toLowerCase();
+      var isForeign = nVal !== "" && nVal !== "日本" && nVal !== "日本国" && nVal !== "japan";
+      resPanel.classList.toggle("is-open", isForeign);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    var clientSel = document.getElementById("id_client_company");
+    if (clientSel && clientSel.tagName === "SELECT") {
+      clientSel.classList.add("form-select-base");
+    }
+    syncPanels();
+    var cEl = document.getElementById("id_commute_method");
+    var nEl = document.getElementById("id_nationality");
+    if (cEl) cEl.addEventListener("change", syncPanels);
+    if (nEl) nEl.addEventListener("change", syncPanels);
+  });
+})();
+</script>
+</div>
+
+<script id="wadaiEmpOverlayCloseScript">
+(function() {
+  var overlay = document.querySelector(".emp-overlay");
+  var card = document.querySelector(".form-card");
+  if (card && !document.getElementById("closeEmpOverlayBtn")) {
+    var topBar = document.createElement("div");
+    topBar.style.cssText = "display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;";
+    var titleEl = document.createElement("h2");
+    titleEl.textContent = "{{ title|default:'情報訂正' }}";
+    titleEl.style.cssText = "margin:0; font-size:18px; font-weight:700;";
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "closeEmpOverlayBtn";
+    btn.textContent = "✕ 閉じる";
+    btn.className = "btn btn-outline";
+    btn.addEventListener("click", function() {
+      try {
+        if (window.opener && !window.opener.closed) { window.close(); return; }
+      } catch (e) {}
+      if (document.referrer) {
+        window.location.href = document.referrer;
+      } else {
+        window.location.href = "/hub/employees/";
+      }
+    });
+    topBar.appendChild(titleEl);
+    topBar.appendChild(btn);
+    card.insertBefore(topBar, card.firstChild);
+  }
+  if (overlay) {
+    overlay.addEventListener("click", function(e) {
+      if (e.target === overlay) {
+        if (document.referrer) {
+          window.location.href = document.referrer;
+        } else {
+          window.location.href = "/hub/employees/";
+        }
+      }
+    });
+  }
+})();
+</script>
+
+
+<script id="wadaiEmpPrefillScript">
+(function() {
+  var empData = {
+    "hire_date": "{{ form.hire_date.value|date:'Y-m-d'|default:emp.hire_date|date:'Y-m-d'|default:''|escapejs }}",
+    "employee_no": "{{ form.employee_no.value|default:emp.employee_no|default:''|escapejs }}",
+    "name": "{{ form.name.value|default:emp.name|default:''|escapejs }}",
+    "furigana": "{{ form.furigana.value|default:emp.furigana|default:''|escapejs }}",
+    "birth_date": "{{ form.birth_date.value|date:'Y-m-d'|default:emp.birth_date|date:'Y-m-d'|default:''|escapejs }}",
+    "phone": "{{ form.phone.value|default:emp.phone|default:''|escapejs }}",
+    "email": "{{ form.email.value|default:emp.email|default:''|escapejs }}",
+    "commute_method": "{{ form.commute_method.value|default:emp.commute_method|default:''|escapejs }}",
+    "bank_name": "{{ form.bank_name.value|default:emp.bank_name|default:''|escapejs }}",
+    "bank_branch": "{{ form.bank_branch.value|default:emp.bank_branch|default:''|escapejs }}",
+    "bank_account_type": "{{ form.bank_account_type.value|default:emp.bank_account_type|default:''|escapejs }}",
+    "bank_account_number": "{{ form.bank_account_number.value|default:emp.bank_account_number|default:''|escapejs }}",
+    "bank_account_holder": "{{ form.bank_account_holder.value|default:emp.bank_account_holder|default:''|escapejs }}",
+    "nationality": "{{ form.nationality.value|default:emp.nationality|default:'日本'|escapejs }}",
+    "postal_code": "{{ form.postal_code.value|default:emp.postal_code|default:''|escapejs }}",
+    "address": "{{ form.address.value|default:emp.address|default:''|escapejs }}",
+    "client_company": "{{ form.client_company.value|default:emp.client_company_id|default:''|escapejs }}",
+    "hourly_wage": "{{ form.hourly_wage.value|default:emp.hourly_wage|default:''|escapejs }}",
+    "residence_name_romaji": "{{ form.residence_name_romaji.value|default:emp.residence_name_romaji|default:''|escapejs }}",
+    "residence_card_no": "{{ form.residence_card_no.value|default:emp.residence_card_no|default:''|escapejs }}",
+    "residence_status": "{{ form.residence_status.value|default:emp.residence_status|default:''|escapejs }}",
+    "residence_expiry": "{{ form.residence_expiry.value|date:'Y-m-d'|default:emp.residence_expiry|date:'Y-m-d'|default:''|escapejs }}",
+    "shaken_no": "{{ form.shaken_no.value|default:emp.shaken_no|default:''|escapejs }}",
+    "shaken_expiry": "{{ form.shaken_expiry.value|date:'Y-m-d'|default:emp.shaken_expiry|date:'Y-m-d'|default:''|escapejs }}",
+    "jibaiseki_info": "{{ form.jibaiseki_info.value|default:emp.jibaiseki_info|default:''|escapejs }}",
+    "jibaiseki_expiry": "{{ form.jibaiseki_expiry.value|date:'Y-m-d'|default:emp.jibaiseki_expiry|date:'Y-m-d'|default:''|escapejs }}",
+    "voluntary_insurance_info": "{{ form.voluntary_insurance_info.value|default:emp.voluntary_insurance_info|default:''|escapejs }}",
+    "voluntary_insurance_expiry": "{{ form.voluntary_insurance_expiry.value|date:'Y-m-d'|default:emp.voluntary_insurance_expiry|date:'Y-m-d'|default:''|escapejs }}"
+  };
+
+  function applyPrefill() {
+    Object.keys(empData).forEach(function(key) {
+      var val = empData[key];
+      if (val === undefined || val === null || val === "") return;
+      var el = document.getElementById("id_" + key) || document.querySelector('[name="' + key + '"]');
+      if (!el || el.type === "file") return;
+
+      if (el.tagName === "SELECT") {
+        var matched = false;
+        for (var i = 0; i < el.options.length; i++) {
+          var opt = el.options[i];
+          if (opt.value === val || opt.text.trim() === val.trim()) {
+            el.selectedIndex = i;
+            matched = true;
+            break;
+          }
+        }
+        if (!matched && val) {
+          var newOpt = document.createElement("option");
+          newOpt.value = val;
+          newOpt.textContent = val;
+          newOpt.selected = true;
+          el.appendChild(newOpt);
+        }
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      } else {
+        if (!el.value) {
+          el.value = val;
+        }
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyPrefill);
+  } else {
+    applyPrefill();
+  }
+})();
+</script>
+
+{% endblock %}
+
+
+
+
+<style id="wadaiAllMobileStyle">
+  @media (max-width: 768px) {
+    .burger,
+    #wadaiMobileBurger,
+    .menu-btn,
+    .mobile-menu-btn,
+    [data-burger] {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+    }
+
+    .sidebar,
+    aside.sidebar,
+    .side-nav-panel,
+    nav.sidebar {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      width: min(276px, 82vw) !important;
+      max-width: 82vw !important;
+      transform: translateX(-100%) !important;
+      transition: transform 0.22s ease !important;
+      z-index: 90 !important;
+    }
+
+    .sidebar.open,
+    .sidebar.is-open,
+    .sidebar.show,
+    aside.sidebar.open,
+    aside.sidebar.is-open,
+    aside.sidebar.show {
+      transform: translateX(0) !important;
+    }
+
+    .main-col,
+    .main,
+    .content,
+    .page-wrap,
+    .shell > div:not(.sidebar):not(.wadai-sidebar-backdrop),
+    .layout > div:not(.sidebar):not(.wadai-sidebar-backdrop) {
+      margin-left: 0 !important;
+      padding-left: 0 !important;
+      width: 100% !important;
+      max-width: 100vw !important;
+      min-width: 0 !important;
+      overflow-x: clip !important;
+    }
+
+    .topbar {
+      padding: 0 12px !important;
+      gap: 8px !important;
+      min-height: 54px !important;
+      height: auto !important;
+    }
+
+    .container,
+    .page-container,
+    .main-container {
+      padding: 14px 12px !important;
+      max-width: 100% !important;
+      width: 100% !important;
+    }
+
+    .page-head,
+    .page-top,
+    .detail-head,
+    .hero-card,
+    .header-actions {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 10px !important;
+    }
+
+    h1 {
+      font-size: 20px !important;
+      line-height: 1.3 !important;
+      word-break: break-word;
+    }
+
+    .grid,
+    .grid-2,
+    .grid-3,
+    .cards-grid,
+    .info-grid,
+    .stats-3,
+    .summary-grid,
+    .detail-grid,
+    .form-grid {
+      grid-template-columns: 1fr !important;
+      gap: 10px !important;
+    }
+
+    .toolbar,
+    .filter-bar,
+    .actions,
+    .btn-row,
+    .quick-actions {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+    }
+
+    .search,
+    input[type="text"],
+    input[type="search"],
+    input[type="number"],
+    input[type="date"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      min-height: 42px;
+      font-size: 15px !important;
+    }
+
+    .btn,
+    a.btn,
+    button.btn,
+    .quick-btn {
+      min-height: 42px;
+      font-size: 13.5px !important;
+      justify-content: center !important;
+    }
+
+    .card,
+    .panel,
+    .list-panel,
+    .table-wrap,
+    .scroll-list {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px !important;
+    }
+
+    table {
+      min-width: 540px !important;
+      font-size: 13px !important;
+    }
+
+    th,
+    td {
+      padding: 10px 10px !important;
+      white-space: nowrap;
+    }
+
+    .modal,
+    .modal-card,
+    .modal-box,
+    .dialog {
+      width: calc(100vw - 20px) !important;
+      max-width: calc(100vw - 20px) !important;
+      max-height: 88vh !important;
+      overflow-y: auto !important;
+      padding: 16px !important;
+    }
+  }
+</style>
+<script id="wadaiAllMobileScript">
+  (function() {
+    if (window.__wadaiMobileBound) return;
+    window.__wadaiMobileBound = true;
+
+    function getSidebar() {
+      return document.querySelector(".sidebar, aside.sidebar, nav.sidebar");
+    }
+
+    function ensureBackdrop() {
+      var bd = document.getElementById("wadaiAllMobileBackdrop");
+      if (!bd) {
+        bd = document.createElement("div");
+        bd.id = "wadaiAllMobileBackdrop";
+        bd.style.cssText = "display:none;position:fixed;inset:0;background:rgba(15,23,42,.48);z-index:80;";
+        bd.addEventListener("click", closeSidebar);
+        document.body.appendChild(bd);
+      }
+      return bd;
+    }
+
+    function openSidebar() {
+      var sb = getSidebar();
+      if (!sb) return;
+      sb.classList.add("open");
+      ensureBackdrop().style.display = "block";
+    }
+
+    function closeSidebar() {
+      var sb = getSidebar();
+      if (sb) sb.classList.remove("open");
+      var bd = document.getElementById("wadaiAllMobileBackdrop");
+      if (bd) bd.style.display = "none";
+    }
+
+    function toggleSidebar() {
+      var sb = getSidebar();
+      if (!sb) return;
+      if (sb.classList.contains("open")) {
+        closeSidebar();
+      } else {
+        openSidebar();
+      }
+    }
+
+    window.wadaiOpenSidebar = openSidebar;
+    window.wadaiCloseSidebar = closeSidebar;
+    window.wadaiToggleSidebar = toggleSidebar;
+
+    var burger = document.querySelector(".burger, #wadaiMobileBurger, .menu-btn, .mobile-menu-btn, [data-burger]");
+    if (!burger) {
+      var topbar = document.querySelector(".topbar");
+      var sb = getSidebar();
+      if (topbar && sb) {
+        burger = document.createElement("button");
+        burger.type = "button";
+        burger.id = "wadaiMobileBurger";
+        burger.className = "wadai-burger";
+        burger.setAttribute("aria-label", "メニュー");
+        burger.innerHTML = "&#9776;";
+        burger.style.cssText = "display:none;width:36px;height:36px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:18px;line-height:1;cursor:pointer;";
+        topbar.insertBefore(burger, topbar.firstChild);
+      }
+    }
+
+    if (burger) {
+      burger.addEventListener("click", function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleSidebar();
+      }, true);
+    }
+
+    document.addEventListener("click", function(e) {
+      if (window.innerWidth <= 768 && e.target && e.target.closest(".sidebar a, aside.sidebar a, nav.sidebar a")) {
+        closeSidebar();
+      }
+    });
+  })();
+</script>
