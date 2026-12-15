@@ -2657,89 +2657,75 @@ button.burger img.wadai-all-logo-img,
   window.addEventListener("resize", syncDesktopTopbarLogo);
 })();
 </script>
-<style id="wadaiEmpDetailMobileHeaderV1">
+
+<style id="wadaiHeroBannerMobileV3">
 @media (max-width: 820px) {
-  /* ?????????????????????????? */
-  .emp-hero,
-  .detail-hero,
-  .profile-card,
-  .emp-header-card,
-  main > .card:first-child,
-  .container > .card:first-child,
-  .content > .card:first-child {
-    border-radius: 16px !important;
+  .hero-banner {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
     padding: 16px !important;
-    margin-bottom: 14px !important;
+    border-radius: 16px !important;
     background: #ffffff !important;
     border: 1px solid #e2e8f0 !important;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
   }
-
-  /* ????????????????? */
-  .emp-hero .emp-top,
-  .emp-hero .hero-top,
-  .emp-hero .emp-main-row,
-  .emp-hero > div:first-child {
+  .hero-banner .hero-sub {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #64748b !important;
+    margin-bottom: 4px !important;
+  }
+  .hero-banner .emp-title-row,
+  .hero-banner .emp-title-left {
     display: flex !important;
     flex-direction: column !important;
     align-items: stretch !important;
-    gap: 12px !important;
+    gap: 10px !important;
+    width: 100% !important;
   }
-
-  .emp-hero h1,
-  .emp-hero .emp-name,
-  .emp-hero .name {
+  .hero-banner h1.hero-name {
     font-size: 22px !important;
     font-weight: 800 !important;
     line-height: 1.25 !important;
     color: #0f172a !important;
-    margin: 2px 0 0 0 !important;
+    margin: 0 !important;
   }
-
-  /* ?????????????? */
-  .emp-hero .quick-actions,
-  .emp-hero .app-actions,
-  .emp-hero .action-btns,
-  .emp-hero .btn-group {
+  .hero-banner .emp-quick-actions {
     display: grid !important;
     grid-template-columns: 1fr 1fr !important;
     gap: 8px !important;
     width: 100% !important;
   }
-
-  .emp-hero .quick-btn,
-  .emp-hero button[onclick*="openAppModal"] {
+  .hero-banner .emp-quick-actions .quick-btn {
     width: 100% !important;
-    min-height: 40px !important;
-    padding: 8px 12px !important;
-    font-size: 13px !important;
+    min-height: 38px !important;
+    padding: 7px 10px !important;
+    font-size: 12.5px !important;
     font-weight: 700 !important;
-    border-radius: 10px !important;
+    border-radius: 9px !important;
     justify-content: center !important;
   }
-
-  /* ??????????????? */
-  .emp-hero .emp-sub-row,
-  .emp-hero .hero-actions,
-  .emp-hero .status-row,
-  .emp-hero > div:last-child {
+  .hero-banner .hero-right {
     display: flex !important;
     flex-wrap: wrap !important;
     align-items: center !important;
     gap: 8px !important;
-    margin-top: 12px !important;
     padding-top: 12px !important;
     border-top: 1px solid #f1f5f9 !important;
+    width: 100% !important;
   }
-
-  .emp-hero .btn,
-  .emp-hero a.btn,
-  .emp-hero button.btn {
+  .hero-banner .hero-right .btn,
+  .hero-banner .hero-right form .btn {
     min-height: 36px !important;
     padding: 6px 14px !important;
     font-size: 12.5px !important;
     font-weight: 700 !important;
     border-radius: 9px !important;
+  }
+  .hero-banner .hero-right .status-chip {
+    margin-left: auto !important;
   }
 }
 </style>
