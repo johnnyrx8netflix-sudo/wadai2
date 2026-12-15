@@ -21,7 +21,7 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
 .nav-list,.nav-sec{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;border:none}
 .nav-sec + .nav-sec{padding-top:14px;border-top:1px solid var(--border)}
 .nav-title{font-size:11px;font-weight:700;color:var(--muted);padding:8px 10px 4px}
-.nav-link{display:block;padding:9px 12px;border-radius:9px;text-decoration:none;color:var(--sub);font-size:13.5px;font-weight:600;line-height:1.35;border:1px solid transparent}
+.nav-link{display:flex;align-items:center;width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--sub);font-size:13.5px;font-weight:600;line-height:1.35;border:1px solid transparent;margin:0}
 .nav-link:hover{background:var(--surface-alt);color:var(--text)}
 .nav-link.active{background:var(--primary-soft);color:var(--primary);border:1px solid #bfdbfe;font-weight:700}
 .side-foot{padding:12px 14px;border-top:1px solid var(--border);background:var(--surface-alt);font-size:12px;color:var(--sub);line-height:1.5;margin:0;border-radius:0}
@@ -275,16 +275,11 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
     <div class="side-foot">従業員データは安全に管理されています</div>
   </aside>
   <div class="main-col">
-    <div class="topbar"><button type="button" id="wadaiMobileBurger" class="wadai-burger" aria-label="メニューを開く" onclick="wadaiToggleSidebar()">&#9776;</button><span><strong>{{ page_title }}</strong></span></div>
+    <div class="topbar"><button type="button" id="wadaiMobileBurger" class="wadai-burger" aria-label="メニューを開く" onclick="wadaiToggleSidebar()">&#9776;</button></div>
     <div class="container">
       <div class="page-head">
         <div>
-          <div class="eyebrow">管理ワークスペース</div>
-          <h1>{{ page_title }}</h1>
-          <p class="desc">{{ page_desc }}</p>
-        </div>
-        <a href="{% url 'staff_hub:employee_list' %}" class="btn">従業員一覧へ戻る</a>
-      </div>
+          
       {% block content %}<style id="wadaiListCardShadow">
   .card,
   .card * {
@@ -915,4 +910,5 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
 
 </body>
 </html>
+
 
