@@ -1745,5 +1745,40 @@ button.burger img.wadai-all-logo-img,
   }
 })();
 </script>
+<style id="wadaiHideDesktopTopbarLogo">
+@media (min-width: 821px) {
+  .topbar .burger,
+  header.topbar .burger,
+  button.burger,
+  #wadaiMobileBurger,
+  .topbar img.wadai-burger-logo-img,
+  .topbar img.wadai-all-logo-img,
+  header.topbar img.wadai-burger-logo-img,
+  header.topbar img.wadai-all-logo-img {
+    display: none !important;
+  }
+}
+</style>
+<script id="wadaiHideDesktopTopbarLogoScript">
+(function() {
+  function syncDesktopTopbarLogo() {
+    var isDesktop = window.innerWidth >= 821;
+    document.querySelectorAll(".topbar .burger, header.topbar .burger, button.burger, #wadaiMobileBurger").forEach(function(btn) {
+      if (btn.closest(".sidebar, aside.sidebar, nav.sidebar")) return;
+      if (isDesktop) {
+        btn.style.setProperty("display", "none", "important");
+      } else {
+        btn.style.removeProperty("display");
+      }
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncDesktopTopbarLogo);
+  } else {
+    syncDesktopTopbarLogo();
+  }
+  window.addEventListener("resize", syncDesktopTopbarLogo);
+})();
+</script>
 </body>
 </html>
