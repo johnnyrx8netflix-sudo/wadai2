@@ -1206,7 +1206,7 @@ document.addEventListener("keydown", function(e) {
 </style>
 <script>
 (function() {
-  const bookedRanges = {{ booked_leave_ranges_json|default:"[]"|safe }};
+  const bookedRanges = JSON.parse('{{ booked_leave_ranges_json|default:"[]"|escapejs }}');
   const bookedSet = new Set();
 
   function parseYmd(str) {
@@ -1380,6 +1380,7 @@ document.addEventListener("keydown", function(e) {
     box-shadow: none !important;
   }
 </style>
+
 
 
 

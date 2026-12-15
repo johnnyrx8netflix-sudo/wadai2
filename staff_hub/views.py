@@ -128,6 +128,7 @@ def employee_detail(request, pk):
             "pin_form": pin_form,
             "docs": emp.docs.all(),
             "leave_apps": emp.leave_apps.all()[:10],
+        "booked_leave_ranges_json": json.dumps(booked_leave_ranges),
             "advance_apps": emp.advance_apps.all()[:10],
             "can_access_mynumber": can_access_mynumber,
             "is_unlocked": is_unlocked,
@@ -323,5 +324,6 @@ def cancel_advance(request, pk):
     app_obj.delete()
     messages.info(request, f"{emp_name} さんの前払い申請（{amount}円）をキャンセルして削除しました。")
     return redirect("staff_hub:advance_list")
+
 
 
