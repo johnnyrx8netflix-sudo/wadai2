@@ -669,7 +669,7 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
                       <div class="history-main">{{ item.start_date|date:"Y/m/d" }}〜{{ item.end_date|date:"Y/m/d" }}</div>
                       <div class="history-sub">{{ item.reason|default:"理由未記入" }}</div>
                     </div>
-                    <span class="history-tag-leave">{{ item.days }}日</span>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">{% if item.status == "approved" or item.approved_at %}<span class="status-badge-approved">承認済み</span>{% endif %}<span class="history-tag-leave">{{ item.days }}日</span></div>
                   </div>
                 {% endfor %}
               </div>
@@ -688,7 +688,7 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
                       <div class="history-main">希望日: {{ item.pay_date|date:"Y/m/d" }}</div>
                       <div class="history-sub">{{ item.reason|default:"理由未記入" }}</div>
                     </div>
-                    <span class="history-tag-adv">{{ item.amount }}円</span>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">{% if item.status == "approved" or item.approved_at %}<span class="status-badge-approved">承認済み</span>{% endif %}<span class="history-tag-adv">{{ item.amount }}円</span></div>
                   </div>
                 {% endfor %}
               </div>
