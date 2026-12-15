@@ -16,6 +16,25 @@ class ClientCompanyForm(forms.ModelForm):
 
 
 class EmployeeForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if "weekly_days" in self.fields:
+            self.fields["weekly_days"].required = False
+            if not self.fields["weekly_days"].initial:
+                self.fields["weekly_days"].initial = 5
+        if "leave_adjust" in self.fields:
+            self.fields["leave_adjust"].required = False
+            if self.fields["leave_adjust"].initial in (None, ""):
+                self.fields["leave_adjust"].initial = Decimal("0.0")
+
+    def clean_weekly_days(self):
+        val = self.cleaned_data.get("weekly_days")
+        return 5 if val in (None, "") else val
+
+    def clean_leave_adjust(self):
+        val = self.cleaned_data.get("leave_adjust")
+        return Decimal("0.0") if val in (None, "") else val
+
     class Meta:
         model = Employee
         exclude = ["status", "quit_date", "leave_used", "created_at", "updated_at"]
