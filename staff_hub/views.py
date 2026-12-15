@@ -1,5 +1,5 @@
 import json
-﻿import json
+import json
 from decimal import Decimal
 from django.views.decorators.http import require_POST
 from django.utils import timezone
