@@ -12,7 +12,7 @@
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
       --accent-soft: rgba(37, 99, 235, 0.14);
-      --card-bg: rgba(255, 255, 255, 0.98);
+      --card-bg: #ffffff;
       --text-main: #0f172a;
       --text-sub: #475569;
       --border: #e2e8f0;
@@ -21,18 +21,14 @@
       --danger-border: #fecaca;
       --danger-text: #b91c1c;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
       background:
         radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.28), transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(234, 88, 12, 0.16), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(234, 88, 12, 0.18), transparent 45%),
         linear-gradient(135deg, var(--bg-top) 0%, var(--bg-mid) 100%);
       display: flex;
       align-items: center;
@@ -40,38 +36,29 @@
       padding: 24px;
       color: var(--text-main);
     }
-
-    .login-shell {
-      width: 100%;
-      max-width: 430px;
-    }
-
+    .login-shell { width: 100%; max-width: 430px; }
     .login-card {
       background: var(--card-bg);
       border-radius: 20px;
       padding: 36px 32px 30px;
       box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.7);
     }
-
     .brand-header {
       display: flex;
       align-items: center;
       gap: 14px;
       margin-bottom: 24px;
     }
-
     .brand-logo-img {
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       object-fit: cover;
       box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
-      border: 2px solid #ffffff;
+      border: 2px solid #e2e8f0;
       flex-shrink: 0;
       background: #ffffff;
     }
-
     .brand-title {
       margin: 0;
       font-size: 20px;
@@ -80,20 +67,13 @@
       color: var(--text-main);
       line-height: 1.2;
     }
-
     .brand-sub {
       margin: 4px 0 0;
       font-size: 12.5px;
       font-weight: 600;
       color: var(--text-sub);
     }
-
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 0 0 22px;
-    }
-
+    .divider { height: 1px; background: var(--border); margin: 0 0 22px; }
     .alert-box {
       background: var(--danger-bg);
       border: 1px solid var(--danger-border);
@@ -104,16 +84,7 @@
       font-weight: 700;
       margin-bottom: 18px;
     }
-
-    .alert-box ul {
-      margin: 0;
-      padding-left: 18px;
-    }
-
-    .field-group {
-      margin-bottom: 18px;
-    }
-
+    .field-group { margin-bottom: 18px; }
     .field-label {
       display: block;
       font-size: 13px;
@@ -121,7 +92,6 @@
       color: #1e293b;
       margin-bottom: 7px;
     }
-
     .input-wrap input[type="text"],
     .input-wrap input[type="password"] {
       width: 100%;
@@ -134,15 +104,12 @@
       font-size: 15px;
       font-weight: 600;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
-
     .input-wrap input:focus {
       border-color: var(--accent);
       background: #ffffff;
       box-shadow: 0 0 0 4px var(--accent-soft);
     }
-
     .submit-btn {
       width: 100%;
       height: 48px;
@@ -156,18 +123,7 @@
       letter-spacing: 0.04em;
       cursor: pointer;
       box-shadow: 0 10px 22px rgba(37, 99, 235, 0.32);
-      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
     }
-
-    .submit-btn:hover {
-      filter: brightness(1.04);
-      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.4);
-    }
-
-    .submit-btn:active {
-      transform: translateY(1px);
-    }
-
     .card-footer {
       margin-top: 22px;
       padding-top: 16px;
@@ -178,11 +134,7 @@
       font-size: 11.5px;
       color: #64748b;
     }
-
     .badge-secure {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
       font-weight: 700;
       color: #0f766e;
       background: #f0fdfa;
@@ -190,66 +142,35 @@
       padding: 3px 9px;
       border-radius: 999px;
     }
-
-    @media (max-width: 480px) {
-      .login-card {
-        padding: 28px 20px 24px;
-        border-radius: 16px;
-      }
-    }
   </style>
 </head>
 <body>
   <div class="login-shell">
     <div class="login-card">
       <div class="brand-header">
-        <img src="{% static 'images/logo.jpg' %}" alt="WADAI SUPPORT ??" class="brand-logo-img">
+        <img src="{% static 'images/logo.jpg' %}" alt="WADAI SUPPORT" class="brand-logo-img">
         <div>
           <h1 class="brand-title">WADAI SUPPORT</h1>
           <p class="brand-sub">???????? ?????</p>
         </div>
       </div>
-
       <div class="divider"></div>
-
       {% if form.errors or form.non_field_errors %}
-        <div class="alert-box">
-          {% if form.non_field_errors %}
-            <ul>
-              {% for err in form.non_field_errors %}
-                <li>{{ err }}</li>
-              {% endfor %}
-            </ul>
-          {% else %}
-            ???????????????????????
-          {% endif %}
-        </div>
+        <div class="alert-box">???????????????????????</div>
       {% endif %}
-
       <form method="post" action="{{ app_path }}" autocomplete="on">
         {% csrf_token %}
-
         <div class="field-group">
           <label class="field-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
-          <div class="input-wrap">
-            {{ form.username }}
-          </div>
+          <div class="input-wrap">{{ form.username }}</div>
         </div>
-
         <div class="field-group">
           <label class="field-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
-          <div class="input-wrap">
-            {{ form.password }}
-          </div>
+          <div class="input-wrap">{{ form.password }}</div>
         </div>
-
-        {% if next %}
-          <input type="hidden" name="next" value="{{ next }}">
-        {% endif %}
-
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
         <button type="submit" class="submit-btn">????</button>
       </form>
-
       <div class="card-footer">
         <span>WADAI SUPPORT Operations</span>
         <span class="badge-secure">SSL Protected</span>
