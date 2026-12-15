@@ -1,96 +1,274 @@
+{% load i18n static %}
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>担当者ログイン | 和大サポート スタッフ管理</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>\u30ed\u30b0\u30a4\u30f3 | WADAI SUPPORT</title>
   <style>
-    .form-control {
-      min-height: 46px;
-      font-size: 16px;
+    :root {
+      --bg-top: #0f172a;
+      --bg-mid: #1e293b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: rgba(37, 99, 235, 0.14);
+      --card-bg: rgba(255, 255, 255, 0.98);
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border: #e2e8f0;
+      --input-bg: #f8fafc;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
     }
-    .brand-logo-img {
-      height: 42px;
-      width: auto;
-      max-width: 56px;
-      object-fit: contain;
-      border-radius: 8px;
-      flex-shrink: 0;
+
+    * {
+      box-sizing: border-box;
     }
-    .brand-logo-fallback {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, #0d6efd, #0a58ca);
-      color: #fff;
-      display: inline-flex;
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.28), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(14, 165, 233, 0.18), transparent 45%),
+        linear-gradient(135deg, var(--bg-top) 0%, var(--bg-mid) 100%);
+      display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 1.15rem;
+      padding: 24px;
+      color: var(--text-main);
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 430px;
+    }
+
+    .login-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 36px 32px 30px;
+      box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .brand-logo-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #0284c7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
       flex-shrink: 0;
+    }
+
+    .brand-logo-wrap svg {
+      width: 28px;
+      height: 28px;
+      color: #ffffff;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 0 22px;
+    }
+
+    .alert-box {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .alert-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .field-group {
+      margin-bottom: 18px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap input[type="text"],
+    .input-wrap input[type="password"] {
+      width: 100%;
+      height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+
+    .submit-btn {
+      width: 100%;
+      height: 48px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.32);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .submit-btn:hover {
+      filter: brightness(1.04);
+      box-shadow: 0 14px 28px rgba(37, 99, 235, 0.4);
+    }
+
+    .submit-btn:active {
+      transform: translateY(1px);
+    }
+
+    .card-footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+
+    .badge-secure {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 700;
+      color: #0f766e;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 480px) {
+      .login-card {
+        padding: 28px 20px 24px;
+        border-radius: 16px;
+      }
     }
   </style>
 </head>
-<body class="bg-light d-flex align-items-center min-vh-100">
-  <div class="container py-4">
-    <div class="row justify-content-center">
-      <div class="col-12 col-sm-9 col-md-6 col-lg-4">
-        <div class="card shadow-sm border-0">
-          <div class="card-body p-4">
-            <div class="d-flex align-items-center gap-3 mb-4">
-              <img src="/static/hr/img/wadai-logo.png"
-                   alt="和大サポート ロゴ"
-                   class="brand-logo-img"
-                   onerror="this.style.display='none'; document.getElementById('loginBrandFallback').style.display='inline-flex';">
-              <span id="loginBrandFallback" class="brand-logo-fallback" style="display:none;" aria-hidden="true">和</span>
-              <div>
-                <div class="fw-bold fs-6 text-dark">和大サポート スタッフ管理</div>
-                <div class="text-muted small">担当者ログイン</div>
-              </div>
-            </div>
+<body>
+  <div class="login-shell">
+    <div class="login-card">
+      <div class="brand-header">
+        <div class="brand-logo-wrap" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 6v6c0 5.25 3.4 10.15 8 11.5 4.6-1.35 8-6.25 8-11.5V6l-8-4z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">WADAI SUPPORT</h1>
+          <p class="brand-sub">\u696d\u52d9\u7ba1\u7406\u30b7\u30b9\u30c6\u30e0 \u30b5\u30a4\u30f3\u30a4\u30f3</p>
+        </div>
+      </div>
 
-            {% if form.errors %}
-              <div class="alert alert-danger py-2 small" role="alert">
-                担当者IDまたはパスワードが正しくありません。
-              </div>
-            {% endif %}
+      <div class="divider"></div>
 
-            <form method="post">
-              {% csrf_token %}
-              {% if next %}
-                <input type="hidden" name="next" value="{{ next }}">
-              {% endif %}
+      {% if form.errors or form.non_field_errors %}
+        <div class="alert-box">
+          {% if form.non_field_errors %}
+            <ul>
+              {% for err in form.non_field_errors %}
+                <li>{{ err }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            \u30e6\u30fc\u30b6\u30fc\u540d\u307e\u305f\u306f\u30d1\u30b9\u30ef\u30fc\u30c9\u304c\u6b63\u3057\u304f\u3042\u308a\u307e\u305b\u3093\u3002
+          {% endif %}
+        </div>
+      {% endif %}
 
-              <div class="mb-3">
-                <label for="id_username" class="form-label fw-bold">担当者ID</label>
-                <input type="text"
-                       name="username"
-                       id="id_username"
-                       class="form-control"
-                       autocomplete="username"
-                       autocapitalize="none"
-                       required
-                       autofocus>
-              </div>
+      <form method="post" action="{{ app_path }}" autocomplete="on">
+        {% csrf_token %}
 
-              <div class="mb-4">
-                <label for="id_password" class="form-label fw-bold">パスワード</label>
-                <input type="password"
-                       name="password"
-                       id="id_password"
-                       class="form-control"
-                       autocomplete="current-password"
-                       required>
-              </div>
-
-              <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">
-                ログイン
-              </button>
-            </form>
+        <div class="field-group">
+          <label class="field-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+          <div class="input-wrap">
+            {{ form.username }}
           </div>
         </div>
+
+        <div class="field-group">
+          <label class="field-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+          <div class="input-wrap">
+            {{ form.password }}
+          </div>
+        </div>
+
+        {% if next %}
+          <input type="hidden" name="next" value="{{ next }}">
+        {% endif %}
+
+        <button type="submit" class="submit-btn">\u30ed\u30b0\u30a4\u30f3</button>
+      </form>
+
+      <div class="card-footer">
+        <span>WADAI SUPPORT Operations</span>
+        <span class="badge-secure">SSL Protected</span>
       </div>
     </div>
   </div>
