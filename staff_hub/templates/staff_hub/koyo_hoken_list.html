@@ -405,3 +405,39 @@ document.addEventListener("DOMContentLoaded", function() {
   });
 });
 </script>
+<script id="wadaiRemoveBackBtnScript">
+(function() {
+  function killBackBtn() {
+    document.querySelectorAll("#wadaiBackBtn, .wadai-back-btn").forEach(function(el) {
+      el.remove();
+    });
+    document.querySelectorAll("button, a").forEach(function(el) {
+      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (t === "\u2190 \u623b\u308b" || t === "\u623b\u308b") {
+        el.remove();
+      }
+    });
+    document.body.classList.remove("wadai-menu-only");
+  }
+  window.wadaiGoBackHideMain = function() {
+    killBackBtn();
+    if (window.history.length > 1) {
+      window.history.back();
+    }
+  };
+  window.wadaiShowMenuOnly = function() {
+    document.body.classList.remove("wadai-menu-only");
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", killBackBtn);
+  } else {
+    killBackBtn();
+  }
+})();
+</script>
+<style id="wadaiRemoveBackBtnStyle">
+  #wadaiBackBtn,
+  .wadai-back-btn {
+    display: none !important;
+  }
+</style>
