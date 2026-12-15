@@ -1,3 +1,4 @@
+import json
 ﻿import json
 from decimal import Decimal
 from django.views.decorators.http import require_POST
@@ -115,6 +116,11 @@ def employee_detail(request, pk):
         request.session[session_key] = False
         is_unlocked = False
 
+    _booked_ranges = [
+        {"start": item.start_date.isoformat(), "end": item.end_date.isoformat()}
+        for item in emp.leave_apps.all().only("start_date", "end_date")
+    ]
+    booked_leave_ranges_json = json.dumps(_booked_ranges)
     return render(
         request,
         "staff_hub/employee_detail.html",
@@ -128,7 +134,7 @@ def employee_detail(request, pk):
             "pin_form": pin_form,
             "docs": emp.docs.all(),
             "leave_apps": emp.leave_apps.all()[:10],
-        "booked_leave_ranges_json": booked_leave_ranges_json,
+            "booked_leave_ranges_json": booked_leave_ranges_json,
             "advance_apps": emp.advance_apps.all()[:10],
             "can_access_mynumber": can_access_mynumber,
             "is_unlocked": is_unlocked,
