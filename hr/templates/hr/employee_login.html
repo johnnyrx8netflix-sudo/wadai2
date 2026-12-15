@@ -877,5 +877,75 @@ button.burger img.wadai-all-logo-img,
   window.addEventListener("resize", syncDesktopTopbarLogo);
 })();
 </script>
+<style id="wadaiAppliedLightBlueV1">
+.wadai-applied-badge,
+.badge-applied,
+.status-applied {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border: 1px solid #7dd3fc !important;
+  font-weight: 800 !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+}
+tr.wadai-applied-row,
+.wadai-applied-card {
+  background: #f0f9ff !important;
+}
+</style>
+<script id="wadaiAppliedLightBlueV1Script">
+(function() {
+  var keywords = ["申請済み", "承認済み", "完了"];
+
+  function matchesAppliedText(str) {
+    if (!str) return false;
+    var s = str.replace(/\s+/g, "").trim();
+    for (var i = 0; i < keywords.length; i++) {
+      if (s.indexOf(keywords[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function highlightAppliedItems() {
+    // ??????????????????????/????????
+    var nodes = document.querySelectorAll("span, div, td, th, a, button, label, p");
+    nodes.forEach(function(el) {
+      if (el.children && el.children.length > 2) return;
+      var txt = (el.textContent || "").trim();
+      if (!txt || txt.length > 24) return;
+      if (matchesAppliedText(txt)) {
+        if (el.tagName === "TD" || el.tagName === "TH") {
+          el.style.setProperty("background", "#e0f2fe", "important");
+          el.style.setProperty("color", "#0369a1", "important");
+          el.style.setProperty("font-weight", "800", "important");
+          var tr = el.closest("tr");
+          if (tr) tr.classList.add("wadai-applied-row");
+        } else {
+          el.classList.add("wadai-applied-badge");
+          el.style.setProperty("background", "#e0f2fe", "important");
+          el.style.setProperty("color", "#0369a1", "important");
+          el.style.setProperty("border", "1px solid #7dd3fc", "important");
+          el.style.setProperty("font-weight", "800", "important");
+          var parentCard = el.closest("tr, .card, .list-card, .history-item, li");
+          if (parentCard) parentCard.classList.add("wadai-applied-card");
+        }
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", highlightAppliedItems);
+  } else {
+    highlightAppliedItems();
+  }
+  setTimeout(highlightAppliedItems, 120);
+})();
+</script>
 </body>
 </html>
