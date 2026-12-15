@@ -1,4 +1,5 @@
-﻿from decimal import Decimal
+﻿import json
+from decimal import Decimal
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from datetime import date
@@ -310,10 +311,8 @@ def cancel_leave(request, pk):
             restored = Decimal("0.0")
         emp.leave_used = restored.quantize(Decimal("0.1"))
         emp.save(update_fields=["leave_used"])
-        messages.info(request, f"{emp_name} さんの承認済み有給申請（{days}日）をキャンセルし、消化日数を戻しました。")
-    else:
-        messages.info(request, f"{emp_name} さんの有給申請（{days}日）をキャンセルしました。")
-    return redirect("staff_hub:leave_list")
+else:
+return redirect("staff_hub:leave_list")
 
 
 @login_required
@@ -325,4 +324,5 @@ def cancel_advance(request, pk):
     app_obj.delete()
     messages.info(request, f"{emp_name} さんの前払い申請（{amount}円）をキャンセルして削除しました。")
     return redirect("staff_hub:advance_list")
+
 

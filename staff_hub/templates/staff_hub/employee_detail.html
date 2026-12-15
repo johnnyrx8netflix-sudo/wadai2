@@ -1090,6 +1090,282 @@ document.addEventListener("keydown", function(e) {
   }
 </style>
 
+<style>
+  .leave-cal-box {
+    margin: 12px 0 14px;
+    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+  }
+  .leave-cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: #0f172a;
+  }
+  .leave-cal-nav {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .leave-cal-nav button {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    border-radius: 7px;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .leave-cal-nav button:hover {
+    background: #f1f5f9;
+  }
+  .leave-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+    font-size: 12px;
+  }
+  .leave-cal-dow {
+    font-weight: 700;
+    color: #64748b;
+    padding: 4px 0;
+  }
+  .leave-cal-day {
+    border: 1px solid transparent;
+    background: #fff;
+    color: #0f172a;
+    border-radius: 8px;
+    padding: 6px 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+  }
+  .leave-cal-day.empty {
+    background: transparent;
+    cursor: default;
+  }
+  .leave-cal-day.booked {
+    background: #dcfce7;
+    border-color: #22c55e;
+    color: #15803d;
+    font-weight: 800;
+  }
+  .leave-cal-day.selected {
+    background: #2563eb;
+    border-color: #1d4ed8;
+    color: #fff;
+    font-weight: 800;
+  }
+  .leave-cal-day.booked.selected {
+    background: #dc2626;
+    border-color: #b91c1c;
+    color: #fff;
+  }
+  .leave-cal-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: #475569;
+  }
+  .leave-legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: #dcfce7;
+    border: 1px solid #22c55e;
+    margin-right: 4px;
+    vertical-align: -1px;
+  }
+  .leave-conflict-msg {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    font-size: 12px;
+    font-weight: 700;
+    display: none;
+  }
+  button[type="submit"]:disabled,
+  .btn:disabled {
+    opacity: 0.45 !important;
+    cursor: not-allowed !important;
+    filter: grayscale(0.5);
+  }
+</style>
+<script>
+(function() {
+  const bookedRanges = {{ booked_leave_ranges_json|default:"[]"|safe }};
+  const bookedSet = new Set();
+
+  function parseYmd(str) {
+    if (!str) return null;
+    const parts = str.split("-").map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+  function fmtYmd(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  bookedRanges.forEach(r => {
+    const s = parseYmd(r.start);
+    const e = parseYmd(r.end);
+    if (!s || !e) return;
+    for (let cur = new Date(s); cur <= e; cur.setDate(cur.getDate() + 1)) {
+      bookedSet.add(fmtYmd(cur));
+    }
+  });
+
+  function hasOverlap(startStr, endStr) {
+    const s = parseYmd(startStr);
+    const e = parseYmd(endStr);
+    if (!s && !e) return false;
+    const realStart = s || e;
+    const realEnd = e || s;
+    if (realStart > realEnd) return false;
+    for (let cur = new Date(realStart); cur <= realEnd; cur.setDate(cur.getDate() + 1)) {
+      if (bookedSet.has(fmtYmd(cur))) return true;
+    }
+    return false;
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    const startInput = document.querySelector('input[name="start_date"]');
+    const endInput = document.querySelector('input[name="end_date"]');
+    if (!startInput || !endInput) return;
+
+    const form = startInput.closest("form");
+    if (!form) return;
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    const calBox = document.createElement("div");
+    calBox.className = "leave-cal-box";
+    calBox.innerHTML = `
+      <div class="leave-cal-head">
+        <span id="leaveCalMonthLabel"></span>
+        <div class="leave-cal-nav">
+          <button type="button" id="leaveCalPrev">&lt; 前月</button>
+          <button type="button" id="leaveCalToday">今月</button>
+          <button type="button" id="leaveCalNext">翌月 &gt;</button>
+        </div>
+      </div>
+      <div class="leave-cal-grid" id="leaveCalGrid"></div>
+      <div class="leave-cal-legend">
+        <span><i class="leave-legend-dot"></i>申請済み（緑色）</span>
+        <span>クリックで日付を選択</span>
+      </div>
+      <div class="leave-conflict-msg" id="leaveConflictMsg">
+        選択した日程にはすでに有給申請が登録されています。別の日付を選択してください。
+      </div>
+    `;
+    endInput.parentNode.insertBefore(calBox, endInput.nextSibling);
+
+    const monthLabel = calBox.querySelector("#leaveCalMonthLabel");
+    const grid = calBox.querySelector("#leaveCalGrid");
+    const conflictMsg = calBox.querySelector("#leaveConflictMsg");
+
+    const initDate = parseYmd(startInput.value) || new Date();
+    let viewYear = initDate.getFullYear();
+    let viewMonth = initDate.getMonth();
+
+    function syncState() {
+      const conflict = hasOverlap(startInput.value, endInput.value);
+      if (submitBtn) submitBtn.disabled = conflict;
+      conflictMsg.style.display = conflict ? "block" : "none";
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      monthLabel.textContent = `${viewYear}年 ${viewMonth + 1}月`;
+      grid.innerHTML = "";
+      ["日", "月", "火", "水", "木", "金", "土"].forEach(dow => {
+        const el = document.createElement("div");
+        el.className = "leave-cal-dow";
+        el.textContent = dow;
+        grid.appendChild(el);
+      });
+
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "leave-cal-day empty";
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ymd = fmtYmd(new Date(viewYear, viewMonth, d));
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "leave-cal-day";
+        btn.textContent = d;
+
+        if (bookedSet.has(ymd)) {
+          btn.classList.add("booked");
+          btn.title = "申請済み";
+        }
+        if ((startInput.value && ymd === startInput.value) || (endInput.value && ymd === endInput.value)) {
+          btn.classList.add("selected");
+        }
+
+        btn.addEventListener("click", function() {
+          if (!startInput.value || (startInput.value && endInput.value && startInput.value !== endInput.value)) {
+            startInput.value = ymd;
+            endInput.value = ymd;
+          } else {
+            if (ymd < startInput.value) {
+              endInput.value = startInput.value;
+              startInput.value = ymd;
+            } else {
+              endInput.value = ymd;
+            }
+          }
+          syncState();
+        });
+
+        grid.appendChild(btn);
+      }
+    }
+
+    calBox.querySelector("#leaveCalPrev").addEventListener("click", function() {
+      viewMonth -= 1;
+      if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+      renderCalendar();
+    });
+    calBox.querySelector("#leaveCalNext").addEventListener("click", function() {
+      viewMonth += 1;
+      if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+      renderCalendar();
+    });
+    calBox.querySelector("#leaveCalToday").addEventListener("click", function() {
+      const now = new Date();
+      viewYear = now.getFullYear();
+      viewMonth = now.getMonth();
+      renderCalendar();
+    });
+
+    startInput.addEventListener("change", syncState);
+    endInput.addEventListener("change", syncState);
+    syncState();
+  });
+})();
+</script>
 </body>
 </html>
 
@@ -1104,6 +1380,7 @@ document.addEventListener("keydown", function(e) {
     box-shadow: none !important;
   }
 </style>
+
 
 
 
