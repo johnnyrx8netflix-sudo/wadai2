@@ -1,4 +1,4 @@
-from decimal import Decimal
+﻿from decimal import Decimal
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from datetime import date
@@ -31,15 +31,16 @@ def employee_list(request):
 @login_required
 def employee_create(request):
     if request.method == "POST":
-        form = EmployeeForm(request.POST)
+        form = EmployeeForm(request.POST, request.FILES)
         if form.is_valid():
             emp = form.save()
             messages.success(request, f"{emp.name} さんを登録しました。")
             return redirect("staff_hub:employee_detail", pk=emp.pk)
+        else:
+            messages.error(request, f"入力内容を確認してください：{form.errors.as_text()}")
     else:
         form = EmployeeForm(initial={"hire_date": date.today()})
     return render(request, "staff_hub/employee_form.html", {"form": form, "title": "新規入社"})
-
 
 @login_required
 def employee_detail(request, pk):
