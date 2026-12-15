@@ -204,5 +204,58 @@ function setStatusFilter(m){cur=(cur===m&&m!=="all")?"all":m;document.querySelec
 function applyFilters(){var q=(document.getElementById("q")?.value||"").toLowerCase().trim(),n=0;document.querySelectorAll("tbody tr[data-search]").forEach(function(r){var s=r.dataset.status||"",ms=true;if(cur==="active")ms=s.indexOf("退社")===-1&&s.indexOf("休")===-1;else if(cur==="leave")ms=s.indexOf("休")!==-1||s.indexOf("産")!==-1||s.indexOf("育")!==-1;else if(cur==="quit")ms=s.indexOf("退社")!==-1;var mt=!q||(r.dataset.search||"").indexOf(q)!==-1,ok=ms&&mt;r.style.display=ok?"":"none";if(ok)n++});var c=document.getElementById("cnt");if(c)c.textContent=n}
 document.addEventListener("DOMContentLoaded",function(){var a=0,l=0,qt=0;document.querySelectorAll("tbody tr[data-status]").forEach(function(r){var s=r.dataset.status||"";if(s.indexOf("退社")!==-1)qt++;else if(s.indexOf("休")!==-1||s.indexOf("産")!==-1||s.indexOf("育")!==-1)l++;else a++});if(document.getElementById("cntActive"))document.getElementById("cntActive").textContent=a;if(document.getElementById("cntLeave"))document.getElementById("cntLeave").textContent=l;if(document.getElementById("cntQuit"))document.getElementById("cntQuit").textContent=qt});
 </script>
+<style>
+/* MOBILE_SIDEBAR_UNPIN */
+@media (max-width: 768px) {
+  aside,
+  .sidebar,
+  .left-sidebar,
+  .side-nav,
+  [class*="sidebar"],
+  [class*="sidenav"] {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transform: none !important;
+    z-index: auto !important;
+  }
+  .sidebar:not(.open):not(.is-open):not(.show),
+  .left-sidebar:not(.open):not(.is-open):not(.show),
+  aside.sidebar:not(.open):not(.is-open):not(.show) {
+    display: none !important;
+  }
+  .sidebar.open,
+  .sidebar.is-open,
+  .sidebar.show,
+  .left-sidebar.open,
+  .left-sidebar.is-open,
+  .left-sidebar.show,
+  aside.open,
+  aside.is-open,
+  aside.show {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+  }
+  main,
+  .main-content,
+  .content,
+  [class*="main-content"] {
+    margin-left: 0 !important;
+    padding-left: 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .sidebar-backdrop,
+  .drawer-backdrop,
+  [class*="backdrop"] {
+    display: none !important;
+  }
+}
+</style>
 </body>
 </html>

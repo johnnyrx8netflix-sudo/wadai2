@@ -499,6 +499,59 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 </style>
 
+<style>
+/* MOBILE_SIDEBAR_UNPIN */
+@media (max-width: 768px) {
+  aside,
+  .sidebar,
+  .left-sidebar,
+  .side-nav,
+  [class*="sidebar"],
+  [class*="sidenav"] {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transform: none !important;
+    z-index: auto !important;
+  }
+  .sidebar:not(.open):not(.is-open):not(.show),
+  .left-sidebar:not(.open):not(.is-open):not(.show),
+  aside.sidebar:not(.open):not(.is-open):not(.show) {
+    display: none !important;
+  }
+  .sidebar.open,
+  .sidebar.is-open,
+  .sidebar.show,
+  .left-sidebar.open,
+  .left-sidebar.is-open,
+  .left-sidebar.show,
+  aside.open,
+  aside.is-open,
+  aside.show {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+  }
+  main,
+  .main-content,
+  .content,
+  [class*="main-content"] {
+    margin-left: 0 !important;
+    padding-left: 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .sidebar-backdrop,
+  .drawer-backdrop,
+  [class*="backdrop"] {
+    display: none !important;
+  }
+}
+</style>
 </body>
 </html>
 <style id="wadaiClientModalStyle">
