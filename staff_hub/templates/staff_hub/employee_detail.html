@@ -1251,20 +1251,51 @@ document.addEventListener("keydown", function(e) {
     return false;
   }
 
+  function ensureDaysSelect(form) {
+    let sel = form.querySelector('select[name="days"]');
+    if (sel) return sel;
+    const orig = form.querySelector('input[name="days"], select[name="days"]');
+    if (!orig) return null;
+
+    sel = document.createElement("select");
+    sel.name = "days";
+    sel.id = orig.id || "id_leave_days";
+    sel.className = orig.className || "form-control";
+    sel.required = true;
+
+    const opts = [
+      ["", "\u9078\u629e\u3057\u3066\u304f\u3060\u3055\u3044"],
+      ["0.5", "AM"],
+      ["0.5_pm", "PM"],
+    ];
+    for (let i = 1; i <= 40; i++) {
+      opts.push([`${i}.0`, `${i}\u65e5`]);
+    }
+    opts.forEach(([val, label]) => {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = label;
+      sel.appendChild(opt);
+    });
+
+    orig.parentNode.replaceChild(sel, orig);
+    return sel;
+  }
+
   document.addEventListener("DOMContentLoaded", function() {
     const startInput = document.querySelector('input[name="start_date"]');
     const endInput = document.querySelector('input[name="end_date"]');
-    const daysSelect = document.querySelector('select[name="days"]');
     if (!startInput || !endInput) return;
+
+    const form = startInput.closest("form");
+    if (!form) return;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const daysSelect = ensureDaysSelect(form);
 
     // ??????????????
     if (daysSelect) {
       daysSelect.value = "";
     }
-
-    const form = startInput.closest("form");
-    if (!form) return;
-    const submitBtn = form.querySelector('button[type="submit"]');
 
     const calBox = document.createElement("div");
     calBox.className = "leave-cal-box";
@@ -1272,18 +1303,18 @@ document.addEventListener("keydown", function(e) {
       <div class="leave-cal-head">
         <span id="leaveCalMonthLabel"></span>
         <div class="leave-cal-nav">
-          <button type="button" id="leaveCalPrev">&lt; ??</button>
-          <button type="button" id="leaveCalToday">??</button>
-          <button type="button" id="leaveCalNext">?? &gt;</button>
+          <button type="button" id="leaveCalPrev">&lt; \u524d\u6708</button>
+          <button type="button" id="leaveCalToday">\u4eca\u6708</button>
+          <button type="button" id="leaveCalNext">\u7fcc\u6708 &gt;</button>
         </div>
       </div>
       <div class="leave-cal-grid" id="leaveCalGrid"></div>
       <div class="leave-cal-legend">
-        <span><i class="leave-legend-dot"></i>????????</span>
-        <span>1????????? ? 2??????</span>
+        <span><i class="leave-legend-dot"></i>\u7533\u8acb\u6e08\u307f\uff08\u7dd1\u8272\uff09</span>
+        <span>1\u56de\u76ee\uff1a\u958b\u59cb\u30fb\u7d42\u4e86\u65e5 \uff0f 2\u56de\u76ee\uff1a\u7d42\u4e86\u65e5</span>
       </div>
       <div class="leave-conflict-msg" id="leaveConflictMsg">
-        ???????????????????????????????????????
+        \u9078\u629e\u3057\u305f\u65e5\u7a0b\u306b\u306f\u3059\u3067\u306b\u6709\u7d66\u7533\u8acb\u304c\u767b\u9332\u3055\u308c\u3066\u3044\u307e\u3059\u3002\u5225\u306e\u65e5\u4ed8\u3092\u9078\u629e\u3057\u3066\u304f\u3060\u3055\u3044\u3002
       </div>
     `;
     endInput.parentNode.insertBefore(calBox, endInput.nextSibling);
@@ -1295,7 +1326,7 @@ document.addEventListener("keydown", function(e) {
     const initDate = parseYmd(startInput.value) || new Date();
     let viewYear = initDate.getFullYear();
     let viewMonth = initDate.getMonth();
-    // 0: ???????????????????????, 1: 1????????????????????, 2: ??????????????????1????
+    // 0: ?????1???????????????, 1: 1???????2???????????, 2: ??????
     let clickStep = 0;
 
     function syncDaysFromRange() {
@@ -1314,9 +1345,9 @@ document.addEventListener("keydown", function(e) {
     }
 
     function renderCalendar() {
-      monthLabel.textContent = `${viewYear}? ${viewMonth + 1}?`;
+      monthLabel.textContent = `${viewYear}\u5e74 ${viewMonth + 1}\u6708`;
       grid.innerHTML = "";
-      ["?", "?", "?", "?", "?", "?", "?"].forEach(dow => {
+      ["\u65e5", "\u6708", "\u706b", "\u6c34", "\u6728", "\u91d1", "\u571f"].forEach(dow => {
         const el = document.createElement("div");
         el.className = "leave-cal-dow";
         el.textContent = dow;
@@ -1341,7 +1372,7 @@ document.addEventListener("keydown", function(e) {
 
         if (bookedSet.has(ymd)) {
           btn.classList.add("booked");
-          btn.title = "????";
+          btn.title = "\u7533\u8acb\u6e08\u307f";
         }
         if ((startInput.value && ymd === startInput.value) || (endInput.value && ymd === endInput.value)) {
           btn.classList.add("selected");
@@ -1349,12 +1380,10 @@ document.addEventListener("keydown", function(e) {
 
         btn.addEventListener("click", function() {
           if (clickStep === 0 || clickStep === 2) {
-            // 1???????????????????????????
             startInput.value = ymd;
             endInput.value = ymd;
             clickStep = 1;
           } else {
-            // 2??????????????????????????????
             if (ymd < startInput.value) {
               endInput.value = startInput.value;
               startInput.value = ymd;
