@@ -121,6 +121,88 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
   }
 }
 </style>
+<style id="wadaiFastAppliedColorV4">
+.wadai-applied-badge,
+.badge-approved,
+.status-approved,
+[data-status="approved"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 4px 11px !important;
+  border-radius: 999px !important;
+  background-color: #1d4ed8 !important;
+  color: #ffffff !important;
+  border: 1px solid #1e40af !important;
+  font-weight: 800 !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  transition: none !important;
+}
+tbody tr.wadai-applied-row,
+tbody tr.wadai-applied-row > td {
+  background-color: #eff6ff !important;
+  transition: none !important;
+}
+tbody tr:not(.wadai-applied-row),
+tbody tr:not(.wadai-applied-row) > td {
+  background-color: #ffffff !important;
+  transition: none !important;
+}
+</style>
+<script id="wadaiFastAppliedColorV4Script">
+(function() {
+  var targetsText = ["申請済み", "承認済み"];
+
+  function isAppliedLabel(str) {
+    if (!str) return false;
+    var s = str.replace(/\s+/g, "").trim();
+    for (var i = 0; i < targetsText.length; i++) {
+      if (s === targetsText[i] || s.indexOf(targetsText[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function runImmediateColoring() {
+    var els = document.querySelectorAll("span, a, button, div, label");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.closest && el.closest("nav, header.topbar, .sidebar, aside.sidebar")) continue;
+      if (el.children && el.children.length > 1) continue;
+      var txt = (el.textContent || "").trim();
+      if (!txt || txt.length > 14) continue;
+      if (!isAppliedLabel(txt)) continue;
+
+      if (!el.classList.contains("wadai-applied-badge")) {
+        el.classList.add("wadai-applied-badge");
+      }
+      el.style.setProperty("background-color", "#1d4ed8", "important");
+      el.style.setProperty("color", "#ffffff", "important");
+      el.style.setProperty("border", "1px solid #1e40af", "important");
+      el.style.setProperty("font-weight", "800", "important");
+      el.style.setProperty("transition", "none", "important");
+
+      var tr = el.closest && el.closest("tbody tr");
+      if (tr && !tr.classList.contains("wadai-applied-row")) {
+        tr.classList.add("wadai-applied-row");
+      }
+    }
+  }
+
+  runImmediateColoring();
+  document.addEventListener("readystatechange", runImmediateColoring);
+  document.addEventListener("DOMContentLoaded", runImmediateColoring);
+  if (window.MutationObserver) {
+    var obs = new MutationObserver(runImmediateColoring);
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+    window.addEventListener("load", function() {
+      runImmediateColoring();
+      setTimeout(function() { obs.disconnect(); }, 300);
+    });
+  }
+})();
+</script>
 </head>
 <body>
 <div class="shell">
@@ -1807,87 +1889,7 @@ button.burger img.wadai-all-logo-img,
 
 
 
-<style id="wadaiFastAppliedColorV4">
-.wadai-applied-badge,
-.badge-approved,
-.status-approved,
-[data-status="approved"] {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 4px 11px !important;
-  border-radius: 999px !important;
-  background-color: #1d4ed8 !important;
-  color: #ffffff !important;
-  border: 1px solid #1e40af !important;
-  font-weight: 800 !important;
-  font-size: 12px !important;
-  line-height: 1.2 !important;
-  white-space: nowrap !important;
-  transition: none !important;
-}
-tbody tr.wadai-applied-row,
-tbody tr.wadai-applied-row > td {
-  background-color: #eff6ff !important;
-  transition: none !important;
-}
-tbody tr:not(.wadai-applied-row),
-tbody tr:not(.wadai-applied-row) > td {
-  background-color: #ffffff !important;
-  transition: none !important;
-}
-</style>
-<script id="wadaiFastAppliedColorV4Script">
-(function() {
-  var targetsText = ["申請済み", "承認済み"];
 
-  function isAppliedLabel(str) {
-    if (!str) return false;
-    var s = str.replace(/\s+/g, "").trim();
-    for (var i = 0; i < targetsText.length; i++) {
-      if (s === targetsText[i] || s.indexOf(targetsText[i]) !== -1) return true;
-    }
-    return false;
-  }
 
-  function runImmediateColoring() {
-    var els = document.querySelectorAll("span, a, button, div, label");
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.closest("nav, header.topbar, .sidebar, aside.sidebar")) continue;
-      if (el.children && el.children.length > 1) continue;
-      var txt = (el.textContent || "").trim();
-      if (!txt || txt.length > 14) continue;
-      if (!isAppliedLabel(txt)) continue;
-
-      if (!el.classList.contains("wadai-applied-badge")) {
-        el.classList.add("wadai-applied-badge");
-      }
-      el.style.setProperty("background-color", "#1d4ed8", "important");
-      el.style.setProperty("color", "#ffffff", "important");
-      el.style.setProperty("border", "1px solid #1e40af", "important");
-      el.style.setProperty("font-weight", "800", "important");
-      el.style.setProperty("transition", "none", "important");
-
-      var tr = el.closest("tbody tr");
-      if (tr && !tr.classList.contains("wadai-applied-row")) {
-        tr.classList.add("wadai-applied-row");
-      }
-    }
-  }
-
-  runImmediateColoring();
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", runImmediateColoring);
-  }
-  if (window.MutationObserver) {
-    var obs = new MutationObserver(function() {
-      runImmediateColoring();
-    });
-    obs.observe(document.documentElement || document.body, { childList: true, subtree: true });
-    setTimeout(function() { obs.disconnect(); }, 2000);
-  }
-})();
-</script>
 </body>
 </html>
