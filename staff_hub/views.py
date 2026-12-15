@@ -64,7 +64,15 @@ def employee_detail(request, pk):
         if leave_form.is_valid():
             app_obj = leave_form.save(commit=False)
             app_obj.employee = emp
-            if app_obj.days > emp.remaining_leave_days:
+            has_overlap = LeaveApplication.objects.filter(
+                employee=emp,
+                start_date__lte=app_obj.end_date,
+                end_date__gte=app_obj.start_date,
+            ).exclude(status="rejected").exists()
+
+            if has_overlap:
+                messages.error(request, "指定された日程の有給申請はすでに登録されています（同日・重複申請はできません）。")
+            elif app_obj.days > emp.remaining_leave_days:
                 messages.error(request, "残有給日数を超えています。")
             else:
                 app_obj.save()
@@ -271,7 +279,6 @@ def approve_leave(request, pk):
         if days > 0:
             emp.leave_used = ((emp.leave_used or Decimal("0.0")) + Decimal(str(days))).quantize(Decimal("0.1"))
             emp.save(update_fields=["leave_used"])
-        messages.success(request, f"{emp.name} さんの有給申請（{days}日）を承認し、消化日数に反映しました。")
     return redirect("staff_hub:leave_list")
 
 
@@ -318,3 +325,4 @@ def cancel_advance(request, pk):
     app_obj.delete()
     messages.info(request, f"{emp_name} さんの前払い申請（{amount}円）をキャンセルして削除しました。")
     return redirect("staff_hub:advance_list")
+
