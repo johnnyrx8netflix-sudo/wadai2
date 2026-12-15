@@ -1221,6 +1221,13 @@ document.addEventListener("keydown", function(e) {
     const day = String(d.getDate()).padStart(2, "0");
     return `${y}-${m}-${day}`;
   }
+  function diffDaysInclusive(startStr, endStr) {
+    const s = parseYmd(startStr);
+    const e = parseYmd(endStr);
+    if (!s || !e || e < s) return null;
+    const msPerDay = 24 * 60 * 60 * 1000;
+    return Math.round((e - s) / msPerDay) + 1;
+  }
 
   bookedRanges.forEach(r => {
     const s = parseYmd(r.start);
@@ -1247,7 +1254,13 @@ document.addEventListener("keydown", function(e) {
   document.addEventListener("DOMContentLoaded", function() {
     const startInput = document.querySelector('input[name="start_date"]');
     const endInput = document.querySelector('input[name="end_date"]');
+    const daysSelect = document.querySelector('select[name="days"]');
     if (!startInput || !endInput) return;
+
+    // ??????????????
+    if (daysSelect) {
+      daysSelect.value = "";
+    }
 
     const form = startInput.closest("form");
     if (!form) return;
@@ -1259,18 +1272,18 @@ document.addEventListener("keydown", function(e) {
       <div class="leave-cal-head">
         <span id="leaveCalMonthLabel"></span>
         <div class="leave-cal-nav">
-          <button type="button" id="leaveCalPrev">&lt; 前月</button>
-          <button type="button" id="leaveCalToday">今月</button>
-          <button type="button" id="leaveCalNext">翌月 &gt;</button>
+          <button type="button" id="leaveCalPrev">&lt; ??</button>
+          <button type="button" id="leaveCalToday">??</button>
+          <button type="button" id="leaveCalNext">?? &gt;</button>
         </div>
       </div>
       <div class="leave-cal-grid" id="leaveCalGrid"></div>
       <div class="leave-cal-legend">
-        <span><i class="leave-legend-dot"></i>申請済み（緑色）</span>
-        <span>クリックで日付を選択</span>
+        <span><i class="leave-legend-dot"></i>????????</span>
+        <span>1????????? ? 2??????</span>
       </div>
       <div class="leave-conflict-msg" id="leaveConflictMsg">
-        選択した日程にはすでに有給申請が登録されています。別の日付を選択してください。
+        ???????????????????????????????????????
       </div>
     `;
     endInput.parentNode.insertBefore(calBox, endInput.nextSibling);
@@ -1282,6 +1295,16 @@ document.addEventListener("keydown", function(e) {
     const initDate = parseYmd(startInput.value) || new Date();
     let viewYear = initDate.getFullYear();
     let viewMonth = initDate.getMonth();
+    // 0: ???????????????????????, 1: 1????????????????????, 2: ??????????????????1????
+    let clickStep = 0;
+
+    function syncDaysFromRange() {
+      if (!daysSelect) return;
+      const count = diffDaysInclusive(startInput.value, endInput.value);
+      if (count && count >= 1 && count <= 40) {
+        daysSelect.value = `${count}.0`;
+      }
+    }
 
     function syncState() {
       const conflict = hasOverlap(startInput.value, endInput.value);
@@ -1291,9 +1314,9 @@ document.addEventListener("keydown", function(e) {
     }
 
     function renderCalendar() {
-      monthLabel.textContent = `${viewYear}年 ${viewMonth + 1}月`;
+      monthLabel.textContent = `${viewYear}? ${viewMonth + 1}?`;
       grid.innerHTML = "";
-      ["日", "月", "火", "水", "木", "金", "土"].forEach(dow => {
+      ["?", "?", "?", "?", "?", "?", "?"].forEach(dow => {
         const el = document.createElement("div");
         el.className = "leave-cal-dow";
         el.textContent = dow;
@@ -1318,24 +1341,29 @@ document.addEventListener("keydown", function(e) {
 
         if (bookedSet.has(ymd)) {
           btn.classList.add("booked");
-          btn.title = "申請済み";
+          btn.title = "????";
         }
         if ((startInput.value && ymd === startInput.value) || (endInput.value && ymd === endInput.value)) {
           btn.classList.add("selected");
         }
 
         btn.addEventListener("click", function() {
-          if (!startInput.value || (startInput.value && endInput.value && startInput.value !== endInput.value)) {
+          if (clickStep === 0 || clickStep === 2) {
+            // 1???????????????????????????
             startInput.value = ymd;
             endInput.value = ymd;
+            clickStep = 1;
           } else {
+            // 2??????????????????????????????
             if (ymd < startInput.value) {
               endInput.value = startInput.value;
               startInput.value = ymd;
             } else {
               endInput.value = ymd;
             }
+            clickStep = 2;
           }
+          syncDaysFromRange();
           syncState();
         });
 

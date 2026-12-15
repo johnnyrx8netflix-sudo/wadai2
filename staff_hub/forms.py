@@ -57,14 +57,35 @@ class DocumentFileForm(forms.ModelForm):
 
 
 class LeaveApplicationForm(forms.ModelForm):
+    DAYS_CHOICES = [
+        ("", "????????"),
+        ("0.5", "AM"),
+        ("0.5_pm", "PM"),
+    ] + [(f"{i}.0", f"{i}?") for i in range(1, 41)]
+
+    days = forms.ChoiceField(
+        label="????",
+        choices=DAYS_CHOICES,
+        required=True,
+        widget=forms.Select(attrs={"class": "form-control", "id": "id_leave_days"}),
+    )
+
     class Meta:
         model = LeaveApplication
         fields = ["start_date", "end_date", "days", "reason"]
         widgets = {
-            "start_date": forms.DateInput(attrs={"type": "date"}),
-            "end_date": forms.DateInput(attrs={"type": "date"}),
+            "start_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
+            "end_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
+            "reason": forms.TextInput(attrs={"class": "form-control", "placeholder": "???????"}),
         }
 
+    def clean_days(self):
+        val = str(self.cleaned_data.get("days") or "").strip()
+        if not val:
+            raise forms.ValidationError("??????????????")
+        if val in ("0.5", "0.5_pm"):
+            return Decimal("0.5")
+        return Decimal(val)
 
 class AdvanceApplicationForm(forms.ModelForm):
     class Meta:
