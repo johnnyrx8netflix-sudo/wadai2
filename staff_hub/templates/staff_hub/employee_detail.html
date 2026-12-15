@@ -520,6 +520,23 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
   vertical-align: middle;
 }
 </style>
+<style>
+/* APPROVED_BADGE_STYLE */
+.status-badge-approved {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #dbeafe;
+  border: 1px solid #3b82f6;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -639,7 +656,9 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
         </section>
 
         <aside class="modern-panel">
-          <h2 class="panel-heading">最近の申請履歴</h2>
+          <h2 class="panel-heading">最近の申請履歴
+{# APPROVED_BADGE_INCLUDED #}
+{% if app.status == 'approved' or app.status == 'APPROVED' or app.status == '承認済み' or app.is_approved or app.approved %}<span class="status-badge-approved">承認渏み</span>{% endif %}</h2>
           <div style="margin-bottom:14px;">
             <div style="font-size:12px;font-weight:800;color:#15803d;margin-bottom:8px;">有給申請</div>
             {% if leave_apps %}
