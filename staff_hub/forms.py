@@ -1,4 +1,5 @@
-﻿from decimal import Decimal
+from .advance_dates import is_non_working_day, next_advance_pay_date, shift_forward_to_business_day
+from decimal import Decimal
 from django import forms
 from .models import (
     ClientCompany,
@@ -92,9 +93,27 @@ class AdvanceApplicationForm(forms.ModelForm):
         model = AdvanceApplication
         fields = ["amount", "pay_date", "reason"]
         widgets = {
-            "pay_date": forms.DateInput(attrs={"type": "date"}),
+            "amount": forms.Select(attrs={"class": "form-control"}),
+            "pay_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
+            "reason": forms.TextInput(attrs={"class": "form-control", "placeholder": "\u4f8b\uff1a\u6025\u306a\u51fa\u8cbb\u306e\u305f\u3081"}),
         }
 
+    def clean_pay_date(self):
+        pay_date = self.cleaned_data.get("pay_date")
+        today = date.today()
+        if not pay_date:
+            raise forms.ValidationError("\u5e0c\u671b\u65e5\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044\u3002")
+        if pay_date <= today:
+            raise forms.ValidationError("\u5f53\u65e5\u4ee5\u524d\u306e\u65e5\u4ed8\u306f\u7533\u8acb\u3067\u304d\u307e\u305b\u3093\u3002")
+        if pay_date.day != 10 and not is_non_working_day(shift_forward_to_business_day(date(pay_date.year, pay_date.month, 10))):
+            pass
+        # \u6bce\u670810\u65e5\u30d9\u30fc\u30b9\uff08\u571f\u65e5\u795d\u306f\u524d\u5012\u3057\uff09\u306e\u55b6\u696d\u65e5\u3068\u4e00\u7136\u3059\u308b\u304b\u78ba\u8a8d
+        expected_tenth = shift_forward_to_business_day(date(pay_date.year, pay_date.month, 10))
+        if is_non_working_day(pay_date) or pay_date != expected_tenth:
+            raise forms.ValidationError(
+                "\u524d\u6255\u3044\u5e0c\u671b\u65e5\u306f\u6bce\u670810\u65e5\uff08\u571f\u65e5\u30fb\u795d\u65e5\u306f\u524d\u5012\u3057\uff09\u306e\u55b6\u696d\u65e5\u3092\u6307\u5b9a\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
+            )
+        return pay_date
 
 class PinInputForm(forms.Form):
     pin = forms.CharField(

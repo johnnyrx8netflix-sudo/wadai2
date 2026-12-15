@@ -1,4 +1,4 @@
-﻿{% load static %}
+{% load static %}
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -1420,6 +1420,101 @@ document.addEventListener("keydown", function(e) {
     startInput.addEventListener("change", syncState);
     endInput.addEventListener("change", syncState);
     syncState();
+  });
+})();
+</script>
+<script>
+/* ADVANCE_PAY_DATE_GUARD */
+(function() {
+  const FIXED_HOLIDAYS = new Set([
+    "01-01", "02-11", "02-23", "04-29",
+    "05-03", "05-04", "05-05", "08-11",
+    "11-03", "11-23"
+  ]);
+
+  function parseYmd(str) {
+    if (!str) return null;
+    const parts = str.split("-").map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+  function fmtYmd(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+  function isNonWork(d) {
+    const dow = d.getDay();
+    if (dow === 0 || dow === 6) return true;
+    const mmdd = `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return FIXED_HOLIDAYS.has(mmdd);
+  }
+  function shiftForwardBusiness(d) {
+    const cur = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    while (isNonWork(cur)) {
+      cur.setDate(cur.getDate() - 1);
+    }
+    return cur;
+  }
+  function getNextAdvanceDate(fromDate) {
+    const todayStart = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+    for (let offset = 0; offset < 14; offset++) {
+      const targetMonth = new Date(todayStart.getFullYear(), todayStart.getMonth() + offset, 10);
+      const shifted = shiftForwardBusiness(targetMonth);
+      if (shifted > todayStart) {
+        return shifted;
+      }
+    }
+    return shiftForwardBusiness(new Date(todayStart.getFullYear(), todayStart.getMonth(), 10));
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    const payInput = document.querySelector('input[name="pay_date"]');
+    if (!payInput) return;
+    const form = payInput.closest("form");
+    if (!form) return;
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const defaultNext = getNextAdvanceDate(todayStart);
+
+    if (!payInput.value || parseYmd(payInput.value) <= todayStart) {
+      payInput.value = fmtYmd(defaultNext);
+    }
+
+    const hint = document.createElement("div");
+    hint.style.cssText = "margin-top:6px;font-size:12px;color:#475569;";
+    hint.textContent = "\u203b\u524d\u6255\u3044\u306f\u6bce\u670810\u65e5\uff08\u571f\u65e5\u30fb\u795d\u65e5\u306f\u524d\u5012\u3057\uff09\u3002\u5f53\u65e5\u7533\u8acb\u306f\u4e0d\u53ef\u3067\u3059\u3002";
+
+    const errBox = document.createElement("div");
+    errBox.style.cssText = "margin-top:6px;padding:8px 10px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12px;font-weight:700;display:none;";
+
+    payInput.parentNode.insertBefore(hint, payInput.nextSibling);
+    payInput.parentNode.insertBefore(errBox, hint.nextSibling);
+
+    function validatePayDate() {
+      const d = parseYmd(payInput.value);
+      let msg = "";
+      if (!d) {
+        msg = "\u5e0c\u671b\u65e5\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044\u3002";
+      } else if (d <= todayStart) {
+        msg = "\u5f53\u65e5\u4ee5\u524d\u306e\u65e5\u4ed8\u306f\u7533\u8acb\u3067\u304d\u307e\u305b\u3093\u3002";
+      } else {
+        const expected = shiftForwardBusiness(new Date(d.getFullYear(), d.getMonth(), 10));
+        if (isNonWork(d) || fmtYmd(d) !== fmtYmd(expected)) {
+          msg = `\u524d\u6255\u3044\u5e0c\u671b\u65e5\u306f\u6bce\u670810\u65e5\uff08\u571f\u65e5\u30fb\u795d\u65e5\u306f\u524d\u5012\u3057\uff09\u306e\u55b6\u696d\u65e5\uff08${fmtYmd(expected)}\uff09\u3092\u6307\u5b9a\u3057\u3066\u304f\u3060\u3055\u3044\u3002`;
+        }
+      }
+      errBox.textContent = msg;
+      errBox.style.display = msg ? "block" : "none";
+      if (submitBtn) submitBtn.disabled = Boolean(msg);
+    }
+
+    payInput.addEventListener("change", validatePayDate);
+    payInput.addEventListener("input", validatePayDate);
+    validatePayDate();
   });
 })();
 </script>
