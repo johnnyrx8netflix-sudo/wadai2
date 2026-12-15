@@ -451,6 +451,9 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
         <button type="button" class="burger" onclick="toggleNav()">&#9776;</button>
         <div class="crumb">ワークスペース / <strong>従業員詳細</strong></div>
       </div>
+      <div class="top-right" style="display:flex;align-items:center;gap:8px;">
+        <a href="{% url 'staff_hub:employee_list' %}" class="btn btn-outline" style="white-space:nowrap;">従業員一覧に戻る</a>
+      </div>
       </header>
         <main class="container">
       <div class="hero-banner">
@@ -470,16 +473,13 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
             </div>
           </div>
         </div>
-        <div class="hero-right" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <div class="foot-actions" style="display:flex;align-items:center;gap:8px;margin:0;">
-            <a href="{% url 'staff_hub:employee_edit' emp.pk %}" class="btn btn-primary">訂正</a>
-            <a href="{% url 'staff_hub:employee_list' %}" class="btn btn-outline">従業員一覧に戻る</a>
-            <form method="post" action="{% url 'staff_hub:employee_quit' emp.pk %}" onsubmit="return confirm('退社処理を実行しますか？');" style="display:inline;margin:0;">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-danger">退社処理</button>
-            </form>
-          </div>
-          <span class="status-chip">{{ emp.get_status_display }}</span>
+        <div class="hero-right" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;">
+          <a href="{% url 'staff_hub:employee_edit' emp.pk %}" class="btn btn-primary" style="white-space:nowrap;">訂正</a>
+          <form method="post" action="{% url 'staff_hub:employee_quit' emp.pk %}" onsubmit="return confirm('退社処理を実行しますか？');" style="display:inline-flex;align-items:center;margin:0;padding:0;border:none;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger" style="white-space:nowrap;">退社処理</button>
+          </form>
+          <span class="status-chip" style="white-space:nowrap;">{{ emp.get_status_display }}</span>
         </div>
       </div>
 
@@ -1104,4 +1104,5 @@ document.addEventListener("keydown", function(e) {
     box-shadow: none !important;
   }
 </style>
+
 
