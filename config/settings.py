@@ -142,7 +142,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = "/admin/login/"
-LOGIN_REDIRECT_URL = "/hub/"
+LOGIN_REDIRECT_URL = "/staff-hub/employees/"
 
 # セッション管理（スマホ紛失時の放置リスクを抑えるため12時間で期限切れ、ブラウザ操作で更新）
 SESSION_COOKIE_AGE = 60 * 60 * 12
