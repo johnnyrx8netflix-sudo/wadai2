@@ -311,8 +311,7 @@ def cancel_leave(request, pk):
             restored = Decimal("0.0")
         emp.leave_used = restored.quantize(Decimal("0.1"))
         emp.save(update_fields=["leave_used"])
-else:
-return redirect("staff_hub:leave_list")
+    return redirect("staff_hub:leave_list")
 
 
 @login_required
