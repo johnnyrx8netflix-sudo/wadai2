@@ -202,5 +202,132 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 })();
 </script>
+<style id="wadaiTopbarAndAppCards">
+@media (max-width: 820px) {
+  .topbar,
+  header.topbar {
+    height: 60px !important;
+    padding: 0 12px !important;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+  }
+  #wadaiCenterPageName {
+    font-size: 18px !important;
+    font-weight: 900 !important;
+    letter-spacing: -0.01em !important;
+    color: #0f172a !important;
+    padding: 4px 10px !important;
+    border-radius: 999px !important;
+    background: #eff6ff !important;
+    border: 1px solid #bfdbfe !important;
+    line-height: 1.2 !important;
+  }
+
+  /* ??????????????????????????????????? */
+  body.wadai-app-list-page .scroll-list {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  body.wadai-app-list-page table,
+  body.wadai-app-list-page thead,
+  body.wadai-app-list-page tbody,
+  body.wadai-app-list-page tr,
+  body.wadai-app-list-page th,
+  body.wadai-app-list-page td {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  body.wadai-app-list-page thead {
+    display: none !important;
+  }
+  body.wadai-app-list-page tbody tr {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07) !important;
+  }
+  body.wadai-app-list-page tbody td {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 6px 0 !important;
+    border: none !important;
+    border-bottom: 1px dashed #f1f5f9 !important;
+    font-size: 13.5px !important;
+    text-align: right !important;
+  }
+  body.wadai-app-list-page tbody td:last-child {
+    border-bottom: none !important;
+    padding-top: 10px !important;
+  }
+  body.wadai-app-list-page tbody td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: #64748b;
+    font-size: 12px;
+    text-align: left;
+    flex-shrink: 0;
+  }
+  body.wadai-app-list-page tbody td a,
+  body.wadai-app-list-page tbody td button {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+</style>
+<script id="wadaiTopbarAndAppCardsScript">
+(function() {
+  function enhanceMobileUI() {
+    var titleEl = document.getElementById("wadaiCenterPageName");
+    var pageTitleText = "";
+
+    var h1 = document.querySelector("main h1, .container h1, h1");
+    if (h1 && h1.textContent) {
+      pageTitleText = h1.textContent.replace(/\s+/g, " ").trim();
+    }
+    if (!pageTitleText && titleEl) {
+      pageTitleText = (titleEl.textContent || "").trim();
+    }
+    if (titleEl && pageTitleText) {
+      titleEl.textContent = pageTitleText;
+    }
+
+    var isAppList =
+      pageTitleText.indexOf("有給申請一覧") !== -1 ||
+      pageTitleText.indexOf("前払い申請一覧") !== -1 ||
+      window.location.pathname.indexOf("leave") !== -1 ||
+      window.location.pathname.indexOf("advance") !== -1;
+
+    if (!isAppList) return;
+    document.body.classList.add("wadai-app-list-page");
+
+    document.querySelectorAll("table").forEach(function(tbl) {
+      var headers = Array.from(tbl.querySelectorAll("thead th")).map(function(th) {
+        return (th.textContent || "").replace(/\s+/g, " ").trim();
+      });
+      tbl.querySelectorAll("tbody tr").forEach(function(tr) {
+        Array.from(tr.children).forEach(function(td, idx) {
+          if (!td.getAttribute("data-label")) {
+            td.setAttribute("data-label", headers[idx] || ("\u9805\u76ee" + (idx + 1)));
+          }
+        });
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", enhanceMobileUI);
+  } else {
+    enhanceMobileUI();
+  }
+})();
+</script>
 </body>
 </html>
