@@ -410,6 +410,116 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
 }
 
 </style>
+<style>
+/* ADVANCE_PAY_CAL_STYLE */
+.adv-cal-box {
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.adv-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.adv-cal-nav {
+  display: flex;
+  gap: 6px;
+}
+.adv-cal-nav button {
+  padding: 4px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.adv-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+.adv-cal-dow {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  padding: 4px 0;
+}
+.adv-cal-day {
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: not-allowed;
+}
+.adv-cal-day.empty {
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+.adv-cal-day.eligible {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+  cursor: pointer;
+}
+.adv-cal-day.eligible:hover {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+.adv-cal-day.booked-adv {
+  background: #fef08a;
+  border-color: #eab308;
+  color: #854d0e;
+  cursor: not-allowed;
+}
+.adv-cal-day.selected {
+  background: #2563eb;
+  border-color: #1d4ed8;
+  color: #ffffff;
+  cursor: pointer;
+}
+.adv-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #475569;
+  align-items: center;
+}
+.adv-dot-white {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.adv-dot-yellow {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: #fef08a;
+  border: 1px solid #eab308;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -1423,9 +1533,13 @@ document.addEventListener("keydown", function(e) {
   });
 })();
 </script>
+
 <script>
-/* ADVANCE_PAY_DATE_GUARD */
+/* ADVANCE_PAY_CAL_UI */
 (function() {
+  const bookedAdvList = JSON.parse('{{ booked_advance_dates_json|default:"[]"|escapejs }}');
+  const bookedAdvSet = new Set(bookedAdvList);
+
   const FIXED_HOLIDAYS = new Set([
     "01-01", "02-11", "02-23", "04-29",
     "05-03", "05-04", "05-05", "08-11",
@@ -1457,16 +1571,31 @@ document.addEventListener("keydown", function(e) {
     }
     return cur;
   }
-  function getNextAdvanceDate(fromDate) {
-    const todayStart = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
+  function getEligibleDateSetForMonth(year, month, todayStart) {
+    const eligible = new Set();
+    const tenth = new Date(year, month, 10);
+    const shifted = shiftForwardBusiness(tenth);
+    if (shifted.getFullYear() === year && shifted.getMonth() === month && shifted > todayStart) {
+      eligible.add(fmtYmd(shifted));
+    }
+    return eligible;
+  }
+  function getFirstNextEligibleDate(todayStart) {
     for (let offset = 0; offset < 14; offset++) {
-      const targetMonth = new Date(todayStart.getFullYear(), todayStart.getMonth() + offset, 10);
-      const shifted = shiftForwardBusiness(targetMonth);
+      const target = new Date(todayStart.getFullYear(), todayStart.getMonth() + offset, 10);
+      const shifted = shiftForwardBusiness(target);
+      if (shifted > todayStart && !bookedAdvSet.has(fmtYmd(shifted))) {
+        return shifted;
+      }
+    }
+    for (let offset = 0; offset < 14; offset++) {
+      const target = new Date(todayStart.getFullYear(), todayStart.getMonth() + offset, 10);
+      const shifted = shiftForwardBusiness(target);
       if (shifted > todayStart) {
         return shifted;
       }
     }
-    return shiftForwardBusiness(new Date(todayStart.getFullYear(), todayStart.getMonth(), 10));
+    return null;
   }
 
   document.addEventListener("DOMContentLoaded", function() {
@@ -1478,43 +1607,123 @@ document.addEventListener("keydown", function(e) {
 
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const defaultNext = getNextAdvanceDate(todayStart);
+    const nextValid = getFirstNextEligibleDate(todayStart);
 
-    if (!payInput.value || parseYmd(payInput.value) <= todayStart) {
-      payInput.value = fmtYmd(defaultNext);
+    if (!payInput.value || parseYmd(payInput.value) <= todayStart || bookedAdvSet.has(payInput.value)) {
+      payInput.value = nextValid ? fmtYmd(nextValid) : "";
     }
 
-    const hint = document.createElement("div");
-    hint.style.cssText = "margin-top:6px;font-size:12px;color:#475569;";
-    hint.textContent = "\u203b\u524d\u6255\u3044\u306f\u6bce\u670810\u65e5\uff08\u571f\u65e5\u30fb\u795d\u65e5\u306f\u524d\u5012\u3057\uff09\u3002\u5f53\u65e5\u7533\u8acb\u306f\u4e0d\u53ef\u3067\u3059\u3002";
+    const calBox = document.createElement("div");
+    calBox.className = "adv-cal-box";
+    calBox.innerHTML = `
+      <div class="adv-cal-head">
+        <span id="advCalMonthLabel"></span>
+        <div class="adv-cal-nav">
+          <button type="button" id="advCalPrev">&lt; \u524d\u6708</button>
+          <button type="button" id="advCalToday">\u4eca\u6708</button>
+          <button type="button" id="advCalNext">\u7fcc\u6708 &gt;</button>
+        </div>
+      </div>
+      <div class="adv-cal-grid" id="advCalGrid"></div>
+      <div class="adv-cal-legend">
+        <span><i class="adv-dot-white"></i>\u9078\u629e\u53ef\u80fd\uff0810\u65e5\uff0f\u524d\u5012\u3057\uff09</span>
+        <span><i class="adv-dot-yellow"></i>\u7533\u8acb\u6e08\u307f\uff08\u9ec4\u8272\uff09</span>
+      </div>
+    `;
+    payInput.parentNode.insertBefore(calBox, payInput.nextSibling);
 
-    const errBox = document.createElement("div");
-    errBox.style.cssText = "margin-top:6px;padding:8px 10px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:12px;font-weight:700;display:none;";
+    const monthLabel = calBox.querySelector("#advCalMonthLabel");
+    const grid = calBox.querySelector("#advCalGrid");
 
-    payInput.parentNode.insertBefore(hint, payInput.nextSibling);
-    payInput.parentNode.insertBefore(errBox, hint.nextSibling);
+    const baseDate = parseYmd(payInput.value) || nextValid || todayStart;
+    let viewYear = baseDate.getFullYear();
+    let viewMonth = baseDate.getMonth();
 
-    function validatePayDate() {
-      const d = parseYmd(payInput.value);
-      let msg = "";
-      if (!d) {
-        msg = "\u5e0c\u671b\u65e5\u3092\u5165\u529b\u3057\u3066\u304f\u3060\u3055\u3044\u3002";
-      } else if (d <= todayStart) {
-        msg = "\u5f53\u65e5\u4ee5\u524d\u306e\u65e5\u4ed8\u306f\u7533\u8acb\u3067\u304d\u307e\u305b\u3093\u3002";
-      } else {
-        const expected = shiftForwardBusiness(new Date(d.getFullYear(), d.getMonth(), 10));
-        if (isNonWork(d) || fmtYmd(d) !== fmtYmd(expected)) {
-          msg = `\u524d\u6255\u3044\u5e0c\u671b\u65e5\u306f\u6bce\u670810\u65e5\uff08\u571f\u65e5\u30fb\u795d\u65e5\u306f\u524d\u5012\u3057\uff09\u306e\u55b6\u696d\u65e5\uff08${fmtYmd(expected)}\uff09\u3092\u6307\u5b9a\u3057\u3066\u304f\u3060\u3055\u3044\u3002`;
-        }
+    function refreshSubmitState() {
+      const val = payInput.value;
+      const d = parseYmd(val);
+      if (!val || !d || d <= todayStart || bookedAdvSet.has(val)) {
+        if (submitBtn) submitBtn.disabled = true;
+        return;
       }
-      errBox.textContent = msg;
-      errBox.style.display = msg ? "block" : "none";
-      if (submitBtn) submitBtn.disabled = Boolean(msg);
+      const shifted = shiftForwardBusiness(new Date(d.getFullYear(), d.getMonth(), 10));
+      const isValid = fmtYmd(shifted) === val;
+      if (submitBtn) submitBtn.disabled = !isValid;
     }
 
-    payInput.addEventListener("change", validatePayDate);
-    payInput.addEventListener("input", validatePayDate);
-    validatePayDate();
+    function renderCalendar() {
+      monthLabel.textContent = `${viewYear}\u5e74 ${viewMonth + 1}\u6708`;
+      grid.innerHTML = "";
+      ["\u65e5", "\u6708", "\u706b", "\u6c34", "\u6728", "\u91d1", "\u571f"].forEach(dow => {
+        const el = document.createElement("div");
+        el.className = "adv-cal-dow";
+        el.textContent = dow;
+        grid.appendChild(el);
+      });
+
+      const eligibleSet = getEligibleDateSetForMonth(viewYear, viewMonth, todayStart);
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "adv-cal-day empty";
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ymd = fmtYmd(new Date(viewYear, viewMonth, d));
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "adv-cal-day";
+        btn.textContent = d;
+
+        const isBooked = bookedAdvSet.has(ymd);
+        const isEligible = eligibleSet.has(ymd) && !isBooked;
+        const isSelected = payInput.value === ymd;
+
+        if (isBooked) {
+          btn.classList.add("booked-adv");
+          btn.disabled = true;
+          btn.title = "\u7533\u8acb\u6e0f\u307f";
+        } else if (isEligible) {
+          btn.classList.add("eligible");
+          btn.addEventListener("click", function() {
+            payInput.value = ymd;
+            refreshSubmitState();
+            renderCalendar();
+          });
+        } else {
+          btn.disabled = true;
+        }
+
+        if (isSelected) {
+          btn.classList.add("selected");
+        }
+
+        grid.appendChild(btn);
+      }
+      refreshSubmitState();
+    }
+
+    calBox.querySelector("#advCalPrev").addEventListener("click", function() {
+      viewMonth -= 1;
+      if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+      renderCalendar();
+    });
+    calBox.querySelector("#advCalNext").addEventListener("click", function() {
+      viewMonth += 1;
+      if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+      renderCalendar();
+    });
+    calBox.querySelector("#advCalToday").addEventListener("click", function() {
+      viewYear = todayStart.getFullYear();
+      viewMonth = todayStart.getMonth();
+      renderCalendar();
+    });
+
+    payInput.addEventListener("change", renderCalendar);
+    renderCalendar();
   });
 })();
 </script>

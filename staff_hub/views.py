@@ -1,3 +1,4 @@
+import json
 from .advance_dates import next_advance_pay_date
 import json
 import json
@@ -122,6 +123,12 @@ def employee_detail(request, pk):
         for item in emp.leave_apps.all().only("start_date", "end_date")
     ]
     booked_leave_ranges_json = json.dumps(_booked_ranges)
+    _booked_advance_dates = [
+        item.pay_date.isoformat()
+        for item in emp.advance_apps.all().only("pay_date")
+        if getattr(item, "pay_date", None)
+    ]
+    booked_advance_dates_json = json.dumps(_booked_advance_dates)
     return render(
         request,
         "staff_hub/employee_detail.html",
@@ -137,6 +144,7 @@ def employee_detail(request, pk):
             "leave_apps": emp.leave_apps.all()[:10],
             "booked_leave_ranges_json": booked_leave_ranges_json,
             "advance_apps": emp.advance_apps.all()[:10],
+            "booked_advance_dates_json": booked_advance_dates_json,
             "can_access_mynumber": can_access_mynumber,
             "is_unlocked": is_unlocked,
         },
