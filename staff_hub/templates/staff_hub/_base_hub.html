@@ -1025,129 +1025,30 @@ document.addEventListener("DOMContentLoaded", function() {
     display: none !important;
   }
 </style>
-<style id="wadaiMobileTopbarLayout">
-@media (max-width: 768px) {
-  .topbar {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    padding: 0 10px !important;
-    height: 54px !important;
-  }
-  .topbar .top-left {
-    display: flex !important;
-    align-items: center !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    gap: 6px !important;
-  }
-  .topbar .burger {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-shrink: 0 !important;
-  }
-  #wadaiMobileTopTitle {
-    display: block !important;
-    flex: 1 1 auto !important;
-    text-align: center !important;
-    font-size: 15px !important;
-    font-weight: 800 !important;
-    color: #0f172a !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    margin: 0 !important;
-  }
-  #wadaiMobileTopAddBtn {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-shrink: 0 !important;
-    padding: 7px 11px !important;
-    border-radius: 8px !important;
-    background: #2563eb !important;
-    color: #ffffff !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    text-decoration: none !important;
-    white-space: nowrap !important;
-    line-height: 1.2 !important;
-  }
-  /* ???????????????????????????????????? */
-  body.wadai-emp-list-page .page-top {
-    display: none !important;
-  }
-}
-@media (min-width: 769px) {
-  #wadaiMobileTopTitle,
-  #wadaiMobileTopAddBtn {
-    display: none !important;
-  }
-}
-</style>
-<script id="wadaiMobileTopbarScript">
-(function() {
-  var titleText = "従業員一覧";
-  var addText = "+ 新規入社";
 
-  function setupMobileTopbar() {
-    var h1s = Array.from(document.querySelectorAll("h1"));
-    var empH1 = h1s.find(function(h) {
-      return (h.textContent || "").indexOf(titleText) !== -1;
-    });
-    var addLink = Array.from(document.querySelectorAll("a, button")).find(function(el) {
-      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-      return t.indexOf("新規入社") !== -1;
-    });
 
-    if (!empH1 && !addLink) return;
-    document.body.classList.add("wadai-emp-list-page");
 
-    var topbar = document.querySelector(".topbar");
-    if (!topbar) return;
 
-    var topLeft = topbar.querySelector(".top-left") || topbar;
-
-    // ?????.crumb????????????????????????
-    var crumb = topbar.querySelector(".crumb");
-    if (crumb && window.innerWidth <= 768) {
-      crumb.style.display = "none";
-    }
-
-    if (!document.getElementById("wadaiMobileTopTitle") && empH1) {
-      var spanTitle = document.createElement("span");
-      spanTitle.id = "wadaiMobileTopTitle";
-      spanTitle.textContent = titleText;
-      topLeft.appendChild(spanTitle);
-    }
-
-    if (!document.getElementById("wadaiMobileTopAddBtn") && addLink) {
-      var rightBtn;
-      if (addLink.tagName === "A" && addLink.getAttribute("href")) {
-        rightBtn = document.createElement("a");
-        rightBtn.href = addLink.getAttribute("href");
-      } else {
-        rightBtn = document.createElement("button");
-        rightBtn.type = "button";
-        rightBtn.addEventListener("click", function() { addLink.click(); });
-      }
-      rightBtn.id = "wadaiMobileTopAddBtn";
-      rightBtn.textContent = addText;
-      topbar.appendChild(rightBtn);
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", setupMobileTopbar);
-  } else {
-    setupMobileTopbar();
-  }
-})();
-</script>
-<style id="wadaiMobileTopbarExact">
+<style id="wadaiCleanMobileBar">
 @media (max-width: 820px) {
+  body,
+  .shell,
+  .layout,
+  .main-col,
+  .content,
+  .container {
+    max-width: 100vw !important;
+    overflow-x: hidden !important;
+  }
+  .main-col,
+  .content,
+  .layout > div:not(.sidebar):not(.backdrop):not(#wadaiBurgerBackdrop):not(#wadaiAllMobileBackdrop):not(#wadaiEmpBackdrop) {
+    margin-left: 0 !important;
+    width: 100% !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
   .topbar,
   header.topbar {
     display: flex !important;
@@ -1157,25 +1058,16 @@ document.addEventListener("DOMContentLoaded", function() {
     padding: 0 12px !important;
     height: 54px !important;
     width: 100% !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 40 !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
   }
-  .topbar .top-left,
-  header.topbar .top-left {
-    display: flex !important;
-    align-items: center !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    gap: 8px !important;
+  .topbar .crumb {
+    display: none !important;
   }
-  .topbar .burger,
-  header.topbar .burger {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-shrink: 0 !important;
-    margin: 0 !important;
-  }
-  #wadaiMobileCenterTitle {
-    display: block !important;
+  #wadaiCenterPageName {
     flex: 1 1 auto !important;
     text-align: center !important;
     font-size: 15px !important;
@@ -1184,93 +1076,54 @@ document.addEventListener("DOMContentLoaded", function() {
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-    margin: 0 !important;
+    margin: 0 6px !important;
   }
-  #wadaiMobileRightAddBtn {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-shrink: 0 !important;
-    padding: 7px 11px !important;
-    border-radius: 8px !important;
-    background: #2563eb !important;
-    color: #ffffff !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    text-decoration: none !important;
-    white-space: nowrap !important;
-    line-height: 1.2 !important;
-    margin-left: auto !important;
-  }
-  body.wadai-emp-list-page .page-top {
+  #wadaiBackBtn,
+  .wadai-back-btn {
     display: none !important;
   }
 }
 @media (min-width: 821px) {
-  #wadaiMobileCenterTitle,
-  #wadaiMobileRightAddBtn {
+  #wadaiCenterPageName {
     display: none !important;
   }
 }
 </style>
-<script id="wadaiMobileTopbarExactScript">
+<script id="wadaiCleanMobileBarScript">
 (function() {
-  function buildMobileTopbar() {
-    var titleStr = "従業員一覧";
-    var addStr = "+ 新規入社";
-    var h1 = Array.from(document.querySelectorAll("h1, h2")).find(function(el) {
-      return (el.textContent || "").indexOf(titleStr) !== -1;
-    });
-    var addEl = Array.from(document.querySelectorAll("a, button")).find(function(el) {
-      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-      return t.indexOf("新規入社") !== -1;
-    });
-    if (!h1 && !addEl) return;
-
-    document.body.classList.add("wadai-emp-list-page");
-
-    var topbar = document.querySelector(".topbar, header.topbar, header");
+  function syncCenterPageTitle() {
+    document.body.classList.remove("wadai-menu-only");
+    var topbar = document.querySelector(".topbar, header.topbar");
     if (!topbar) return;
 
-    var topLeft = topbar.querySelector(".top-left");
-    if (!topLeft) {
-      topLeft = document.createElement("div");
-      topLeft.className = "top-left";
-      topbar.insertBefore(topLeft, topbar.firstChild);
+    var h1 = document.querySelector("main h1, .container h1, h1");
+    var titleText = "";
+    if (h1 && h1.textContent) {
+      titleText = h1.textContent.replace(/\s+/g, " ").trim();
     }
-
-    var crumb = topbar.querySelector(".crumb");
-    if (crumb && window.innerWidth <= 820) {
-      crumb.style.display = "none";
+    if (!titleText) {
+      titleText = (document.title || "").split("|")[0].trim();
     }
+    if (!titleText) return;
 
-    if (!document.getElementById("wadaiMobileCenterTitle") && h1) {
-      var cTitle = document.createElement("span");
-      cTitle.id = "wadaiMobileCenterTitle";
-      cTitle.textContent = titleStr;
-      topLeft.appendChild(cTitle);
-    }
-
-    if (!document.getElementById("wadaiMobileRightAddBtn") && addEl) {
-      var rBtn;
-      if (addEl.tagName === "A" && addEl.getAttribute("href")) {
-        rBtn = document.createElement("a");
-        rBtn.href = addEl.getAttribute("href");
+    var centerEl = document.getElementById("wadaiCenterPageName");
+    if (!centerEl) {
+      centerEl = document.createElement("span");
+      centerEl.id = "wadaiCenterPageName";
+      var rightSlot = topbar.querySelector("#wadaiMobileRightAddBtn");
+      if (rightSlot) {
+        topbar.insertBefore(centerEl, rightSlot);
       } else {
-        rBtn = document.createElement("button");
-        rBtn.type = "button";
-        rBtn.addEventListener("click", function() { addEl.click(); });
+        topbar.appendChild(centerEl);
       }
-      rBtn.id = "wadaiMobileRightAddBtn";
-      rBtn.textContent = addStr;
-      topbar.appendChild(rBtn);
     }
+    centerEl.textContent = titleText;
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", buildMobileTopbar);
+    document.addEventListener("DOMContentLoaded", syncCenterPageTitle);
   } else {
-    buildMobileTopbar();
+    syncCenterPageTitle();
   }
 })();
 </script>
