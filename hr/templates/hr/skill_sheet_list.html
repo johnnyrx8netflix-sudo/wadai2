@@ -258,5 +258,33 @@
             </table>
         </div>
     </div>
+<style>
+/* HIDE_BACK_BUTTON */
+button,
+a,
+[role="button"] {
+  /* text check handled via script below */
+}
+.back-btn,
+.btn-back,
+.nav-back,
+[class*="back-btn"],
+[class*="back_btn"] {
+  display: none !important;
+}
+</style>
+<script>
+/* HIDE_BACK_BUTTON_JS */
+document.addEventListener("DOMContentLoaded", function() {
+  document.querySelectorAll("button, a").forEach(function(el) {
+    const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+    if (txt === "\u2190 \u623b\u308b" || txt === "\u623b\u308b" || txt.endsWith("\u623b\u308b")) {
+      if (txt.includes("\u623b\u308b") && txt.length <= 8) {
+        el.style.setProperty("display", "none", "important");
+      }
+    }
+  });
+});
+</script>
 </body>
 </html>
