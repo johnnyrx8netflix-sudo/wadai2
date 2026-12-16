@@ -335,13 +335,7 @@ tbody tr.wadai-applied-row > td {
     <main class="container">
       <div class="page-top">
         <div>
-          <div class="eyebrow">管理ワークスペース</div>
-          <h1>従業員一覧</h1>
-          <p class="desc">登録済み従業員の在籍状況・派遣先・入社情報を確認できます。</p>
-        </div>
-        <div class="actions">
-          <a href="{% url 'staff_hub:employee_create' %}" class="btn btn-primary">+ 新規入社</a>
-        </div>
+          
       </div>
       {% if messages %}<div class="panel">{% for m in messages %}<div>{{ m }}</div>{% endfor %}</div>{% endif %}
       <section class="panel">
@@ -1122,6 +1116,41 @@ button.burger img.wadai-all-logo-img,
     document.addEventListener('DOMContentLoaded', applyTopbarTitle);
   } else {
     applyTopbarTitle();
+  }
+})();
+</script>
+<script id="wadaiCleanEmployeeListHeaderScript">
+(function() {
+  function moveNewButtonToTopBar() {
+    var bar = document.getElementById('wadaiTopPageBar');
+    var newBtn = null;
+    var candidates = document.querySelectorAll('a, button');
+    for (var i = 0; i < candidates.length; i++) {
+      var txt = (candidates[i].textContent || '').replace(/\s+/g, '');
+      if (txt.indexOf('新規入社') !== -1) {
+        newBtn = candidates[i];
+        break;
+      }
+    }
+    if (bar && newBtn) {
+      if (newBtn.parentElement && newBtn.parentElement.children.length === 1 && newBtn.parentElement !== bar) {
+        newBtn.parentElement.remove();
+      }
+      newBtn.style.marginTop = '0';
+      newBtn.style.marginBottom = '0';
+      newBtn.style.whiteSpace = 'nowrap';
+      bar.appendChild(newBtn);
+    }
+    document.querySelectorAll('.wadai-top-bar-row, .page-header, .content-header, .hub-header').forEach(function(el) {
+      if (!el.textContent || !el.textContent.trim()) {
+        el.remove();
+      }
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', moveNewButtonToTopBar);
+  } else {
+    moveNewButtonToTopBar();
   }
 })();
 </script>
