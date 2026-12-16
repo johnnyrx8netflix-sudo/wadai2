@@ -709,6 +709,25 @@ tbody tr.wadai-applied-row > td {
   }
 }
 </style>
+<style id="wadaiSingleTopbarFlushStyle">
+.main-col, .main-content, .content, main, .page-wrap, .app-main {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+.wadai-top-page-bar {
+  margin-top: 0 !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+  border-top: 0 !important;
+}
+.wadai-top-page-bar ~ .wadai-top-page-bar,
+.topbar + .topbar,
+.page-bar + .page-bar,
+.sub-bar,
+.toolbar-bar {
+  display: none !important;
+}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -1983,6 +2002,47 @@ button.burger img.wadai-all-logo-img,
     document.addEventListener('DOMContentLoaded', applyTopbarTitle);
   } else {
     applyTopbarTitle();
+  }
+})();
+</script>
+<script id="wadaiSingleTopbarCleanScript">
+(function() {
+  function cleanBars() {
+    var bars = Array.prototype.slice.call(document.querySelectorAll('.wadai-top-page-bar, .topbar, header.page-header, .page-header'));
+    var keptMainBar = null;
+    bars.forEach(function(el) {
+      var txt = (el.textContent || '').replace(/\s+/g, '');
+      var hasControls = el.querySelector('a, button, input, select');
+      if (!txt && !hasControls) {
+        el.remove();
+        return;
+      }
+      if (el.classList.contains('wadai-top-page-bar')) {
+        if (!keptMainBar) {
+          keptMainBar = el;
+          el.style.marginTop = '0';
+        } else {
+          el.remove();
+        }
+      }
+    });
+    // ????????????div??????
+    var mainEl = document.querySelector('.main-col, .main-content, .content, main');
+    if (mainEl) {
+      Array.prototype.slice.call(mainEl.children).forEach(function(child) {
+        if (child.id === 'wadaiTopPageBar') return;
+        var t = (child.textContent || '').replace(/\s+/g, '');
+        var c = child.querySelector('a, button, input, select, table, form');
+        if (!t && !c && child.offsetHeight > 0 && child.offsetHeight <= 90) {
+          child.remove();
+        }
+      });
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', cleanBars);
+  } else {
+    cleanBars();
   }
 })();
 </script>
