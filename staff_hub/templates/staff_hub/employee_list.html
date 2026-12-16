@@ -896,13 +896,26 @@ button.burger img.wadai-all-logo-img,
   margin: 0 !important;
   padding: 0 !important;
 }
-section.panel,
-section.list-panel {
+.main-col,
+.main-col > main.container,
+.main-col > main.container > section.panel,
+.main-col > main.container > section.list-panel {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.main-col > main.container {
+  display: block !important;
+  padding-top: 16px !important;
+}
+.main-col > main.container > section.panel,
+.main-col > main.container > section.list-panel {
   display: block !important;
   width: 100% !important;
   max-width: 100% !important;
   float: none !important;
   clear: both !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 </style>
 </body>
