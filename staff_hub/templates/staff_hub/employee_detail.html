@@ -628,6 +628,12 @@ tbody tr.wadai-applied-row > td {
           <div class="nav-title">設定</div>
           <a href="{% url 'staff_hub:pin_setup' %}" class="nav-link{% if active_menu == 'pin' or request.resolver_match.url_name == 'pin_setup' %} active{% endif %}" style="padding-left:20px;">暗証番号設定</a>
         </div>
+              <div class="nav-sec" style="margin-top:auto;padding-top:14px;border-top:1px solid var(--border);">
+          <form method="post" action="/logout/" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit" class="nav-link" style="width:100%;background:transparent;border:none;cursor:pointer;text-align:left;font-family:inherit;color:#dc2626;font-weight:700;">?????</button>
+          </form>
+        </div>
       </nav>
     </div>
     <div class="side-foot">従業員データは安全に管理されています</div>
