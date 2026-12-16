@@ -6,6 +6,7 @@ urlpatterns = [
     path(
         "",
         auth_views.LoginView.as_view(
+            redirect_authenticated_user=False,
             template_name="hr/login.html",
             next_page="/portal/",
         ),
