@@ -378,11 +378,17 @@ tbody tr.wadai-applied-row > td {
   table { width: 100% !important; max-width: 100% !important; }
 }
 </style>
-<style id="wadaiRemoveSidebarHumanIconStyle">
-.sidebar-header svg, .brand-header svg, .brand svg,
-.sidebar .brand > svg, .sidebar-top > svg, aside.sidebar > div:first-child svg {
-  display: none !important;
-}
+<style id="wadaiMenuItemsStyle">
+.side-nav .nav-ico{display:inline-block !important;width:18px !important;height:18px !important;min-width:18px !important;flex-shrink:0 !important;color:#475569;transition:transform .16s ease,color .16s ease}
+.side-nav .nav-link{display:flex !important;align-items:center !important;gap:11px !important;padding:10px 12px !important;border-radius:10px !important;font-size:13.5px !important;font-weight:600 !important;transition:all .16s ease !important}
+.side-nav .nav-link:hover{background:#f1f5f9 !important;color:#0f172a !important}
+.side-nav .nav-link:hover .nav-ico{transform:translateX(2px);color:#1d4ed8}
+.side-nav .nav-link.active{background:linear-gradient(90deg,#eff6ff 0%,#dbeafe 100%) !important;color:#1d4ed8 !important;border:1px solid #93c5fd !important;box-shadow:0 2px 8px rgba(37,99,235,.08) !important}
+.side-nav .nav-link.active .nav-ico{color:#2563eb !important}
+.wadai-logout-wrap{margin-top:auto !important;padding-top:14px !important;border-top:1px solid var(--border,#e2e8f0) !important}
+.wadai-logout-btn{display:flex !important;align-items:center !important;justify-content:flex-start !important;gap:11px !important;width:100% !important;padding:10px 12px !important;border-radius:10px !important;border:1px solid #fecaca !important;background:#fff5f5 !important;color:#dc2626 !important;font-size:13.5px !important;font-weight:700 !important;font-family:inherit !important;cursor:pointer !important;transition:all .16s ease !important}
+.wadai-logout-btn .nav-ico{color:#dc2626 !important}
+.wadai-logout-btn:hover{background:#fee2e2 !important;border-color:#fca5a5 !important;color:#b91c1c !important}
 </style>
 </head>
 <body>
@@ -391,8 +397,7 @@ tbody tr.wadai-applied-row > td {
 <aside id="sidebar" class="sidebar">
     <div>
       <div class="side-head">
-        <a href="{% url 'staff_hub:employee_list' %}" class="brand"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <div class="logo-box">
+        <a href="{% url 'staff_hub:employee_list' %}" class="brand"><div class="logo-box">
             <img src="{% static 'img/logo.png' %}" alt="WADAI SUPPORT" onerror="this.style.display='none';document.getElementById('svgLogo').style.display='block';">
             <svg id="svgLogo" style="display:none;width:36px;height:36px" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#2563eb" stroke-width="2.5" fill="#eff6ff"/><path d="M9 13L14 27L20 16L26 27L31 13" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
@@ -443,7 +448,7 @@ tbody tr.wadai-applied-row > td {
           </div>
           <div class="foot-actions">
             {% if form %}<button type="submit" class="btn btn-primary">保存する</button>{% endif %}
-            <a href="{% url 'staff_hub:employee_list' %}" class="btn btn-outline"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>従業員一覧に戻る</a>
+            <a href="{% url 'staff_hub:employee_list' %}" class="btn btn-outline">従業員一覧に戻る</a>
           </div>
         </form>
       </section>
