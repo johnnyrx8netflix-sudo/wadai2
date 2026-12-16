@@ -96,6 +96,109 @@ tbody tr.wadai-applied-row > td {
   }
 })();
 </script>
+<style id="wadaiCancelBtnAlignV1">
+td:last-child,
+th:last-child {
+  vertical-align: middle !important;
+}
+td .wadai-op-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  vertical-align: middle !important;
+  white-space: nowrap !important;
+}
+td .wadai-op-group form {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+.wadai-cancel-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  color: #334155 !important;
+  border: 1px solid #cbd5e1 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease !important;
+}
+.wadai-cancel-btn:hover {
+  background-color: #fef2f2 !important;
+  border-color: #fca5a5 !important;
+  color: #b91c1c !important;
+}
+.wadai-approve-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+</style>
+<script id="wadaiCancelBtnAlignV1Script">
+(function() {
+  function alignCancelButtons() {
+    var rows = document.querySelectorAll("tbody tr");
+    for (var i = 0; i < rows.length; i++) {
+      var lastTd = rows[i].querySelector("td:last-child");
+      if (!lastTd) continue;
+
+      var controls = Array.from(lastTd.querySelectorAll("a, button"));
+      if (!controls.length) continue;
+
+      if (!lastTd.querySelector(".wadai-op-group")) {
+        var grp = document.createElement("div");
+        grp.className = "wadai-op-group";
+        controls.forEach(function(el) {
+          var form = el.closest("form");
+          if (form && form.parentElement === lastTd) {
+            grp.appendChild(form);
+          } else if (!form) {
+            grp.appendChild(el);
+          }
+        });
+        if (grp.children.length > 0) {
+          lastTd.innerHTML = "";
+          lastTd.appendChild(grp);
+        }
+      }
+
+      lastTd.querySelectorAll("a, button").forEach(function(el) {
+        var txt = (el.textContent || "").replace(/\s+/g, "").trim();
+        if (txt.indexOf("キャンセル") !== -1) {
+          el.classList.add("wadai-cancel-btn");
+        } else if (txt === "承認") {
+          el.classList.add("wadai-approve-btn");
+        }
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", alignCancelButtons, { once: true });
+  } else {
+    alignCancelButtons();
+  }
+})();
+</script>
 </head>
 <body class="bg-light">
   <div class="container py-4">
