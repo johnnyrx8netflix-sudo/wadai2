@@ -213,7 +213,7 @@
     }
   </style>
 
-<style id="wadaiLeanPerfV1">
+<style id="wadaiUnifiedFastV5">
 * {
   scroll-behavior: auto !important;
 }
@@ -225,6 +225,12 @@
   .top-left .burger {
     display: none !important;
   }
+}
+#wadaiTopbarEmpBar,
+.wadai-topbar-pill,
+.wadai-top-stat,
+.wadai-top-search {
+  display: none !important;
 }
 .wadai-applied-badge {
   display: inline-flex !important;
@@ -239,71 +245,52 @@
   font-size: 12px !important;
   line-height: 1.2 !important;
   white-space: nowrap !important;
+  transition: none !important;
 }
 tbody tr.wadai-applied-row,
 tbody tr.wadai-applied-row > td {
   background-color: #eff6ff !important;
+  transition: none !important;
 }
 </style>
-<script id="wadaiLeanPerfV1Script">
+<script id="wadaiUnifiedFastV5Script">
 (function() {
-  var appliedWords = ["申請済み", "承認済み"];
-  var done = false;
+  var words = ["申請済み", "承認済み"];
 
-  function applyLightStatusStyle() {
-    if (done) return;
-    var badges = document.querySelectorAll("tbody td span, tbody td a, tbody td button, .status-badge, .badge");
-    var found = false;
-    for (var i = 0; i < badges.length; i++) {
-      var el = badges[i];
+  function matchesTarget(text) {
+    if (!text) return false;
+    var s = text.replace(/\s+/g, "").trim();
+    if (!s || s.length > 14) return false;
+    for (var i = 0; i < words.length; i++) {
+      if (s === words[i] || s.indexOf(words[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function syncAppliedVisuals() {
+    var targets = document.querySelectorAll("tbody tr span, tbody tr a, tbody tr button, tbody tr div, .status-badge, .badge");
+    for (var i = 0; i < targets.length; i++) {
+      var el = targets[i];
       if (el.children && el.children.length > 0) continue;
-      var txt = (el.textContent || "").replace(/\s+/g, "").trim();
-      if (!txt || txt.length > 12) continue;
-      for (var j = 0; j < appliedWords.length; j++) {
-        if (txt === appliedWords[j] || txt.indexOf(appliedWords[j]) !== -1) {
-          el.classList.add("wadai-applied-badge");
-          var tr = el.closest("tr");
-          if (tr) tr.classList.add("wadai-applied-row");
-          found = true;
-          break;
-        }
+      if (!matchesTarget(el.textContent || "")) continue;
+      if (!el.classList.contains("wadai-applied-badge")) {
+        el.classList.add("wadai-applied-badge");
+      }
+      var tr = el.closest("tbody tr");
+      if (tr && !tr.classList.contains("wadai-applied-row")) {
+        tr.classList.add("wadai-applied-row");
       }
     }
-    if (document.readyState === "complete") done = true;
-    return found;
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyLightStatusStyle, { once: true });
+    document.addEventListener("DOMContentLoaded", syncAppliedVisuals, { once: true });
   } else {
-    applyLightStatusStyle();
+    syncAppliedVisuals();
   }
+  window.addEventListener("pageshow", syncAppliedVisuals);
 })();
 </script>
-
-<style id="wadaiCleanTopbarV1">
-#wadaiTopbarEmpBar,
-.wadai-topbar-pill,
-.wadai-top-stat,
-.wadai-top-search {
-  display: none !important;
-}
-</style>
-<script id="wadaiCleanTopbarV1Script">
-(function() {
-  function removeTopbarExtras() {
-    document.querySelectorAll("#wadaiTopbarEmpBar, .wadai-topbar-pill, .wadai-top-stat, .wadai-top-search").forEach(function(el) {
-      el.remove();
-    });
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", removeTopbarExtras, { once: true });
-  } else {
-    removeTopbarExtras();
-  }
-})();
-</script>
-
 </head>
 <body>
   <div class="container">
