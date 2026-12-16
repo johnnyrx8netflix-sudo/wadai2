@@ -258,43 +258,8 @@
     <div>
       <div class="side-head">
         <a href="{% url 'staff_hub:employee_list' %}" class="brand">
-                    <div class="logo-box" style="width:42px;height:42px;border-radius:50%;overflow:visible;">
-            <svg viewBox="0 0 80 80" width="42" height="42" aria-label="WADAI SUPPORT" role="img" style="display:block;width:42px;height:42px;overflow:visible;">
-              <defs>
-                <radialGradient id="wadaiCoreRed" cx="38%" cy="28%" r="72%">
-                  <stop offset="0%" stop-color="#ff6b6b"/>
-                  <stop offset="45%" stop-color="#e11d48"/>
-                  <stop offset="100%" stop-color="#7f1d1d"/>
-                </radialGradient>
-                <linearGradient id="wadaiRingWarm" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#f97316"/>
-                  <stop offset="55%" stop-color="#facc15"/>
-                  <stop offset="100%" stop-color="#ea580c"/>
-                </linearGradient>
-                <linearGradient id="wadaiRingCool" x1="100%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#38bdf8"/>
-                  <stop offset="55%" stop-color="#2563eb"/>
-                  <stop offset="100%" stop-color="#0284c7"/>
-                </linearGradient>
-                <linearGradient id="wadaiWhiteW" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#ffffff"/>
-                  <stop offset="100%" stop-color="#e2e8f0"/>
-                </linearGradient>
-              </defs>
-
-              <!-- Outer colorful swirl rings -->
-              <path d="M16 22 C28 5, 58 6, 68 28 C73 39, 70 52, 62 60" fill="none" stroke="url(#wadaiRingWarm)" stroke-width="5.2" stroke-linecap="round"/>
-              <path d="M10 34 C12 15, 34 4, 54 10" fill="none" stroke="url(#wadaiRingCool)" stroke-width="4.2" stroke-linecap="round"/>
-              <path d="M64 58 C52 74, 22 74, 12 52 C7 41, 10 28, 18 20" fill="none" stroke="url(#wadaiRingCool)" stroke-width="5.2" stroke-linecap="round"/>
-              <path d="M70 46 C68 65, 46 76, 26 70" fill="none" stroke="url(#wadaiRingWarm)" stroke-width="4.2" stroke-linecap="round"/>
-
-              <!-- Inner glossy red sphere -->
-              <circle cx="40" cy="40" r="22" fill="url(#wadaiCoreRed)"/>
-              <ellipse cx="35" cy="29" rx="10" ry="5.5" fill="#ffffff" opacity="0.32" transform="rotate(-18 35 29)"/>
-
-              <!-- White W -->
-              <path d="M27 31 L33.5 50 L40 36.5 L46.5 50 L53 31" fill="none" stroke="url(#wadaiWhiteW)" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+                              <div class="logo-box" style="width:42px;height:42px;border-radius:50%;overflow:hidden;background:#ffffff;">
+            <img src="{% static 'staff_hub/wadai-logo.png' %}?v=20261216" alt="WADAI SUPPORT" style="display:block;width:42px;height:42px;object-fit:contain;">
           </div>
           <div>
             <div class="brand-title">WADAI SUPPORT</div>
