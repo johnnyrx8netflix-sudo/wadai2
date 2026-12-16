@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>???? | WADAI SUPPORT</title>
+  <title>ログイン | WADAI SUPPORT</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -122,12 +122,12 @@
       <div class="brand-badge">W</div>
       <div>
         <h1 class="brand-title">WADAI SUPPORT</h1>
-        <p class="brand-sub">??????????</p>
+        <p class="brand-sub">ログインしてください</p>
       </div>
     </div>
 
     {% if form.errors or form.non_field_errors %}
-      <div class="alert-box">???????????????????????</div>
+      <div class="alert-box">ユーザー名またはパスワードが正しくありません。</div>
     {% endif %}
 
     <form method="post" action="{{ request.get_full_path }}" autocomplete="on">
@@ -141,7 +141,7 @@
         {{ form.password }}
       </div>
       {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-      <button type="submit" class="submit-btn">????</button>
+      <button type="submit" class="submit-btn">ログイン</button>
     </form>
 
     <div class="card-footer">
