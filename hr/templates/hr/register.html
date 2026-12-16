@@ -280,115 +280,26 @@ tbody tr.wadai-applied-row > td {
   }
 })();
 </script>
-<style id="wadaiCoolTopbarBadgesV1">
-@media (min-width: 821px) {
-  .topbar {
-    min-height: 54px !important;
-    padding: 8px 20px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-  }
-  #wadaiTopbarEmpBar {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    margin-left: auto !important;
-    flex-wrap: nowrap !important;
-  }
-  #wadaiTopbarEmpBar .wadai-top-search {
-    width: 210px !important;
-    height: 32px !important;
-    padding: 0 10px !important;
-    font-size: 12px !important;
-    border-radius: 8px !important;
-    border: 1px solid #cbd5e1 !important;
-    background: #f8fafc !important;
-    color: #0f172a !important;
-  }
-  #wadaiTopbarEmpBar .wadai-top-search:focus {
-    outline: none !important;
-    background: #ffffff !important;
-    border-color: #2563eb !important;
-  }
-  .wadai-topbar-pill {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    height: 32px !important;
-    padding: 0 12px !important;
-    border-radius: 999px !important;
-    background: #f8fafc !important;
-    border: 1px solid #e2e8f0 !important;
-    font-size: 12px !important;
-    line-height: 1 !important;
-    white-space: nowrap !important;
-  }
-  .wadai-topbar-pill .pill-label {
-    color: #64748b !important;
-    font-weight: 600 !important;
-  }
-  .wadai-topbar-pill .pill-val {
-    color: #0f172a !important;
-    font-weight: 800 !important;
-  }
-  .wadai-topbar-pill--accent {
-    background: #eff6ff !important;
-    border-color: #bfdbfe !important;
-  }
-  .wadai-topbar-pill--accent .pill-val {
-    color: #1d4ed8 !important;
-  }
+
+<style id="wadaiCleanTopbarV1">
+#wadaiTopbarEmpBar,
+.wadai-topbar-pill,
+.wadai-top-stat,
+.wadai-top-search {
+  display: none !important;
 }
 </style>
-<script id="wadaiCoolTopbarBadgesV1Script">
+<script id="wadaiCleanTopbarV1Script">
 (function() {
-  function refineTopbarBadges() {
-    if (window.innerWidth < 821) return;
-    var topbar = document.querySelector("header.topbar, .topbar");
-    if (!topbar) return;
-
-    // ????????????????
-    topbar.querySelectorAll(".wadai-top-stat, .wadai-topbar-pill").forEach(function(el) {
+  function removeTopbarExtras() {
+    document.querySelectorAll("#wadaiTopbarEmpBar, .wadai-topbar-pill, .wadai-top-stat, .wadai-top-search").forEach(function(el) {
       el.remove();
     });
-
-    var bar = document.getElementById("wadaiTopbarEmpBar");
-    if (!bar) {
-      bar = document.createElement("div");
-      bar.id = "wadaiTopbarEmpBar";
-      topbar.appendChild(bar);
-    }
-
-    // ??????????????????????????????
-    var kpiCards = document.querySelectorAll(".kpi-strip .kpi-card");
-    if (kpiCards.length > 0) {
-      kpiCards.forEach(function(card) {
-        var labelEl = card.querySelector(".kpi-label");
-        var valEl = card.querySelector(".kpi-value");
-        if (!labelEl || !valEl) return;
-        var lbl = (labelEl.textContent || "").trim();
-        var val = (valEl.textContent || "").trim();
-        if (lbl.indexOf("\u73fe\u5728\u306e\u6d3e\u9063\u5148") !== -1 && val) {
-          var pill1 = document.createElement("span");
-          pill1.className = "wadai-topbar-pill wadai-topbar-pill--accent";
-          pill1.innerHTML = '<span class="pill-label">\u6d3e\u9063\u5148</span><span class="pill-val">' + val + '</span>';
-          bar.appendChild(pill1);
-        } else if (lbl.indexOf("\u6709\u7d66\u6b8b\u6570") !== -1 && val) {
-          var pill2 = document.createElement("span");
-          pill2.className = "wadai-topbar-pill";
-          pill2.innerHTML = '<span class="pill-label">\u6709\u7d66</span><span class="pill-val">' + val + '</span>';
-          bar.appendChild(pill2);
-        }
-      });
-    }
   }
-
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", refineTopbarBadges, { once: true });
+    document.addEventListener("DOMContentLoaded", removeTopbarExtras, { once: true });
   } else {
-    refineTopbarBadges();
+    removeTopbarExtras();
   }
 })();
 </script>
