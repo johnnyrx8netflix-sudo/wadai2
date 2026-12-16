@@ -36,34 +36,21 @@
             font-weight: bold;
         }
     </style>
-<style id="wadaiNoDesktopBurgerFlashV1">
+
+<style id="wadaiLeanPerfV1">
+* {
+  scroll-behavior: auto !important;
+}
 @media (min-width: 821px) {
   .topbar .burger,
   header.topbar .burger,
-  .topbar button.burger,
-  header.topbar button.burger,
   .topbar #wadaiMobileBurger,
   header.topbar #wadaiMobileBurger,
-  .topbar .wadai-burger,
-  header.topbar .wadai-burger,
-  .top-left .burger,
-  .top-left button.burger {
+  .top-left .burger {
     display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
-    width: 0 !important;
-    height: 0 !important;
-    pointer-events: none !important;
   }
 }
-</style>
-
-
-<style id="wadaiFastAppliedColorV4">
-.wadai-applied-badge,
-.badge-approved,
-.status-approved,
-[data-status="approved"] {
+.wadai-applied-badge {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -76,68 +63,44 @@
   font-size: 12px !important;
   line-height: 1.2 !important;
   white-space: nowrap !important;
-  transition: none !important;
 }
 tbody tr.wadai-applied-row,
 tbody tr.wadai-applied-row > td {
   background-color: #eff6ff !important;
-  transition: none !important;
-}
-tbody tr:not(.wadai-applied-row),
-tbody tr:not(.wadai-applied-row) > td {
-  background-color: #ffffff !important;
-  transition: none !important;
 }
 </style>
-<script id="wadaiFastAppliedColorV4Script">
+<script id="wadaiLeanPerfV1Script">
 (function() {
-  var targetsText = ["申請済み", "承認済み"];
+  var appliedWords = ["申請済み", "承認済み"];
+  var done = false;
 
-  function isAppliedLabel(str) {
-    if (!str) return false;
-    var s = str.replace(/\s+/g, "").trim();
-    for (var i = 0; i < targetsText.length; i++) {
-      if (s === targetsText[i] || s.indexOf(targetsText[i]) !== -1) return true;
-    }
-    return false;
-  }
-
-  function runImmediateColoring() {
-    var els = document.querySelectorAll("span, a, button, div, label");
-    for (var i = 0; i < els.length; i++) {
-      var el = els[i];
-      if (el.closest && el.closest("nav, header.topbar, .sidebar, aside.sidebar")) continue;
-      if (el.children && el.children.length > 1) continue;
-      var txt = (el.textContent || "").trim();
-      if (!txt || txt.length > 14) continue;
-      if (!isAppliedLabel(txt)) continue;
-
-      if (!el.classList.contains("wadai-applied-badge")) {
-        el.classList.add("wadai-applied-badge");
-      }
-      el.style.setProperty("background-color", "#1d4ed8", "important");
-      el.style.setProperty("color", "#ffffff", "important");
-      el.style.setProperty("border", "1px solid #1e40af", "important");
-      el.style.setProperty("font-weight", "800", "important");
-      el.style.setProperty("transition", "none", "important");
-
-      var tr = el.closest && el.closest("tbody tr");
-      if (tr && !tr.classList.contains("wadai-applied-row")) {
-        tr.classList.add("wadai-applied-row");
+  function applyLightStatusStyle() {
+    if (done) return;
+    var badges = document.querySelectorAll("tbody td span, tbody td a, tbody td button, .status-badge, .badge");
+    var found = false;
+    for (var i = 0; i < badges.length; i++) {
+      var el = badges[i];
+      if (el.children && el.children.length > 0) continue;
+      var txt = (el.textContent || "").replace(/\s+/g, "").trim();
+      if (!txt || txt.length > 12) continue;
+      for (var j = 0; j < appliedWords.length; j++) {
+        if (txt === appliedWords[j] || txt.indexOf(appliedWords[j]) !== -1) {
+          el.classList.add("wadai-applied-badge");
+          var tr = el.closest("tr");
+          if (tr) tr.classList.add("wadai-applied-row");
+          found = true;
+          break;
+        }
       }
     }
+    if (document.readyState === "complete") done = true;
+    return found;
   }
 
-  runImmediateColoring();
-  document.addEventListener("readystatechange", runImmediateColoring);
-  document.addEventListener("DOMContentLoaded", runImmediateColoring);
-  if (window.MutationObserver) {
-    var obs = new MutationObserver(runImmediateColoring);
-    obs.observe(document.documentElement, { childList: true, subtree: true });
-    window.addEventListener("load", function() {
-      runImmediateColoring();
-      setTimeout(function() { obs.disconnect(); }, 300);
-    });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", applyLightStatusStyle, { once: true });
+  } else {
+    applyLightStatusStyle();
   }
 })();
 </script>
@@ -212,9 +175,6 @@ document.addEventListener("DOMContentLoaded", function() {
     display: none !important;
   }
 </style>
-
-
-
 
 <style id="wadaiSmartTopbarV2">
 @media (max-width: 820px) {
@@ -564,7 +524,6 @@ button.burger img.wadai-all-logo-img,
 })();
 </script>
 
-
 <style id="wadaiRestoreAppListsMobile">
 @media (max-width: 820px) {
   .scroll-list,
@@ -767,360 +726,5 @@ button.burger img.wadai-all-logo-img,
 })();
 </script>
 
-
-
-
-<style id="wadaiKeepEmpRestoreAppFixV3">
-@media (max-width: 820px) {
-  /* ??????????????????????????????????? */
-  body.wadai-is-employee-list table {
-    table-layout: auto !important;
-    width: max-content !important;
-    min-width: 100% !important;
-  }
-  body.wadai-is-employee-list th,
-  body.wadai-is-employee-list td {
-    white-space: nowrap !important;
-    word-break: normal !important;
-    overflow-wrap: normal !important;
-  }
-  body.wadai-is-employee-list .wadai-hide-col {
-    display: table-cell !important;
-  }
-
-  /* ??????????????????????1????????????? */
-  body.wadai-app-table-page .scroll-list,
-  body.wadai-app-table-page .list-panel,
-  body.wadai-app-table-page .table-wrap,
-  body.wadai-app-table-page .table-responsive {
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
-  body.wadai-app-table-page table {
-    table-layout: auto !important;
-    width: max-content !important;
-    min-width: 100% !important;
-  }
-  body.wadai-app-table-page th,
-  body.wadai-app-table-page td {
-    white-space: nowrap !important;
-    word-break: keep-all !important;
-    overflow-wrap: normal !important;
-    padding: 9px 10px !important;
-    font-size: 12.5px !important;
-  }
-  body.wadai-app-table-page .wadai-hide-col {
-    display: table-cell !important;
-  }
-}
-</style>
-<script id="wadaiKeepEmpRestoreAppFixV3Script">
-(function() {
-  function applyPageRules() {
-    var h1 = document.querySelector("main h1, .container h1, h1");
-    var t = h1 ? (h1.textContent || "").replace(/\s+/g, " ").trim() : "";
-    var p = window.location.pathname || "";
-
-    document.querySelectorAll(".wadai-hide-col").forEach(function(el) {
-      el.classList.remove("wadai-hide-col");
-    });
-
-    if (t.indexOf("\u5f93\u696d\u54e1\u4e00\u89a7") !== -1 || p.indexOf("employee") !== -1 && p.indexOf("detail") === -1) {
-      document.body.classList.add("wadai-is-employee-list");
-      document.body.classList.remove("wadai-app-table-page");
-    } else if (t.indexOf("\u7533\u8acb\u4e00\u89a7") !== -1 || p.indexOf("leave") !== -1 || p.indexOf("advance") !== -1) {
-      document.body.classList.add("wadai-app-table-page");
-      document.body.classList.remove("wadai-is-employee-list");
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyPageRules);
-  } else {
-    applyPageRules();
-  }
-})();
-</script>
-<style id="wadaiAppMiniCardsV4">
-@media (max-width: 820px) {
-  body.wadai-app-table-page .scroll-list,
-  body.wadai-app-table-page .list-panel,
-  body.wadai-app-table-page .table-wrap,
-  body.wadai-app-table-page .table-responsive {
-    width: 100% !important;
-    max-width: 100% !important;
-    max-height: none !important;
-    overflow: visible !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-  }
-  body.wadai-app-table-page table,
-  body.wadai-app-table-page thead,
-  body.wadai-app-table-page tbody,
-  body.wadai-app-table-page tr,
-  body.wadai-app-table-page th,
-  body.wadai-app-table-page td {
-    display: block !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: 100% !important;
-  }
-  body.wadai-app-table-page thead {
-    display: none !important;
-  }
-  body.wadai-app-table-page tbody {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 10px !important;
-  }
-  body.wadai-app-table-page tbody tr {
-    background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
-    border-radius: 14px !important;
-    padding: 12px 14px !important;
-    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06) !important;
-  }
-  body.wadai-app-table-page tbody td {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 10px !important;
-    padding: 6px 2px !important;
-    border: none !important;
-    border-bottom: 1px solid #f1f5f9 !important;
-    white-space: normal !important;
-    word-break: keep-all !important;
-    overflow-wrap: anywhere !important;
-    font-size: 13px !important;
-    text-align: right !important;
-  }
-  body.wadai-app-table-page tbody td:last-child {
-    border-bottom: none !important;
-    padding-top: 10px !important;
-    justify-content: flex-end !important;
-    flex-wrap: wrap !important;
-  }
-  body.wadai-app-table-page tbody td::before {
-    content: attr(data-col-label);
-    font-size: 11.5px !important;
-    font-weight: 700 !important;
-    color: #64748b !important;
-    text-align: left !important;
-    flex-shrink: 0 !important;
-  }
-  body.wadai-app-table-page tbody td a,
-  body.wadai-app-table-page tbody td button {
-    min-height: 36px !important;
-    padding: 6px 12px !important;
-    font-size: 12.5px !important;
-    font-weight: 700 !important;
-    border-radius: 8px !important;
-    white-space: nowrap !important;
-  }
-}
-</style>
-<script id="wadaiAppMiniCardsV4Script">
-(function() {
-  function buildAppMiniCards() {
-    if (!document.body.classList.contains("wadai-app-table-page")) return;
-    document.querySelectorAll("table").forEach(function(tbl) {
-      var headers = Array.from(tbl.querySelectorAll("thead th")).map(function(th) {
-        return (th.textContent || "").replace(/\s+/g, " ").trim();
-      });
-      if (!headers.length) return;
-      tbl.querySelectorAll("tbody tr").forEach(function(tr) {
-        Array.from(tr.children).forEach(function(td, idx) {
-          if (td.tagName !== "TD") return;
-          if (!td.getAttribute("data-col-label")) {
-            td.setAttribute("data-col-label", headers[idx] || ("\u9805\u76ee" + (idx + 1)));
-          }
-        });
-      });
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", buildAppMiniCards);
-  } else {
-    buildAppMiniCards();
-  }
-})();
-</script>
-<style id="wadaiHideDesktopTopbarLogo">
-@media (min-width: 821px) {
-  .topbar .burger,
-  header.topbar .burger,
-  button.burger,
-  #wadaiMobileBurger,
-  .topbar img.wadai-burger-logo-img,
-  .topbar img.wadai-all-logo-img,
-  header.topbar img.wadai-burger-logo-img,
-  header.topbar img.wadai-all-logo-img {
-    display: none !important;
-  }
-}
-</style>
-<script id="wadaiHideDesktopTopbarLogoScript">
-(function() {
-  function syncDesktopTopbarLogo() {
-    var isDesktop = window.innerWidth >= 821;
-    document.querySelectorAll(".topbar .burger, header.topbar .burger, button.burger, #wadaiMobileBurger").forEach(function(btn) {
-      if (btn.closest(".sidebar, aside.sidebar, nav.sidebar")) return;
-      if (isDesktop) {
-        btn.style.setProperty("display", "none", "important");
-      } else {
-        btn.style.removeProperty("display");
-      }
-    });
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncDesktopTopbarLogo);
-  } else {
-    syncDesktopTopbarLogo();
-  }
-  window.addEventListener("resize", syncDesktopTopbarLogo);
-})();
-</script>
-
-
-
-
-
-
-
-
-
-
-<style id="wadaiEmpTopbarFilterV1">
-@media (min-width: 821px) {
-  body.wadai-is-employee-list .topbar {
-    height: auto !important;
-    min-height: 56px !important;
-    padding: 8px 20px !important;
-    gap: 12px !important;
-    flex-wrap: wrap !important;
-  }
-  #wadaiTopbarEmpBar {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    gap: 10px !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-  }
-  #wadaiTopbarEmpBar .wadai-top-search {
-    width: 240px !important;
-    max-width: 100% !important;
-    height: 34px !important;
-    padding: 4px 10px !important;
-    font-size: 12.5px !important;
-    border-radius: 8px !important;
-    border: 1px solid #cbd5e1 !important;
-    background: #ffffff !important;
-    color: #0f172a !important;
-  }
-  #wadaiTopbarEmpBar .wadai-top-stat {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 5px !important;
-    padding: 5px 10px !important;
-    border-radius: 8px !important;
-    background: #f8fafc !important;
-    border: 1px solid #e2e8f0 !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    color: #334155 !important;
-    white-space: nowrap !important;
-    cursor: pointer !important;
-  }
-  #wadaiTopbarEmpBar .wadai-top-stat strong {
-    font-size: 13.5px !important;
-    font-weight: 800 !important;
-    color: #1d4ed8 !important;
-  }
-  body.wadai-is-employee-list .wadai-moved-to-topbar {
-    display: none !important;
-  }
-}
-</style>
-<script id="wadaiEmpTopbarFilterV1Script">
-(function() {
-  function moveEmpFiltersToTopbar() {
-    if (window.innerWidth < 821) return;
-    var h1 = document.querySelector("main h1, .container h1, h1");
-    var t = h1 ? (h1.textContent || "").trim() : "";
-    var p = window.location.pathname || "";
-    var isEmpList = (t.indexOf("\u5f93\u696d\u54e1\u4e00\u89a7") !== -1) || (p.indexOf("employee") !== -1 && p.indexOf("detail") === -1);
-    if (!isEmpList) return;
-
-    document.body.classList.add("wadai-is-employee-list");
-    var topbar = document.querySelector("header.topbar, .topbar");
-    if (!topbar || document.getElementById("wadaiTopbarEmpBar")) return;
-
-    var bar = document.createElement("div");
-    bar.id = "wadaiTopbarEmpBar";
-
-    // ??????????????????
-    var searchInput = document.querySelector('input[type="search"], input[placeholder*="\u691c\u7d22"], input[id*="search"], input[name*="search"]');
-    if (searchInput) {
-      var topSearch = document.createElement("input");
-      topSearch.type = "text";
-      topSearch.className = "wadai-top-search";
-      topSearch.placeholder = searchInput.placeholder || "\u691c\u7d22...";
-      topSearch.value = searchInput.value || "";
-      topSearch.addEventListener("input", function() {
-        searchInput.value = topSearch.value;
-        searchInput.dispatchEvent(new Event("input", { bubbles: true }));
-        searchInput.dispatchEvent(new Event("keyup", { bubbles: true }));
-      });
-      bar.appendChild(topSearch);
-
-      var searchBox = searchInput.closest(".search-box, .filter-bar, .toolbar, .card, div");
-      if (searchBox && searchBox.querySelectorAll("input").length === 1 && !searchBox.querySelector("table")) {
-        searchBox.classList.add("wadai-moved-to-topbar");
-      }
-    }
-
-    // ????????????????????????????????
-    var statCards = Array.from(document.querySelectorAll(".stat-card, .kpi-card, .summary-card, .filter-card, .status-card")).filter(function(el) {
-      return !el.closest("table") && (el.textContent || "").length < 80;
-    });
-
-    if (statCards.length > 0 && statCards.length <= 6) {
-      statCards.forEach(function(card) {
-        var nums = (card.textContent || "").match(/\d+/g);
-        var label = (card.textContent || "").replace(/\d+/g, "").replace(/\s+/g, " ").trim();
-        if (nums && nums.length > 0 && label) {
-          var chip = document.createElement("button");
-          chip.type = "button";
-          chip.className = "wadai-top-stat";
-          chip.innerHTML = "<span>" + label + "</span><strong>" + nums[0] + "</strong>";
-          chip.addEventListener("click", function() { card.click(); });
-          bar.appendChild(chip);
-        }
-      });
-      var statsWrap = statCards[0].parentElement;
-      if (statsWrap && statsWrap.children.length === statCards.length) {
-        statsWrap.classList.add("wadai-moved-to-topbar");
-      }
-    }
-
-    if (bar.children.length > 0) {
-      topbar.appendChild(bar);
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", moveEmpFiltersToTopbar);
-  } else {
-    moveEmpFiltersToTopbar();
-  }
-  window.addEventListener("resize", moveEmpFiltersToTopbar);
-})();
-</script>
 </body>
 </html>
