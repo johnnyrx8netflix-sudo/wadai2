@@ -878,34 +878,6 @@ button.burger img.wadai-all-logo-img,
   }
 }
 </style>
-<style id="wadaiFixListAndBand">
-.wadai-top-page-bar, #wadaiTopPageBar {
-  display: none !important;
-  height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-.page-top {
-  display: none !important;
-  height: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-.main-col .container {
-  display: block !important;
-  padding-top: 12px !important;
-}
-.main-col .container > section.panel,
-.main-col .container > section.list-panel {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  float: none !important;
-  clear: both !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
-}
-</style>
 <script id="wadaiTopbarPageTitleScript">
 (function() {
   var tb = document.querySelector('.main-col .topbar, .topbar');
@@ -918,5 +890,20 @@ button.burger img.wadai-all-logo-img,
   }
 })();
 </script>
+<style id="wadaiFixListAndBand">
+.page-top {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+section.panel,
+section.list-panel {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  float: none !important;
+  clear: both !important;
+}
+</style>
 </body>
 </html>
