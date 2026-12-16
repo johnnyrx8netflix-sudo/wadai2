@@ -476,9 +476,19 @@
     <div>
       <div class="side-head">
         <a href="{% url 'staff_hub:employee_list' %}" class="brand">
-          <div class="logo-box">
-            <span class="logo-fallback" aria-hidden="true">W</span>
-            <img src="{% static 'staff_hub/wadai-logo.png' %}" alt="WADAI SUPPORT" onload="this.previousElementSibling.style.display='none'" onerror="this.style.display='none'">
+          <div class="logo-box" style="background:none;box-shadow:none;border-radius:50%;">
+            <svg viewBox="0 0 64 64" width="40" height="40" aria-label="WADAI SUPPORT" role="img" style="display:block;width:40px;height:40px;">
+              <defs>
+                <linearGradient id="wadaiRedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ef4444"/>
+                  <stop offset="100%" stop-color="#b91c1c"/>
+                </linearGradient>
+              </defs>
+              <circle cx="32" cy="32" r="29" fill="url(#wadaiRedGrad)"/>
+              <circle cx="32" cy="32" r="25.5" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1.5"/>
+              <path d="M15 22 L23 44 L32 27 L41 44 L49 22" fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="12" y1="36" x2="54" y2="25" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>
+            </svg>
           </div>
           <div>
             <div class="brand-title">WADAI SUPPORT</div>
