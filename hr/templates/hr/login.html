@@ -4,164 +4,150 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ログイン | WADAI SUPPORT</title>
-  
-<style>
-/* HIDE_BACK_BUTTON */
-button,
-a,
-[role="button"] {
-  /* text check handled via script below */
-}
-.back-btn,
-.btn-back,
-.nav-back,
-[class*="back-btn"],
-[class*="back_btn"] {
-  display: none !important;
-}
-</style>
-<script>
-/* HIDE_BACK_BUTTON_JS */
-document.addEventListener("DOMContentLoaded", function() {
-  document.querySelectorAll("button, a").forEach(function(el) {
-    const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-    if (txt === "\u2190 \u623b\u308b" || txt === "\u623b\u308b" || txt.endsWith("\u623b\u308b")) {
-      if (txt.includes("\u623b\u308b") && txt.length <= 8) {
-        el.style.setProperty("display", "none", "important");
-      }
+  <title>???? | WADAI SUPPORT</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: #0f172a;
     }
-  });
-});
-</script>
-<script id="wadaiRemoveBackBtnScript">
-(function() {
-  function killBackBtn() {
-    document.querySelectorAll("#wadaiBackBtn, .wadai-back-btn").forEach(function(el) {
-      el.remove();
-    });
-    document.querySelectorAll("button, a").forEach(function(el) {
-      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (t === "\u2190 \u623b\u308b" || t === "\u623b\u308b") {
-        el.remove();
-      }
-    });
-    document.body.classList.remove("wadai-menu-only");
-  }
-  window.wadaiGoBackHideMain = function() {
-    killBackBtn();
-    if (window.history.length > 1) {
-      window.history.back();
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
     }
-  };
-  window.wadaiShowMenuOnly = function() {
-    document.body.classList.remove("wadai-menu-only");
-  };
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", killBackBtn);
-  } else {
-    killBackBtn();
-  }
-})();
-</script>
-<style id="wadaiRemoveBackBtnStyle">
-  #wadaiBackBtn,
-  .wadai-back-btn {
-    display: none !important;
-  }
-</style>
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .alert-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .field-group {
+      margin-bottom: 14px;
+    }
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .field-group input {
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      font-size: 15px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .field-group input:focus {
+      outline: none;
+      border-color: #2563eb;
+      background: #ffffff;
+    }
+    .submit-btn {
+      width: 100%;
+      height: 46px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit-btn:hover {
+      background: #1d4ed8;
+    }
+    .card-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div class="brand-row">
+      <div class="brand-badge">W</div>
+      <div>
+        <h1 class="brand-title">WADAI SUPPORT</h1>
+        <p class="brand-sub">??????????</p>
+      </div>
+    </div>
 
-<style id="wadaiBurgerLogoStyle">
-@media (max-width: 820px) {
-  .topbar .burger,
-  header.topbar .burger,
-  button.burger {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 38px !important;
-    height: 38px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    border: 1.5px solid #cbd5e1 !important;
-    background: #ffffff !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
-    overflow: hidden !important;
-    flex-shrink: 0 !important;
-  }
-  .topbar .burger img.wadai-burger-logo-img,
-  header.topbar .burger img.wadai-burger-logo-img,
-  button.burger img.wadai-burger-logo-img {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-    border-radius: 50% !important;
-    display: block !important;
-  }
-}
-</style>
+    {% if form.errors or form.non_field_errors %}
+      <div class="alert-box">???????????????????????</div>
+    {% endif %}
 
-<style id="wadaiAllPagesBurgerLogoStyle">
-.burger,
-button.burger,
-#wadaiMobileBurger,
-.menu-btn,
-.mobile-menu-btn,
-[data-burger],
-[aria-label*="????"],
-[aria-label*="menu" i] {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 38px !important;
-  height: 38px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
-  border: 1.5px solid #cbd5e1 !important;
-  background: #ffffff !important;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
-  overflow: hidden !important;
-  flex-shrink: 0 !important;
-}
-.burger img.wadai-all-logo-img,
-button.burger img.wadai-all-logo-img,
-#wadaiMobileBurger img.wadai-all-logo-img,
-.menu-btn img.wadai-all-logo-img,
-.mobile-menu-btn img.wadai-all-logo-img,
-[data-burger] img.wadai-all-logo-img,
-[aria-label*="????"] img.wadai-all-logo-img,
-[aria-label*="menu" i] img.wadai-all-logo-img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  border-radius: 50% !important;
-  display: block !important;
-}
-</style>
+    <form method="post" action="{{ request.get_full_path }}" autocomplete="on">
+      {% csrf_token %}
+      <div class="field-group">
+        <label class="field-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+        {{ form.username }}
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        {{ form.password }}
+      </div>
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      <button type="submit" class="submit-btn">????</button>
+    </form>
 
-<style id="wadaiUnblockClicksStyle">
-@media (max-width: 820px) {
-  #backdrop:not(.open),
-  #wadaiBurgerBackdrop:not([style*="display: block"]),
-  #wadaiAllMobileBackdrop:not([style*="display: block"]),
-  #wadaiEmpBackdrop:not([style*="display: block"]) {
-    pointer-events: none !important;
-  }
-  main,
-  .main-col,
-  .container,
-  .content,
-  form,
-  table,
-  a,
-  button,
-  input,
-  select,
-  textarea {
-    pointer-events: auto !important;
-  }
-}
-</style>
-
+    <div class="card-footer">
+      <span>WADAI SUPPORT</span>
+      <span>Secure Login</span>
+    </div>
+  </div>
 </body>
 </html>
