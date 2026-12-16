@@ -1,44 +1,11 @@
-<style id="wadaiCleanSingleBarStyle">
-html, body {
+<style id="wadaiTopFlushOnlyStyle">
+html, body, .shell, .layout, .main-col, .main-content, .content, main {
   margin-top: 0 !important;
   padding-top: 0 !important;
 }
-.main-col .topbar, .main-col header.topbar {
+.topbar, header.topbar, .wadai-top-page-bar {
   margin-top: 0 !important;
   top: 0 !important;
-}
-.wadai-top-page-bar,
-#wadaiTopPageBar {
-  display: none !important;
-}
-.wadai-topbar-title {
-  font-size: 16px;
-  font-weight: 800;
-  color: #0f172a;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-.wadai-topbar-right {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-</style>
-<style id="wadaiSingleTopbarFlushStyle">
-
-.wadai-top-page-bar {
-  margin-top: 0 !important;
-  padding-top: 10px !important;
-  padding-bottom: 10px !important;
-  border-top: 0 !important;
-}
-.wadai-top-page-bar ~ .wadai-top-page-bar,
-.topbar + .topbar,
-.page-bar + .page-bar,
-.sub-bar,
-.toolbar-bar {
-  display: none !important;
 }
 </style>
 <style id="wadaiTopbarPageTitleStyle">
@@ -564,106 +531,6 @@ button.burger img.wadai-all-logo-img,
     document.addEventListener('DOMContentLoaded', applyTopbarTitle);
   } else {
     applyTopbarTitle();
-  }
-})();
-</script>
-<script id="wadaiSingleTopbarCleanScript">
-(function() {
-  function cleanBars() {
-    var bars = Array.prototype.slice.call(document.querySelectorAll('.wadai-top-page-bar, .topbar, header.page-header, .page-header'));
-    var keptMainBar = null;
-    bars.forEach(function(el) {
-      var txt = (el.textContent || '').replace(/\s+/g, '');
-      var hasControls = el.querySelector('a, button, input, select');
-      if (!txt && !hasControls) {
-        el.remove();
-        return;
-      }
-      if (el.classList.contains('wadai-top-page-bar')) {
-        if (!keptMainBar) {
-          keptMainBar = el;
-          el.style.marginTop = '0';
-        } else {
-          el.remove();
-        }
-      }
-    });
-    // ????????????div??????
-    var mainEl = document.querySelector('.main-col, .main-content, .content, main');
-    if (mainEl) {
-      Array.prototype.slice.call(mainEl.children).forEach(function(child) {
-        if (child.id === 'wadaiTopPageBar') return;
-        var t = (child.textContent || '').replace(/\s+/g, '');
-        var c = child.querySelector('a, button, input, select, table, form');
-        if (!t && !c && child.offsetHeight > 0 && child.offsetHeight <= 90) {
-          child.remove();
-        }
-      });
-    }
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', cleanBars);
-  } else {
-    cleanBars();
-  }
-})();
-</script>
-<script id="wadaiCleanSingleBarScript">
-(function() {
-  function getPageTitle() {
-    var path = window.location.pathname || '';
-    var routes = [
-      ['/hub/employees/', '従業員一覧'],
-      ['/hub/leaves/', '有給申請一覧'],
-      ['/hub/advances/', '前払い申請一覧'],
-      ['/hub/shakai-hoken/', '社会保険申請'],
-      ['/hub/koyo-hoken/', '雇用保険申請'],
-      ['/hub/clients/', '派遣先追加・編集'],
-      ['/hub/pin/', '暗証番号設定']
-    ];
-    for (var i = 0; i < routes.length; i++) {
-      if (path.indexOf(routes[i][0]) !== -1) return routes[i][1];
-    }
-    var h1 = document.querySelector('h1');
-    if (h1 && h1.textContent.trim()) return h1.textContent.trim();
-    return (document.title || '管理画面').split('|')[0].trim();
-  }
-  function setupSingleTopbar() {
-    // ???2???????
-    document.querySelectorAll('.wadai-top-page-bar, #wadaiTopPageBar').forEach(function(el) { el.remove(); });
-    var topbar = document.querySelector('.main-col .topbar, .main-col header.topbar, .topbar');
-    if (!topbar) return;
-    topbar.style.marginTop = '0';
-    topbar.style.top = '0';
-    var titleEl = document.getElementById('wadaiTopbarPageTitle');
-    if (!titleEl) {
-      titleEl = document.createElement('span');
-      titleEl.id = 'wadaiTopbarPageTitle';
-      titleEl.className = 'wadai-topbar-title';
-      topbar.appendChild(titleEl);
-    }
-    titleEl.textContent = getPageTitle();
-    // ?+ ?????????????????
-    var rightBox = document.getElementById('wadaiTopbarRight');
-    if (!rightBox) {
-      rightBox = document.createElement('div');
-      rightBox.id = 'wadaiTopbarRight';
-      rightBox.className = 'wadai-topbar-right';
-      topbar.appendChild(rightBox);
-    }
-    document.querySelectorAll('a, button').forEach(function(btn) {
-      var txt = (btn.textContent || '').replace(/\s+/g, '');
-      if (txt.indexOf('新規入社') !== -1 && btn.parentElement !== rightBox) {
-        btn.style.marginTop = '0';
-        btn.style.marginBottom = '0';
-        rightBox.appendChild(btn);
-      }
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', setupSingleTopbar);
-  } else {
-    setupSingleTopbar();
   }
 })();
 </script>
