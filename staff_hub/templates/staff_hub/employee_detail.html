@@ -763,7 +763,7 @@ html, body, .shell, .layout, .main-col, .main-content, .content, main {
         </div>
         <div class="hero-right" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;">
           <a href="{% url 'staff_hub:employee_contract_pt' emp.pk %}" class="btn btn-primary" target="_blank">ポルトガル語契約書</a>
-      <a href="{% url 'staff_hub:employee_working_conditions' emp.pk %}" class="btn btn-primary" target="_blank">絔働条件通知書</a>
+      <button type="button" onclick="document.getElementById('contractSetupModal').style.display='flex'" class="btn btn-primary">联働条件通知書</button>
       <a href="{% url 'staff_hub:employee_edit' emp.pk %}" class="btn btn-primary" style="white-space:nowrap;">訂正</a>
           <form method="post" action="{% url 'staff_hub:employee_quit' emp.pk %}" onsubmit="return confirm('退社処理を実行しますか？');" style="display:inline-flex;align-items:center;margin:0;padding:0;border:none;">
             {% csrf_token %}
@@ -1996,3 +1996,25 @@ button.burger img.wadai-all-logo-img,
   }
 </style>
 
+
+
+<div id="contractSetupModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:#fff; border-radius:12px; padding:20px; width:100%; max-width:440px; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+    <h3 style="margin:0 0 12px; font-size:16px;">契約作成前の入力</h3>
+    <form method="post" action="{% url 'staff_hub:employee_working_conditions' emp.pk %}">
+      {% csrf_token %}
+      <div style="margin-bottom:10px;">
+        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">入社日</label>
+        <input type="text" name="hire_date" value="{{ emp.hire_date|default:'' }}" placeholder="例：2026-12-18" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">契約更新の期間</label>
+        <input type="text" name="renewal_period" placeholder="例：2027-01-01 〜 2027-03-31（あり）" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" onclick="document.getElementById('contractSetupModal').style.display='none'" class="btn">キャンセル</button>
+        <button type="submit" class="btn btn-primary">契約を作成する</button>
+      </div>
+    </form>
+  </div>
+</div>

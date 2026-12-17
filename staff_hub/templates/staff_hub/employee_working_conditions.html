@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ doc_title }} - {{ emp.name }}</title>
+  <title>就業条件明示書兼联働条件通知書 - {{ emp.name }}</title>
   <style>
     :root {
       --navy: #0f172a;
@@ -98,19 +98,7 @@
       text-align: left;
       width: 23%;
     }
-    .ed {
-      width: 100%;
-      border: none;
-      background: transparent;
-      font-family: inherit;
-      font-size: inherit;
-      color: inherit;
-      padding: 0;
-    }
-    .fixed-val {
-      font-weight: 700;
-      color: var(--navy);
-    }
+    .fixed-val { font-weight: 700; color: var(--navy); }
     .ed-num {
       width: 64px;
       border: 1px solid #94a3b8;
@@ -166,8 +154,8 @@
 <body>
   <div class="toolbar">
     <div>
-      <div class="toolbar-title">就業条件明示書兼労働条件通知書</div>
-      <div class="toolbar-sub">A4両面（2面）・シンプルレイアウト</div>
+      <div class="toolbar-title">就業条件明示書兼联働条件通知書</div>
+      <div class="toolbar-sub">A4両面（2面）・固定値反映</div>
     </div>
     <div class="btns">
       <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">従業員詳細へ戻る</a>
@@ -178,9 +166,7 @@
   <!-- PAGE 1 -->
   <div class="sheet">
     <div class="doc-header">
-      <div>
-        <div class="doc-title">就楡条件明示書兼労働条件通知書</div>
-      </div>
+      <div><div class="doc-title">就業条件明示書兼联働条件通知書</div></div>
       <div class="doc-meta">
         <div>{{ emp.name }} ({{ emp.employee_no }})</div>
         <div>A4 / 1/2</div>
@@ -191,29 +177,29 @@
     <table class="grid">
       <tr>
         <th>派遣先名称</th>
-        <td><input class="ed" value="{{ client.name|default:'' }}"></td>
+        <td><span class="fixed-val">{{ client.name|default:'' }}</span></td>
         <th style="width:18%;">電話番号</th>
-        <td style="width:22%;"><input class="ed" value="{{ client.phone|default:'' }}"></td>
+        <td style="width:22%;"><span class="fixed-val">{{ client.phone|default:'' }}</span></td>
       </tr>
       <tr>
         <th>就業場所（名称・住所）</th>
-        <td colspan="3"><input class="ed" value="{{ client.workplace_name|default:'' }} {{ client.workplace_address|default:client.address|default:'' }}"></td>
+        <td colspan="3"><span class="fixed-val">{{ client.workplace_name|default:'' }} {{ client.workplace_address|default:client.address|default:'' }}</span></td>
       </tr>
       <tr>
         <th>組織単位・派遣先責任者</th>
-        <td><input class="ed" value="{{ client.client_manager_dept|default:'' }} {{ client.client_manager_name|default:client.contact_name|default:'' }}"></td>
+        <td><span class="fixed-val">{{ client.client_manager_dept|default:'' }} {{ client.client_manager_name|default:client.contact_name|default:'' }}</span></td>
         <th>指揮命令者</th>
-        <td><input class="ed" value="{{ client.commander_name|default:client.representative_name|default:'' }}"></td>
+        <td><span class="fixed-val">{{ client.commander_name|default:client.representative_name|default:'' }}</span></td>
       </tr>
       <tr>
         <th>業務内容</th>
-        <td colspan="3"><input class="ed" value="{{ client.job_description|default:'' }}"></td>
+        <td colspan="3"><span class="fixed-val">{{ client.job_description|default:'' }}</span></td>
       </tr>
       <tr>
         <th>派遣期間</th>
-        <td><input class="ed" value="{{ client.contract_start_date|default:'' }} 〜 {{ client.contract_end_date|default:'' }}"></td>
+        <td><span class="fixed-val">{{ renewal_period|default:'契約更新期間未設定' }}</span></td>
         <th>期間制限抵触日</th>
-        <td><input class="ed" value="{{ client.conflict_date|default:'' }}"></td>
+        <td><span class="fixed-val">{{ client.conflict_date|default:'' }}</span></td>
       </tr>
     </table>
 
@@ -221,33 +207,33 @@
     <table class="grid">
       <tr>
         <th>従業員氏名・番号</th>
-        <td><input class="ed" value="{{ emp.name }} ({{ emp.employee_no }})"></td>
+        <td><span class="fixed-val">{{ emp.name }} ({{ emp.employee_no }})</span></td>
         <th style="width:18%;">入社日</th>
-        <td style="width:22%;"><input class="ed" value="{{ emp.hire_date|default:'' }}"></td>
+        <td style="width:22%;"><span class="fixed-val">{{ hire_date_str }}</span></td>
       </tr>
       <tr>
         <th>住所</th>
-        <td colspan="3"><input class="ed" value="{{ emp.address }}"></td>
+        <td colspan="3"><span class="fixed-val">{{ emp.address }}</span></td>
       </tr>
       <tr>
-        <th>雇用契約期間・更新</th>
-        <td colspan="3"><input class="ed" value="契約期間に準ずる（更新：業務量・勤務成績等により判断）"></td>
+        <th>契約更新の期間</th>
+        <td colspan="3"><span class="fixed-val">{{ renewal_period|default:'業務量・勤務状況に応じて更新' }}</span></td>
       </tr>
       <tr>
         <th>就業日・就業時間・休憩</th>
-        <td colspan="3"><input class="ed" value="{{ client.work_days_hours|default:'会社カレンダーによる / 08:00 〜 17:00（休憩60分）' }}"></td>
+        <td colspan="3"><span class="fixed-val">{{ client.work_days_hours|default:'会社カレンダーによる / 08:00 〜 17:00（休憩60分）' }}</span></td>
       </tr>
       <tr>
         <th>時間外・休日労働</th>
-        <td colspan="3"><input class="ed" value="あり（36協定の範囲内：月45時間・年360時間目安）"></td>
+        <td colspan="3"><span class="fixed-val">あり（36協定の範囲内：月45時間・年360時間目安）</span></td>
       </tr>
       <tr>
         <th>年次有給休暇・安全衛生</th>
-        <td colspan="3"><input class="ed" value="継続勤務6ヵ月経過很付与 / 派遣先安全衛生規定および法令を遵守"></td>
+        <td colspan="3"><span class="fixed-val">継続勤務6ヵ月経過很付与 / 派遣先安全衛生規定および法令を遵守</span></td>
       </tr>
       <tr>
         <th>苦情申出先・退職・解雇</th>
-        <td colspan="3"><input class="ed" value="苦情窓口：派遣元・派遣先責任者へ申出 / 退職：原則30日前までに申出 / 解雇：就業規則による"></td>
+        <td colspan="3"><span class="fixed-val">苦情窓口：派遣元・派遣先責任者へ申出 / 退職：原則30日前までに申出 / 解雇：就業規則による</span></td>
       </tr>
     </table>
   </div>
@@ -255,9 +241,7 @@
   <!-- PAGE 2 -->
   <div class="sheet page-break">
     <div class="doc-header">
-      <div>
-        <div class="doc-title">就業条件明示書兼労働条件通知書</div>
-      </div>
+      <div><div class="doc-title">就業条件明示書兼联働条件通知書</div></div>
       <div class="doc-meta">
         <div>{{ emp.name }} ({{ emp.employee_no }})</div>
         <div>A4 / 2/2</div>
@@ -275,26 +259,26 @@
       <tr>
         <th>休日割増（1.35倍）</th>
         <td>&yen; <span id="holWage" class="calc-val">{{ hol_rate }}</span> 円 / 時</td>
-        <th>深夜割増（+0.25倍）</th>
-        <td>&yen; <span id="nightWage" class="calc-val">{{ night_diff }}</span> 円 / 時</td>
+        <th>深夜割増（+1.25倍）</th>
+        <td>&yen; <span id="nightWage" class="calc-val">{{ night_rate }}</span> 円 / 時</td>
       </tr>
       <tr>
         <th>通勤手当（計算式）</th>
         <td colspan="3">
           &yen; <span id="kmRate" class="fixed-val">10</span> 円/km &times;
-          往復 <span id="kmDist" class="fixed-val">{{ emp.commute_km|default:10 }}</span> km &times;
+          往復 <span id="kmDist" class="fixed-val">{{ commute_km }}</span> km &times;
           実働 <input id="workDays" class="ed-num" type="number" value="21" oninput="recalc()"> 日
           ＝ <span id="transTotal" class="calc-val">2,100</span> 円
         </td>
       </tr>
       <tr>
         <th>賃金締日・支払日</th>
-        <td colspan="3"><input class="ed" value="{{ client.billing_terms|default:'末日締め ／ 翌月20日払い（本人口座振込）' }}"></td>
+        <td colspan="3"><span class="fixed-val">{{ client.billing_terms|default:'末日締め ／ 翌月20日扔い（本人口座振込）' }}</span></td>
       </tr>
       <tr>
         <th>社会保険・雇用保険</th>
         <td colspan="3">
-          <input class="ed" value="健康保険：{% if emp.shakai_hoken %}加入{% else %}対象外・手続中{% endif %} ／ 厚生年金：{% if emp.shakai_hoken %}加入{% else %}対象外・手続中{% endif %} ／ 雇用保険：{% if emp.koyo_hoken %}加入{% else %}対象外・手続中{% endif %}">
+          <span class="fixed-val">健康保険：{% if emp.shakai_hoken %}加入{% else %}対象外・手続中{% endif %} ／ 厚生年金：{% if emp.shakai_hoken %}加入{% else %}対象外・手続中{% endif %} ／ 雇用保険：{% if emp.koyo_hoken %}加入{% else %}対象外・手続中{% endif %}</span>
         </td>
       </tr>
     </table>
@@ -308,7 +292,7 @@
         <td style="width:22%;">053-523-8100</td>
       </tr>
       <tr>
-        <th>派遣元所在地</th>
+        <th>派遣元所圠地</th>
         <td colspan="3">&#12306;430-0901 静岡県浜松市中央区曳馬1丁目6番20号</td>
       </tr>
       <tr>
@@ -337,9 +321,9 @@
   <script>
     function recalc() {
       var w = parseFloat(document.getElementById("baseWage").textContent) || 0;
-      document.getElementById("otWage").textContent = Math.ceil(w * 1.25).toLocaleString();
-      document.getElementById("holWage").textContent = Math.ceil(w * 1.35).toLocaleString();
-      document.getElementById("nightWage").textContent = Math.ceil(w * 0.25).toLocaleString();
+      document.getElementById("otWage").textContent = Math.round(w * 1.25).toLocaleString();
+      document.getElementById("holWage").textContent = Math.round(w * 1.35).toLocaleString();
+      document.getElementById("nightWage").textContent = Math.round(w * 1.25).toLocaleString();
 
       var kmRate = parseFloat(document.getElementById("kmRate").textContent) || 10;
       var kmDist = parseFloat(document.getElementById("kmDist").textContent) || 0;
