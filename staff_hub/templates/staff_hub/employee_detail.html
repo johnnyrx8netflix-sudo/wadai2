@@ -763,6 +763,7 @@ html, body, .shell, .layout, .main-col, .main-content, .content, main {
         </div>
         <div class="hero-right" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;">
           <a href="{% url 'staff_hub:employee_contract_pt' emp.pk %}" class="btn btn-primary" target="_blank">ポルトガル語契約書</a>
+      <a href="{% url 'staff_hub:employee_working_conditions' emp.pk %}" class="btn btn-primary" target="_blank">絔働条件通知書</a>
       <a href="{% url 'staff_hub:employee_edit' emp.pk %}" class="btn btn-primary" style="white-space:nowrap;">訂正</a>
           <form method="post" action="{% url 'staff_hub:employee_quit' emp.pk %}" onsubmit="return confirm('退社処理を実行しますか？');" style="display:inline-flex;align-items:center;margin:0;padding:0;border:none;">
             {% csrf_token %}

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ doc_title }} - {{ emp.name }}</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --border: #cbd5e1;
+      --border-dark: #334155;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #e2e8f0;
+      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      color: var(--navy);
+      font-size: 11px;
+    }
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toolbar-title { font-weight: 800; font-size: 13px; color: var(--navy); }
+    .toolbar-sub { font-size: 11px; color: var(--muted); }
+    .btns { display: flex; gap: 8px; }
+    .btn {
+      padding: 7px 13px;
+      border-radius: 7px;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-pri { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 16px;
+      background: #ffffff;
+      padding: 12mm 13mm;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
+    }
+    .page-break { page-break-before: always; break-before: page; }
+
+    .doc-header {
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .doc-title { font-size: 17px; font-weight: 800; letter-spacing: 0.04em; }
+    .doc-meta { font-size: 10.5px; color: var(--muted); text-align: right; }
+
+    .sec-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+      border-left: 4px solid var(--accent);
+      padding-left: 8px;
+      margin: 12px 0 6px;
+    }
+
+    table.grid {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      margin-bottom: 10px;
+    }
+    table.grid th, table.grid td {
+      border: 1px solid var(--border-dark);
+      padding: 6px 8px;
+      vertical-align: middle;
+      font-size: 10.5px;
+      line-height: 1.4;
+    }
+    table.grid th {
+      background: #f8fafc;
+      font-weight: 700;
+      text-align: left;
+      width: 23%;
+    }
+    .ed {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      padding: 0;
+    }
+    .ed-num {
+      width: 72px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-size: 10.5px;
+      background: #f8fafc;
+    }
+    .calc-val { font-weight: 800; color: var(--accent); }
+
+    .sign-box {
+      margin-top: 16px;
+      border: 1px solid var(--border-dark);
+      border-radius: 6px;
+      padding: 12px;
+      background: #f8fafc;
+    }
+    .sign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .sign-card {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 10px;
+      min-height: 82px;
+    }
+    .sign-label { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .sign-line { margin-top: 18px; border-bottom: 1px solid #64748b; font-size: 10px; color: var(--muted); padding-bottom: 2px; }
+
+    @page { size: A4 portrait; margin: 8mm; }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar { display: none !important; }
+      .sheet { box-shadow: none; width: 100%; min-height: auto; margin: 0; padding: 0; }
+      .page-break { page-break-before: always; break-before: page; }
+      table.grid th, .sign-box, .sign-card, .ed-num {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div>
+      <div class="toolbar-title">{{ doc_title }}</div>
+      <div class="toolbar-sub">{{ doc_sub }}</div>
+    </div>
+    <div class="btns">
+      <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">{{ lbl_back }}</a>
+      <button type="button" class="btn btn-pri" onclick="window.print()">{{ lbl_print }}</button>
+    </div>
+  </div>
+
+  <!-- PAGE 1 -->
+  <div class="sheet">
+    <div class="doc-header">
+      <div>
+        <div class="doc-title">{{ doc_title }}</div>
+      </div>
+      <div class="doc-meta">
+        <div>{{ emp.name }} ({{ emp.employee_no }})</div>
+        <div>A4 / 1/2</div>
+      </div>
+    </div>
+
+    <div class="sec-title">{{ sec_1 }}</div>
+    <table class="grid">
+      <tr>
+        <th>?????</th>
+        <td><input class="ed" value="{{ client.name|default:'' }}"></td>
+        <th style="width:18%;">????</th>
+        <td style="width:22%;"><input class="ed" value="{{ client.phone|default:'' }}"></td>
+      </tr>
+      <tr>
+        <th>???????????</th>
+        <td colspan="3"><input class="ed" value="{{ client.workplace_name|default:'' }} {{ client.workplace_address|default:client.address|default:'' }}"></td>
+      </tr>
+      <tr>
+        <th>???????????</th>
+        <td><input class="ed" value="{{ client.client_manager_dept|default:'' }} {{ client.client_manager_name|default:client.contact_name|default:'' }}"></td>
+        <th>?????</th>
+        <td><input class="ed" value="{{ client.commander_name|default:client.representative_name|default:'' }}"></td>
+      </tr>
+      <tr>
+        <th>????</th>
+        <td colspan="3"><input class="ed" value="{{ client.job_description|default:'' }}"></td>
+      </tr>
+      <tr>
+        <th>????</th>
+        <td><input class="ed" value="{{ client.contract_start_date|default:'' }} 〜 {{ client.contract_end_date|default:'' }}"></td>
+        <th>???????</th>
+        <td><input class="ed" value="{{ client.conflict_date|default:'' }}"></td>
+      </tr>
+    </table>
+
+    <div class="sec-title">{{ sec_2 }}</div>
+    <table class="grid">
+      <tr>
+        <th>????????</th>
+        <td><input class="ed" value="{{ emp.name }} ({{ emp.employee_no }})"></td>
+        <th style="width:18%;">???</th>
+        <td style="width:22%;"><input class="ed" value="{{ emp.hire_date|default:'' }}"></td>
+      </tr>
+      <tr>
+        <th>??</th>
+        <td colspan="3"><input class="ed" value="{{ emp.address }}"></td>
+      </tr>
+      <tr>
+        <th>?????????</th>
+        <td colspan="3"><input class="ed" value="???????????????????????????"></td>
+      </tr>
+      <tr>
+        <th>???????????</th>
+        <td colspan="3"><input class="ed" value="{{ client.work_days_hours|default:'?????????? / 08:00 〜 17:00???60??' }}"></td>
+      </tr>
+      <tr>
+        <th>????????</th>
+        <td colspan="3"><input class="ed" value="???36????????45????360?????"></td>
+      </tr>
+      <tr>
+        <th>???????????</th>
+        <td colspan="3"><input class="ed" value="????6??????? / ?????????????????"></td>
+      </tr>
+      <tr>
+        <th>???????????</th>
+        <td colspan="3"><input class="ed" value="?????????????????? / ?????30??????? / ??????????"></td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="sheet page-break">
+    <div class="doc-header">
+      <div>
+        <div class="doc-title">{{ doc_title }}</div>
+      </div>
+      <div class="doc-meta">
+        <div>{{ emp.name }} ({{ emp.employee_no }})</div>
+        <div>A4 / 2/2</div>
+      </div>
+    </div>
+
+    <div class="sec-title">{{ sec_3 }}</div>
+    <table class="grid">
+      <tr>
+        <th>????????</th>
+        <td>¥ <input id="baseWage" class="ed-num" type="number" value="{{ base_wage }}" oninput="recalc()"> ? / ?</td>
+        <th style="width:22%;">??????1.25??</th>
+        <td style="width:28%;">¥ <span id="otWage" class="calc-val">{{ ot_rate }}</span> ? / ?</td>
+      </tr>
+      <tr>
+        <th>?????1.35??</th>
+        <td>¥ <span id="holWage" class="calc-val">{{ hol_rate }}</span> ? / ?</td>
+        <th>?????+0.25??</th>
+        <td>¥ <span id="nightWage" class="calc-val">{{ night_diff }}</span> ? / ?</td>
+      </tr>
+      <tr>
+        <th>?????????</th>
+        <td colspan="3">
+          ¥ <input id="kmRate" class="ed-num" type="number" value="10" oninput="recalc()"> ?/km ×
+          ?? <input id="kmDist" class="ed-num" type="number" value="10" oninput="recalc()"> km ×
+          ?? <input id="workDays" class="ed-num" type="number" value="21" oninput="recalc()"> ?
+          ? <span id="transTotal" class="calc-val">2,100</span> ?
+        </td>
+      </tr>
+      <tr>
+        <th>????????</th>
+        <td colspan="3"><input class="ed" value="{{ client.billing_terms|default:'???? ? ??20???????????' }}"></td>
+      </tr>
+      <tr>
+        <th>?????????</th>
+        <td colspan="3">
+          <input class="ed" value="?????{% if emp.shakai_hoken %}??{% else %}???????{% endif %} ? ?????{% if emp.shakai_hoken %}??{% else %}???????{% endif %} ? ?????{% if emp.koyo_hoken %}??{% else %}???????{% endif %}">
+        </td>
+      </tr>
+    </table>
+
+    <div class="sec-title">{{ sec_4 }}</div>
+    <table class="grid">
+      <tr>
+        <th>?????</th>
+        <td>???? ????????????? 22-301404?</td>
+        <th style="width:18%;">????</th>
+        <td style="width:22%;">053-523-8100</td>
+      </tr>
+      <tr>
+        <th>??????</th>
+        <td colspan="3">〒430-0901 ???????????1??6?20?</td>
+      </tr>
+      <tr>
+        <th>??????</th>
+        <td colspan="3">????? ?? ??</td>
+      </tr>
+    </table>
+
+    <div class="sign-box">
+      <div style="font-weight:700; font-size:11px;">??????????????????????????</div>
+      <div class="sign-grid">
+        <div class="sign-card">
+          <div class="sign-label">??????????</div>
+          <div style="font-size:10.5px;">???{{ emp.name }}</div>
+          <div class="sign-line">????   ?  ?  ? ? ???         印</div>
+        </div>
+        <div class="sign-card">
+          <div class="sign-label">??????</div>
+          <div style="font-size:10.5px;">???? ??????</div>
+          <div class="sign-line">????   ?  ?  ? ? ??????      印</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function recalc() {
+      var w = parseFloat(document.getElementById("baseWage").value) || 0;
+      document.getElementById("otWage").textContent = Math.ceil(w * 1.25).toLocaleString();
+      document.getElementById("holWage").textContent = Math.ceil(w * 1.35).toLocaleString();
+      document.getElementById("nightWage").textContent = Math.ceil(w * 0.25).toLocaleString();
+
+      var kmRate = parseFloat(document.getElementById("kmRate").value) || 0;
+      var kmDist = parseFloat(document.getElementById("kmDist").value) || 0;
+      var days = parseFloat(document.getElementById("workDays").value) || 0;
+      document.getElementById("transTotal").textContent = Math.round(kmRate * kmDist * days).toLocaleString();
+    }
+    recalc();
+  </script>
+</body>
+</html>

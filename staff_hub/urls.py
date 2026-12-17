@@ -21,4 +21,5 @@ urlpatterns = [
     path("shakai-hoken/", views.shakai_hoken_list, name="shakai_hoken_list"),
     path("koyo-hoken/", views.koyo_hoken_list, name="koyo_hoken_list"),
     path("employees/<int:pk>/contract-pt/", views.employee_contract_pt, name="employee_contract_pt"),
+    path("employees/<int:pk>/working-conditions/", views.employee_working_conditions, name="employee_working_conditions"),
 ]

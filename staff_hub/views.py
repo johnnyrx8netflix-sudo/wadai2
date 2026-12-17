@@ -368,3 +368,30 @@ def employee_contract_pt(request, pk):
         "lbl_green": '緙：計算式自動反映',
     }
     return render(request, "staff_hub/employee_contract_pt.html", ctx)
+
+
+@login_required
+def employee_working_conditions(request, pk):
+    emp = get_object_or_404(Employee.objects.select_related("client_company"), pk=pk)
+    client = emp.client_company
+    base_wage = int(emp.hourly_wage or 1500)
+    ot_rate = round(base_wage * 1.25)
+    hol_rate = round(base_wage * 1.35)
+    night_diff = round(base_wage * 0.25)
+    ctx = {
+        "emp": emp,
+        "client": client,
+        "base_wage": base_wage,
+        "ot_rate": ot_rate,
+        "hol_rate": hol_rate,
+        "night_diff": night_diff,
+        "lbl_back": '従榮詳細へ戻る',
+        "lbl_print": '印刷 / PDF',
+        "doc_title": '労働条件明示書兼絔働条件通知書',
+        "doc_sub": '両田（＊面１版・ﻳꀮ人性レイアウト',
+        "sec_1": '１．洒遣先・雇働',
+        "sec_2": '２．休労約件・解覆',
+        "sec_3": '３．賃金・手当・保険',
+        "sec_4": '４．洒遣元情報・確認欄',
+    }
+    return render(request, "staff_hub/employee_working_conditions.html", ctx)
