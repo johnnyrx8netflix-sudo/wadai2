@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contrato de Trabalho - {{ emp.name }}</title>
+  <style>
+    :root {
+      --blue-bg: #eff6ff;
+      --blue-bd: #60a5fa;
+      --yellow-bg: #fefce8;
+      --yellow-bd: #facc15;
+      --green-bg: #f0fdf4;
+      --green-bd: #4ade80;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #e2e8f0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #0f172a;
+      font-size: 11px;
+    }
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 12px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; font-weight: 700; }
+    .lg-b { background: var(--blue-bg); border: 1px solid var(--blue-bd); padding: 3px 8px; border-radius: 6px; }
+    .lg-y { background: var(--yellow-bg); border: 1px solid var(--yellow-bd); padding: 3px 8px; border-radius: 6px; }
+    .lg-g { background: var(--green-bg); border: 1px solid var(--green-bd); padding: 3px 8px; border-radius: 6px; }
+    .btns { display: flex; gap: 8px; }
+    .btn {
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-pri { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 10mm 11mm;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+    .title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+    }
+    table.doc { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table.doc th, table.doc td {
+      border: 1px solid #334155;
+      padding: 4px 6px;
+      vertical-align: top;
+      font-size: 10px;
+      line-height: 1.3;
+    }
+    table.doc th { background: #f8fafc; font-weight: 700; text-align: left; }
+    .z-blue { background: var(--blue-bg) !important; }
+    .z-yellow { background: var(--yellow-bg) !important; }
+    .z-green { background: var(--green-bg) !important; }
+    .ed {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      color: inherit;
+      padding: 0;
+    }
+    .ed-sm { width: 64px; border: 1px solid #94a3b8; border-radius: 3px; background: #fff; padding: 1px 4px; font-size: 10px; }
+    .yn-btn {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid #64748b;
+      background: #ffffff;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 3px;
+    }
+    .yn-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar { display: none !important; }
+      .sheet { box-shadow: none; width: 100%; min-height: auto; padding: 4mm; }
+      .z-blue, .z-yellow, .z-green { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="legend">
+      <span class="lg-b">青：洒遣先・従榮情報</span>
+      <span class="lg-y">黄：SIM / NÃO選択</span>
+      <span class="lg-g">緙：計算式自動反映</span>
+    </div>
+    <div class="btns">
+      <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">従榮詳細へ戻る</a>
+      <button type="button" class="btn btn-pri" onclick="window.print()">印刷 / PDF</button>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="title">CONTRATO DE TRABALHO / CONDI??ES DE TRABALHO</div>
+
+    <table class="doc">
+      <tr>
+        <th style="width:22%;">Trabalhador (Funcion?rio)</th>
+        <td class="z-blue" style="width:28%;"><input class="ed" value="{{ emp.name }} ({{ emp.employee_no }})"></td>
+        <th style="width:22%;">Empresa Contratante</th>
+        <td class="z-blue" style="width:28%;"><input class="ed" value="{{ client.name|default:'' }}"></td>
+      </tr>
+      <tr>
+        <th>Endere?o do Trabalhador</th>
+        <td class="z-blue"><input class="ed" value="{{ emp.address }}"></td>
+        <th>Local de Trabalho</th>
+        <td class="z-blue"><input class="ed" value="{{ client.workplace_address|default:client.address|default:'' }}"></td>
+      </tr>
+      <tr>
+        <th>Data de Admiss?o</th>
+        <td class="z-blue"><input class="ed" value="{{ emp.hire_date|default:'' }}"></td>
+        <th>Respons?vel / Contato</th>
+        <td class="z-blue"><input class="ed" value="{{ client.contact_name|default:'' }} / {{ client.phone|default:'' }}"></td>
+      </tr>
+      <tr>
+        <th>Conte?do do Servi?o</th>
+        <td class="z-blue" colspan="3"><input class="ed" value="{{ client.job_description|default:'' }}"></td>
+      </tr>
+      <tr>
+        <th>Per?odo do Contrato</th>
+        <td class="z-blue" colspan="2"><input class="ed" value="{{ client.contract_start_date|default:'' }} ~ {{ client.contract_end_date|default:'' }}"></td>
+        <td class="z-yellow">
+          Renova??o:
+          <button type="button" class="yn-btn active" onclick="toggleYN(this)">SIM</button>
+          <button type="button" class="yn-btn" onclick="toggleYN(this)">N?O</button>
+        </td>
+      </tr>
+      <tr>
+        <th>Hor?rio / Descanso</th>
+        <td class="z-blue" colspan="2"><input class="ed" value="{{ client.work_days_hours|default:'08:00 ~ 17:00' }}"></td>
+        <td class="z-yellow">
+          Hora Extra:
+          <button type="button" class="yn-btn active" onclick="toggleYN(this)">SIM</button>
+          <button type="button" class="yn-btn" onclick="toggleYN(this)">N?O</button>
+        </td>
+      </tr>
+      <tr>
+        <th>Sal?rio Base (Hora)</th>
+        <td class="z-green">
+          ? <input id="baseWage" class="ed-sm" type="number" value="{{ base_wage }}" oninput="recalc()"> / h
+        </td>
+        <th>Hora Extra (1.25x)</th>
+        <td class="z-green">? <span id="otWage">{{ ot_rate }}</span> / h</td>
+      </tr>
+      <tr>
+        <th>Descanso / Feriado (1.35x)</th>
+        <td class="z-green">? <span id="holWage">{{ hol_rate }}</span> / h</td>
+        <th>Adicional Noturno (+0.25x)</th>
+        <td class="z-green">? <span id="nightWage">{{ night_diff }}</span> / h</td>
+      </tr>
+      <tr>
+        <th>Ajuda de Transporte</th>
+        <td class="z-green" colspan="2">
+          Tarifa/km: ? <input id="kmRate" class="ed-sm" type="number" value="10" oninput="recalc()">
+          Dist?ncia ida/volta (km): <input id="kmDist" class="ed-sm" type="number" value="10" oninput="recalc()">
+          Dias: <input id="workDays" class="ed-sm" type="number" value="21" oninput="recalc()">
+        </td>
+        <td class="z-green">
+          Total Mensal: <strong>? <span id="transTotal">2100</span></strong>
+        </td>
+      </tr>
+      <tr>
+        <th>Previd?ncia / Seguro</th>
+        <td class="z-yellow" colspan="3">
+          Shakai Hoken:
+          <button type="button" class="yn-btn {% if emp.shakai_hoken %}active{% endif %}" onclick="toggleYN(this)">SIM</button>
+          <button type="button" class="yn-btn {% if not emp.shakai_hoken %}active{% endif %}" onclick="toggleYN(this)">N?O</button>
+          &nbsp;&nbsp;Koyo Hoken:
+          <button type="button" class="yn-btn {% if emp.koyo_hoken %}active{% endif %}" onclick="toggleYN(this)">SIM</button>
+          <button type="button" class="yn-btn {% if not emp.koyo_hoken %}active{% endif %}" onclick="toggleYN(this)">N?O</button>
+        </td>
+      </tr>
+      <tr>
+        <th>Empreiteira (Contratada)</th>
+        <td colspan="3">
+          WADAI SUPPORT CO.,LTD ? Shizuoka-ken Hamamatsu-shi Chuoku Hikuma 1-6-20 ? Tel 053-523-8100 ? Licen?a n? 22-301404
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <script>
+    function toggleYN(btn) {
+      var parent = btn.parentElement;
+      parent.querySelectorAll(".yn-btn").forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+    }
+    function recalc() {
+      var w = parseFloat(document.getElementById("baseWage").value) || 0;
+      document.getElementById("otWage").textContent = Math.round(w * 1.25).toLocaleString();
+      document.getElementById("holWage").textContent = Math.round(w * 1.35).toLocaleString();
+      document.getElementById("nightWage").textContent = Math.round(w * 0.25).toLocaleString();
+
+      var kmRate = parseFloat(document.getElementById("kmRate").value) || 0;
+      var kmDist = parseFloat(document.getElementById("kmDist").value) || 0;
+      var days = parseFloat(document.getElementById("workDays").value) || 0;
+      var total = Math.round(kmRate * kmDist * days);
+      document.getElementById("transTotal").textContent = total.toLocaleString();
+    }
+    recalc();
+  </script>
+</body>
+</html>
