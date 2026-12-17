@@ -51,7 +51,6 @@
 
     .sheet {
       width: 210mm;
-      min-height: 297mm;
       margin: 0 auto 10px;
       background: #ffffff;
       padding: 8mm 11mm;
@@ -142,7 +141,7 @@
     @media print {
       body { background: #ffffff; padding: 0; }
       .toolbar { display: none !important; }
-      .sheet { box-shadow: none; width: 100%; min-height: auto; margin: 0; padding: 0; }
+      .sheet { box-shadow: none; width: 100%; margin: 0; padding: 0; }
       .page-break { page-break-before: always; break-before: page; }
       table.grid th, .sign-box, .sign-card, .ed-num {
         -webkit-print-color-adjust: exact;
@@ -224,7 +223,7 @@
         <td colspan="3"><span class="fixed-val">{{ client.work_days_hours|default:'会社カレンダーによる / 08:00 〜 17:00（休憩60分）' }}</span></td>
       </tr>
       <tr>
-        <th>時閖外・休日労働</th>
+        <th>時間外・休日労働</th>
         <td colspan="3"><span class="fixed-val">あり（36協定の範囲内：月45時間・年360時間目安）</span></td>
       </tr>
       <tr>
@@ -278,7 +277,7 @@
       <tr>
         <th>社会保険・雇用保険</th>
         <td colspan="3">
-          <span class="fixed-val">健康保険：{% if emp.shakai_hoken %}加入{% else %}対象外・手続中{% endif %} ／ 厚生年金：{% if emp.shakai_hoken %}加入{% else %}対象外・手続中{% endif %} ／ 雇用保険：{% if emp.koyo_hoken %}加入{% else %}対象外・手続中{% endif %}</span>
+          <span class="fixed-val">健康保険：{% if emp.shakai_hoken %}加入{% else %}対豦外・手続中{% endif %} ／ 厚生年金：{% if emp.shakai_hoken %}加入{% else %}対豦外・手続中{% endif %} ／ 雇用保険：{% if emp.koyo_hoken %}加入{% else %}対豦外・手続中{% endif %}</span>
         </td>
       </tr>
     </table>
