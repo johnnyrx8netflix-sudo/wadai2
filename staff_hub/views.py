@@ -375,27 +375,54 @@ def employee_working_conditions(request, pk):
     emp = get_object_or_404(Employee.objects.select_related("client_company"), pk=pk)
     client = emp.client_company
     if request.method == "POST":
+        contract_type_val = request.POST.get("contract_type", "").strip()
         hire_date_val = request.POST.get("hire_date", "").strip()
-        renewal_period_val = request.POST.get("renewal_period", "").strip()
-        if hire_date_val and hasattr(emp, "hire_date"):
-            emp.hire_date = hire_date_val
-            emp.save(update_fields=["hire_date"])
-        if renewal_period_val:
-            request.session[f"renewal_period_{emp.pk}"] = renewal_period_val
-        elif hire_date_val:
+        start_date_val = request.POST.get("start_date", "").strip()
+        end_date_val = request.POST.get("end_date", "").strip()
+
+        if contract_type_val in ("new", "renewal"):
+            request.session[f"contract_type_{emp.pk}"] = contract_type_val
+        if hire_date_val:
+            if hasattr(emp, "hire_date"):
+                try:
+                    emp.hire_date = hire_date_val
+                    emp.save(update_fields=["hire_date"])
+                except Exception:
+                    pass
             request.session[f"hire_date_{emp.pk}"] = hire_date_val
-    hire_date_str = request.POST.get("hire_date", "").strip() or request.session.get(f"hire_date_{emp.pk}", "") or str(getattr(emp, "hire_date", "") or "")
-    renewal_period = request.POST.get("renewal_period", "").strip() or request.session.get(f"renewal_period_{emp.pk}", "") or ""
+        request.session[f"start_date_{emp.pk}"] = start_date_val
+        request.session[f"end_date_{emp.pk}"] = end_date_val
+
+    contract_type = request.session.get(f"contract_type_{emp.pk}", "new")
+    hire_date_str = (
+        request.session.get(f"hire_date_{emp.pk}", "")
+        or str(getattr(emp, "hire_date", "") or "")
+    )
+    start_date_str = request.session.get(f"start_date_{emp.pk}", "")
+    end_date_str = request.session.get(f"end_date_{emp.pk}", "")
+
+    if start_date_str or end_date_str:
+        period_str = f"{start_date_str} \u301c {end_date_str}".strip(" \u301c")
+    else:
+        period_str = ""
+
+    contract_type_label = "\u65b0\u898f\u5165\u793e" if contract_type == "new" else "\u5951\u7d04\u306e\u66f4\u65b0"
+
     commute_km = getattr(emp, "commute_km", None) or getattr(client, "commute_km", None) or 10
     base_wage = int(getattr(emp, "hourly_wage", 0) or 1500)
     ot_rate = round(base_wage * 1.25)
     hol_rate = round(base_wage * 1.35)
     night_rate = round(base_wage * 1.25)
+
     ctx = {
         "emp": emp,
         "client": client,
+        "contract_type": contract_type,
+        "contract_type_label": contract_type_label,
         "hire_date_str": hire_date_str,
-        "renewal_period": renewal_period,
+        "start_date_str": start_date_str,
+        "end_date_str": end_date_str,
+        "period_str": period_str,
         "commute_km": commute_km,
         "base_wage": base_wage,
         "ot_rate": ot_rate,
@@ -403,4 +430,5 @@ def employee_working_conditions(request, pk):
         "night_rate": night_rate,
     }
     return render(request, "staff_hub/employee_working_conditions.html", ctx)
+
 

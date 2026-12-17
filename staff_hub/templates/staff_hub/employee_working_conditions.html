@@ -154,7 +154,7 @@
 <body>
   <div class="toolbar">
     <div>
-      <div class="toolbar-title">就業条件明示書兼联働条件通知書</div>
+      <div class="toolbar-title">就業条件明示書兼联働条件通知書 （{{ contract_type_label }}）</div>
       <div class="toolbar-sub">A4両面（2面）・固定値反映</div>
     </div>
     <div class="btns">
@@ -168,7 +168,7 @@
     <div class="doc-header">
       <div><div class="doc-title">就業条件明示書兼联働条件通知書</div></div>
       <div class="doc-meta">
-        <div>{{ emp.name }} ({{ emp.employee_no }})</div>
+        <div>{{ contract_type_label }} ／ {{ emp.name }} ({{ emp.employee_no }})</div>
         <div>A4 / 1/2</div>
       </div>
     </div>
@@ -196,8 +196,8 @@
         <td colspan="3"><span class="fixed-val">{{ client.job_description|default:'' }}</span></td>
       </tr>
       <tr>
-        <th>派遣期間</th>
-        <td><span class="fixed-val">{{ renewal_period|default:'契約更新期間未設定' }}</span></td>
+        <th>派遣期間（{{ contract_type_label }}）</th>
+        <td><span class="fixed-val">{{ period_str|default:'未設定' }}</span></td>
         <th>期間制限抵触日</th>
         <td><span class="fixed-val">{{ client.conflict_date|default:'' }}</span></td>
       </tr>
@@ -216,15 +216,15 @@
         <td colspan="3"><span class="fixed-val">{{ emp.address }}</span></td>
       </tr>
       <tr>
-        <th>契約更新の期間</th>
-        <td colspan="3"><span class="fixed-val">{{ renewal_period|default:'業務量・勤務状況に応じて更新' }}</span></td>
+        <th>契約区分・対象期間</th>
+        <td colspan="3"><span class="fixed-val">{{ contract_type_label }}：{{ period_str|default:'業務量・勤務状況に応じて更新' }}</span></td>
       </tr>
       <tr>
         <th>就業日・就業時間・休憩</th>
         <td colspan="3"><span class="fixed-val">{{ client.work_days_hours|default:'会社カレンダーによる / 08:00 〜 17:00（休憩60分）' }}</span></td>
       </tr>
       <tr>
-        <th>時間外・休日労働</th>
+        <th>時閖外・休日労働</th>
         <td colspan="3"><span class="fixed-val">あり（36協定の範囲内：月45時間・年360時間目安）</span></td>
       </tr>
       <tr>
@@ -243,7 +243,7 @@
     <div class="doc-header">
       <div><div class="doc-title">就業条件明示書兼联働条件通知書</div></div>
       <div class="doc-meta">
-        <div>{{ emp.name }} ({{ emp.employee_no }})</div>
+        <div>{{ contract_type_label }} ／ {{ emp.name }} ({{ emp.employee_no }})</div>
         <div>A4 / 2/2</div>
       </div>
     </div>
@@ -307,7 +307,7 @@
         <div class="sign-card">
           <div class="sign-label">交付日・従業員署名欄</div>
           <div style="font-size:10px;">氏名：{{ emp.name }}</div>
-          <div class="sign-line">交付日：　　　年　　月　　日　／　署名：　　　　　　　　　印</div>
+          <div class="sign-line">交付日：　　　年　　月　　日　／　署名：　　　　　　　 　印</div>
         </div>
         <div class="sign-card">
           <div class="sign-label">派遣元確認欄</div>
