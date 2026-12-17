@@ -1998,26 +1998,7 @@ button.burger img.wadai-all-logo-img,
 
 
 
-<div id="contractSetupModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center;">
-  <div style="background:#fff; border-radius:12px; padding:20px; width:100%; max-width:440px; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
-    <h3 style="margin:0 0 12px; font-size:16px;">契約作成前の入力</h3>
-    <form method="post" action="{% url 'staff_hub:employee_working_conditions' emp.pk %}">
-      {% csrf_token %}
-      <div style="margin-bottom:10px;">
-        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">入社日</label>
-        <input type="text" name="hire_date" value="{{ emp.hire_date|default:'' }}" placeholder="例：2026-12-18" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
-      </div>
-      <div style="margin-bottom:14px;">
-        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">契約更新の期間</label>
-        <input type="text" name="renewal_period" placeholder="例：2027-01-01 〜 2027-03-31（あり）" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px;">
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" onclick="document.getElementById('contractSetupModal').style.display='flex'" class="btn btn-primary">联働条件通知書</button>
-        <button type="submit" class="btn btn-primary">契約を作成する</button>
-      </div>
-    </form>
-  </div>
-</div>
+
 
 
 <div id="contractSetupModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;">
@@ -2037,7 +2018,7 @@ button.burger img.wadai-all-logo-img,
         <input type="date" name="hire_date" value="{{ emp.hire_date|date:'Y-m-d'|default:emp.hire_date|default:'' }}" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
       </div>
 
-      <div id="periodLabel" style="font-size:12px; font-weight:700; margin-bottom:6px;">新規入社の期間</div>
+      <div id="periodLabel" style="font-size:12px; font-weight:700; margin-bottom:6px;">新規入社 / 開始日 - 終了日</div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
         <div>
           <label style="display:block; font-size:11.5px; font-weight:700; color:#475569; margin-bottom:4px;">開始日</label>
@@ -2069,7 +2050,7 @@ button.burger img.wadai-all-logo-img,
       btnRen.style.border = "1px solid #cbd5e1";
       btnRen.style.background = "#f8fafc";
       btnRen.style.color = "#334155";
-      lbl.textContent = "\u65b0\u898f\u5165\u793e\u306e\u671f\u9593";
+      lbl.textContent = "新規入社 / 開始日 - 終了日";
     } else {
       btnRen.style.border = "2px solid #2563eb";
       btnRen.style.background = "#eff6ff";
@@ -2077,7 +2058,7 @@ button.burger img.wadai-all-logo-img,
       btnNew.style.border = "1px solid #cbd5e1";
       btnNew.style.background = "#f8fafc";
       btnNew.style.color = "#334155";
-      lbl.textContent = "\u5951\u7d04\u66f4\u65b0\u306e\u671f\u9593";
+      lbl.textContent = "契約の更新 / 開始日 - 終了日";
     }
   }
 </script>
