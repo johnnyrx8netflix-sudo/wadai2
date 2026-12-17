@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contrato de Trabalho, CondiÃ§Ãµes de Trabalho - {{ emp.name }}</title>
+  <title>Contrato de Trabalho, Condições de Trabalho - {{ emp.name }}</title>
   <style>
     :root {
       --blue-bg: #eff6ff;
@@ -135,23 +135,22 @@
 <body>
   <div class="toolbar">
     <div class="legend">
-      <span class="lg-b">éï¼æ´¾é£åã»å¾æ¥­æå ±</span>
-      <span class="lg-y">é»ï¼SIM / NÃO é¸æ</span>
-      <span class="lg-g">ç·ï¼è¨ç®å¼èªååæ </span>
+      <span class="lg-b">青：洒遣先・従榮情報</span>
+      <span class="lg-y">黄： SIM / NÃO 選択</span>
+      <span class="lg-g">緙：計算式自動反映</span>
     </div>
     <div class="btns">
-      <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">å¾æ¥­è©³ç´°ã¸æ»ã</a>
-      <button type="button" class="btn btn-pri" onclick="window.print()">å°å· / PDF</button>
+      <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">従榮詳細へ戻る</a>
+      <button type="button" class="btn btn-pri" onclick="window.print()">印刷 / PDF</button>
     </div>
   </div>
 
   <div class="sheet">
     <div class="hdr-top">
-      <div class="title">Contrato de Trabalho, CondiÃ§Ãµes de Trabalho</div>
-      <div class="sub-tag">AtualizaÃ§Ã£o automÃ¡tica</div>
+      <div class="title">Contrato de Trabalho, Condições de Trabalho</div>
+      <div class="sub-tag">Atualização automática</div>
     </div>
 
-    <!-- 1. EMPREGADORA & CONDIÇÕES DE TRABALHO -->
     <table class="doc">
       <tr>
         <th class="sec-head" style="width:10%;">EMPREGADORA</th>
@@ -163,112 +162,110 @@
         <td class="z-blue" style="width:19%;"><input class="ed" value="{{ client.phone|default:'' }}"></td>
       </tr>
       <tr>
-        <th class="sec-head" rowspan="7">CONDIÃÃES DE<br>TRABALHO</th>
-        <th>Unidade / ResponsÃ¡vel</th>
+        <th class="sec-head" rowspan="7">CONDIçõES DE<br>TRABALHO</th>
+        <th>Unidade / Responsável</th>
         <td class="z-blue"><input class="ed" value="{{ client.client_manager_dept|default:'' }} {{ client.client_manager_name|default:client.contact_name|default:'' }}"></td>
         <th style="width:13%;">Comandante / Diretor</th>
         <td class="z-blue" colspan="2"><input class="ed" value="{{ client.commander_name|default:client.representative_name|default:'' }} {{ client.client_manager_tel|default:'' }}"></td>
       </tr>
       <tr>
-        <th>Trabalhador / EndereÃ§o</th>
+        <th>Trabalhador / Endereço</th>
         <td class="z-blue"><input class="ed" value="{{ emp.residence_name_romaji|default:emp.name }} ({{ emp.employee_no }})"></td>
-        <th>AdmissÃ£o / Contato</th>
+        <th>Admissão / Contato</th>
         <td class="z-blue" colspan="2"><input class="ed" value="{{ emp.address }} | {{ emp.hire_date|default:'' }}"></td>
       </tr>
       <tr>
-        <th>ConteÃºdo do serviÃ§o</th>
+        <th>Conteúdo do serviço</th>
         <td class="z-blue" colspan="2"><input class="ed" value="{{ client.job_description|default:'' }}"></td>
-        <th>LideranÃ§a</th>
-        <td class="z-blue"><input class="ed" value="Nenhuma liderança concedida"></td>
+        <th>Liderança</th>
+        <td class="z-blue"><input class="ed" value="Nenhuma lideran?a concedida"></td>
       </tr>
       <tr>
-        <th>PerÃ­odo do contrato</th>
+        <th>Período do contrato</th>
         <td class="z-blue" colspan="2"><input class="ed" value="{{ client.contract_start_date|default:'' }} ～ {{ client.contract_end_date|default:'' }}"></td>
-        <th>Conflito de perÃ­odo</th>
+        <th>Conflito de período</th>
         <td class="z-blue"><input class="ed" value="{{ client.conflict_date|default:'' }}"></td>
       </tr>
       <tr>
-        <th>RenovaÃ§Ã£o de contrato</th>
+        <th>Renovação de contrato</th>
         <td class="z-yellow">
           <button type="button" class="yn-btn active" onclick="toggleYN(this)">SIM</button>
-          <button type="button" class="yn-btn" onclick="toggleYN(this)">NÃO</button>
-          <span>A renovaÃ§Ã£o depende do volume de trabalho, desempenho, atitude, capacidade e situaÃ§Ã£o da empresa.</span>
+          <button type="button" class="yn-btn" onclick="toggleYN(this)">N?O</button>
+          <span>A renovação depende do volume de trabalho, desempenho, atitude, capacidade e situação da empresa.</span>
         </td>
         <th>Dias de trabalho</th>
-        <td class="z-blue" colspan="2"><input class="ed" value="Conforme calendÃ¡rio da empresa"></td>
+        <td class="z-blue" colspan="2"><input class="ed" value="Conforme calendário da empresa"></td>
       </tr>
       <tr>
-        <th>HorÃ¡rio / Descanso</th>
+        <th>Horário / Descanso</th>
         <td class="z-blue" colspan="2"><input class="ed" value="{{ client.work_days_hours|default:'08:00 ～ 17:00 (Descanso 12:00～13:00) / 8h' }}"></td>
         <th>Horas extras</th>
         <td class="z-yellow">
           <button type="button" class="yn-btn active" onclick="toggleYN(this)">Sim</button>
-          <button type="button" class="yn-btn" onclick="toggleYN(this)">Não</button>
-          <span>45h/mês, 360h/ano</span>
+          <button type="button" class="yn-btn" onclick="toggleYN(this)">N?o</button>
+          <span>45h/m?s, 360h/ano</span>
         </td>
       </tr>
       <tr>
-        <th>FÃ©rias / SaÃºde / Equip.</th>
-        <td colspan="2">ApÃ³s 6 meses de trabalho contÃ­nuos terÃ£o direito a fÃ©rias remuneradas; seguranÃ§a e saÃºde conforme normas.</td>
-        <th>RefeitÃ³rio / Descanso</th>
+        <th>Férias / Saúde / Equip.</th>
+        <td colspan="2">Após 6 meses de trabalho contínuos terão direito a férias remuneradas; segurança e saúde conforme normas.</td>
+        <th>Refeitório / Descanso</th>
         <td class="z-yellow">
           <button type="button" class="yn-btn active" onclick="toggleYN(this)">Sim</button>
-          <button type="button" class="yn-btn" onclick="toggleYN(this)">Não</button>
+          <button type="button" class="yn-btn" onclick="toggleYN(this)">N?o</button>
         </td>
       </tr>
     </table>
 
-    <!-- 2. RECLAMAÇÕES, RESCISÃO & SEGUROS -->
     <table class="doc">
       <tr>
-        <th style="width:26%;">ReclamaÃ§Ãµes / Tratamento</th>
+        <th style="width:26%;">Reclamações / Tratamento</th>
         <td class="z-blue" style="width:48%;" colspan="2">
           <input class="ed" value="Empregadora: {{ client.complaint_client_contact|default:client.contact_name|default:'' }} | Empreiteira: {{ client.complaint_agency_contact|default:'Harumoto Yoshikazu (Tel 053-523-8100)' }}">
         </td>
-        <th style="width:13%;">Acordo (RÅshi KyÅtei)</th>
+        <th style="width:13%;">Acordo (Rōshi Kyōtei)</th>
         <td class="z-yellow" style="width:13%;">
           <button type="button" class="yn-btn active" onclick="toggleYN(this)">Sim</button>
-          <button type="button" class="yn-btn" onclick="toggleYN(this)">Não</button>
+          <button type="button" class="yn-btn" onclick="toggleYN(this)">N?o</button>
         </td>
       </tr>
       <tr>
-        <th>RescisÃ£o / DemissÃ£o</th>
-        <td colspan="4">Aviso prÃ©vio de 30 dias em caso de rescisÃ£o/demissÃ£o conforme lei e regulamento interno.</td>
+        <th>Rescisão / Demissão</th>
+        <td colspan="4">Aviso prévio de 30 dias em caso de rescisão/demissão conforme lei e regulamento interno.</td>
       </tr>
       <tr>
-        <th>ConvÃªnios / Seguros</th>
+        <th>Convênios / Seguros</th>
         <td class="z-yellow" colspan="4">
-          Saúde:
-          <button type="button" class="yn-btn {{% if emp.shakai_hoken %}}active{{% endif %}}" onclick="toggleYN(this)">Sim</button>
-          <button type="button" class="yn-btn {{% if not emp.shakai_hoken %}}active{{% endif %}}" onclick="toggleYN(this)">Não</button>
+          Sa?de:
+          <button type="button" class="yn-btn {% if emp.shakai_hoken %}active{% endif %}" onclick="toggleYN(this)">Sim</button>
+          <button type="button" class="yn-btn {% if not emp.shakai_hoken %}active{% endif %}" onclick="toggleYN(this)">N?o</button>
           &nbsp;&nbsp;Aposentadoria:
-          <button type="button" class="yn-btn {{% if emp.shakai_hoken %}}active{{% endif %}}" onclick="toggleYN(this)">Sim</button>
-          <button type="button" class="yn-btn {{% if not emp.shakai_hoken %}}active{{% endif %}}" onclick="toggleYN(this)">Não</button>
+          <button type="button" class="yn-btn {% if emp.shakai_hoken %}active{% endif %}" onclick="toggleYN(this)">Sim</button>
+          <button type="button" class="yn-btn {% if not emp.shakai_hoken %}active{% endif %}" onclick="toggleYN(this)">N?o</button>
           &nbsp;&nbsp;Desemprego:
-          <button type="button" class="yn-btn {{% if emp.koyo_hoken %}}active{{% endif %}}" onclick="toggleYN(this)">Sim</button>
-          <button type="button" class="yn-btn {{% if not emp.koyo_hoken %}}active{{% endif %}}" onclick="toggleYN(this)">Não</button>
+          <button type="button" class="yn-btn {% if emp.koyo_hoken %}active{% endif %}" onclick="toggleYN(this)">Sim</button>
+          <button type="button" class="yn-btn {% if not emp.koyo_hoken %}active{% endif %}" onclick="toggleYN(this)">N?o</button>
         </td>
       </tr>
     </table>
 
-    <!-- 3. SALÁRIOS (FÓRMULAS EM VERDE) -->
     <table class="doc">
       <tr>
-        <th class="sec-head" rowspan="4" style="width:10%;">SALÃRIOS</th>
-        <th style="width:16%;">SalÃ¡rio base (Hora)</th>
+        <th class="sec-head" rowspan="4" style="width:10%;">SALÁRIOS</th>
+        <th style="width:16%;">Salário base (Hora)</th>
         <td class="z-green" style="width:22%;">
           ¥ <input id="baseWage" class="ed-sm" type="number" value="{{ base_wage }}" oninput="recalc()"> ienes/hr
         </td>
         <th style="width:16%;">Hora Extra (1.25x)</th>
         <td class="z-green" style="width:36%;">
-          ¥ <span id="otWage">{{ ot_rate }}</span> ienes/hr (Acima de 8h/dia ou 40h/semana: +25% (acima de 60h/mÃªs: +50%))
+          ¥ <span id="otWage">{{ ot_rate }}</span> ienes/hr (Acima de 8h/dia ou 40h/semana: +25% (acima de 60h/mês: +50%))
         </td>
       </tr>
       <tr>
         <th>Dia de descanso (1.35x)</th>
         <td class="z-green">¥ <span id="holWage">{{ hol_rate }}</span> ienes/hr (Folga legal: 1 dia/semana ou 4 dias em 4 semanas (x1,35))</td>
         <th>Adicional noturno (+0.25x)</th>
-        <td class="z-green">¥ <span id="nightWage">{{ night_diff }}</span> ienes/hr (22h Ã s 5h (+0,25x))</td>
+        <td class="z-green">¥ <span id="nightWage">{{ night_diff }}</span> ienes/hr (22h às 5h (+0,25x))</td>
       </tr>
       <tr>
         <th>Ajuda de transporte</th>
@@ -282,22 +279,21 @@
         </td>
       </tr>
       <tr>
-        <th>CondiÃ§Ãµes de Pagamento</th>
-        <td class="z-blue" colspan="3"><input class="ed" value="{{ client.billing_terms|default:'Fechamento: Ãºltimo dia do mÃªs / Pagamento: dia 20 do mÃªs seguinte (DepÃ³sito bancÃ¡rio)' }}"></td>
+        <th>Condições de Pagamento</th>
+        <td class="z-blue" colspan="3"><input class="ed" value="{{ client.billing_terms|default:'Fechamento: último dia do mês / Pagamento: dia 20 do mês seguinte (Depósito bancário)' }}"></td>
       </tr>
     </table>
 
-    <!-- 4. EMPREITEIRA -->
     <table class="doc">
       <tr>
         <th class="sec-head" rowspan="2" style="width:10%;">EMPREITEIRA</th>
-        <th style="width:16%;">Nome / LicenÃ§a</th>
-        <td style="width:48%;" colspan="2">WADAI SUPPORT CO.LTD — Licença nº 22-301404</td>
+        <th style="width:16%;">Nome / Licença</th>
+        <td style="width:48%;" colspan="2">WADAI SUPPORT CO.LTD ? Licen?a n? 22-301404</td>
         <th style="width:7%;">Tel</th>
         <td style="width:19%;">053-523-8100</td>
       </tr>
       <tr>
-        <th>EndereÃ§o / Diretor</th>
+        <th>Endereço / Diretor</th>
         <td colspan="2">〒430-0901 Shizuoka-ken Hamamatsu-shi Chuoku Hikuma 1-6-20 | Diretor: Harumoto Yoshikazu</td>
         <th>Data / Assinatura</th>
         <td>Reiwa / Assinatura / 印</td>
