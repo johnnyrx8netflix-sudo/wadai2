@@ -8,7 +8,6 @@
     :root {
       --navy: #0f172a;
       --accent: #1d4ed8;
-      --accent-soft: #eff6ff;
       --border: #cbd5e1;
       --border-dark: #334155;
       --muted: #64748b;
@@ -139,7 +138,13 @@
       min-height: 82px;
     }
     .sign-label { font-size: 10.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
-    .sign-line { margin-top: 18px; border-bottom: 1px solid #64748b; font-size: 10px; color: var(--muted); padding-bottom: 2px; }
+    .sign-line {
+      margin-top: 18px;
+      border-bottom: 1px solid #64748b;
+      font-size: 10px;
+      color: var(--muted);
+      padding-bottom: 2px;
+    }
 
     @page { size: A4 portrait; margin: 8mm; }
     @media print {
@@ -157,12 +162,12 @@
 <body>
   <div class="toolbar">
     <div>
-      <div class="toolbar-title">{{ doc_title }}</div>
-      <div class="toolbar-sub">{{ doc_sub }}</div>
+      <div class="toolbar-title">就業条件明示書兼労働条件通知書</div>
+      <div class="toolbar-sub">A4両面（2面）・シンプルレイアウト</div>
     </div>
     <div class="btns">
-      <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">{{ lbl_back }}</a>
-      <button type="button" class="btn btn-pri" onclick="window.print()">{{ lbl_print }}</button>
+      <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">従業員詳細へ戻る</a>
+      <button type="button" class="btn btn-pri" onclick="window.print()">印刷 / PDF</button>
     </div>
   </div>
 
@@ -170,7 +175,7 @@
   <div class="sheet">
     <div class="doc-header">
       <div>
-        <div class="doc-title">{{ doc_title }}</div>
+        <div class="doc-title">就業条件明示書兼労働条件通知書</div>
       </div>
       <div class="doc-meta">
         <div>{{ emp.name }} ({{ emp.employee_no }})</div>
@@ -178,67 +183,67 @@
       </div>
     </div>
 
-    <div class="sec-title">{{ sec_1 }}</div>
+    <div class="sec-title">１．派遣先・就業条件</div>
     <table class="grid">
       <tr>
-        <th>?????</th>
+        <th>派遣先名称</th>
         <td><input class="ed" value="{{ client.name|default:'' }}"></td>
-        <th style="width:18%;">????</th>
+        <th style="width:18%;">電話番号</th>
         <td style="width:22%;"><input class="ed" value="{{ client.phone|default:'' }}"></td>
       </tr>
       <tr>
-        <th>???????????</th>
+        <th>就業場所（名称・住所）</th>
         <td colspan="3"><input class="ed" value="{{ client.workplace_name|default:'' }} {{ client.workplace_address|default:client.address|default:'' }}"></td>
       </tr>
       <tr>
-        <th>???????????</th>
+        <th>組織単位・派遣先責任者</th>
         <td><input class="ed" value="{{ client.client_manager_dept|default:'' }} {{ client.client_manager_name|default:client.contact_name|default:'' }}"></td>
-        <th>?????</th>
+        <th>指揮命令者</th>
         <td><input class="ed" value="{{ client.commander_name|default:client.representative_name|default:'' }}"></td>
       </tr>
       <tr>
-        <th>????</th>
+        <th>業務内容</th>
         <td colspan="3"><input class="ed" value="{{ client.job_description|default:'' }}"></td>
       </tr>
       <tr>
-        <th>????</th>
+        <th>派遣期間</th>
         <td><input class="ed" value="{{ client.contract_start_date|default:'' }} 〜 {{ client.contract_end_date|default:'' }}"></td>
-        <th>???????</th>
+        <th>期間制限抵触日</th>
         <td><input class="ed" value="{{ client.conflict_date|default:'' }}"></td>
       </tr>
     </table>
 
-    <div class="sec-title">{{ sec_2 }}</div>
+    <div class="sec-title">２．雇用条件・服務・解雇</div>
     <table class="grid">
       <tr>
-        <th>????????</th>
+        <th>従業員氏名・番号</th>
         <td><input class="ed" value="{{ emp.name }} ({{ emp.employee_no }})"></td>
-        <th style="width:18%;">???</th>
+        <th style="width:18%;">入社日</th>
         <td style="width:22%;"><input class="ed" value="{{ emp.hire_date|default:'' }}"></td>
       </tr>
       <tr>
-        <th>??</th>
+        <th>住所</th>
         <td colspan="3"><input class="ed" value="{{ emp.address }}"></td>
       </tr>
       <tr>
-        <th>?????????</th>
-        <td colspan="3"><input class="ed" value="???????????????????????????"></td>
+        <th>雇用契約期間・更新</th>
+        <td colspan="3"><input class="ed" value="契約期間に準ずる（更新：業務量・勤務成績等により判断）"></td>
       </tr>
       <tr>
-        <th>???????????</th>
-        <td colspan="3"><input class="ed" value="{{ client.work_days_hours|default:'?????????? / 08:00 〜 17:00???60??' }}"></td>
+        <th>就業日・就業時間・休憩</th>
+        <td colspan="3"><input class="ed" value="{{ client.work_days_hours|default:'会社カレンダーによる / 08:00 〜 17:00（休憩60分）' }}"></td>
       </tr>
       <tr>
-        <th>????????</th>
-        <td colspan="3"><input class="ed" value="???36????????45????360?????"></td>
+        <th>時間外・休日労働</th>
+        <td colspan="3"><input class="ed" value="あり（36協定の範囲内：月45時間・年360時間目安）"></td>
       </tr>
       <tr>
-        <th>???????????</th>
-        <td colspan="3"><input class="ed" value="????6??????? / ?????????????????"></td>
+        <th>年次有給休暇・安全衛生</th>
+        <td colspan="3"><input class="ed" value="継続勤務6ヵ月経過後付与 / 派遣先安全衛生規定および法令を遵守"></td>
       </tr>
       <tr>
-        <th>???????????</th>
-        <td colspan="3"><input class="ed" value="?????????????????? / ?????30??????? / ??????????"></td>
+        <th>苦情申出先・退職・解雇</th>
+        <td colspan="3"><input class="ed" value="苦情窓口：派遣元・派遣先責任者へ申出 / 退職：原則30日前までに申出 / 解雇：就業規則による"></td>
       </tr>
     </table>
   </div>
@@ -247,7 +252,7 @@
   <div class="sheet page-break">
     <div class="doc-header">
       <div>
-        <div class="doc-title">{{ doc_title }}</div>
+        <div class="doc-title">就業条件明示書兼労働条件通知書</div>
       </div>
       <div class="doc-meta">
         <div>{{ emp.name }} ({{ emp.employee_no }})</div>
@@ -255,71 +260,71 @@
       </div>
     </div>
 
-    <div class="sec-title">{{ sec_3 }}</div>
+    <div class="sec-title">３．賃金・手当・保険</div>
     <table class="grid">
       <tr>
-        <th>????????</th>
-        <td>¥ <input id="baseWage" class="ed-num" type="number" value="{{ base_wage }}" oninput="recalc()"> ? / ?</td>
-        <th style="width:22%;">??????1.25??</th>
-        <td style="width:28%;">¥ <span id="otWage" class="calc-val">{{ ot_rate }}</span> ? / ?</td>
+        <th>基本給（時間給）</th>
+        <td>&yen; <input id="baseWage" class="ed-num" type="number" value="{{ base_wage }}" oninput="recalc()"> 円 / 時</td>
+        <th style="width:22%;">時間外割増（1.25倍）</th>
+        <td style="width:28%;">&yen; <span id="otWage" class="calc-val">{{ ot_rate }}</span> 円 / 時</td>
       </tr>
       <tr>
-        <th>?????1.35??</th>
-        <td>¥ <span id="holWage" class="calc-val">{{ hol_rate }}</span> ? / ?</td>
-        <th>?????+0.25??</th>
-        <td>¥ <span id="nightWage" class="calc-val">{{ night_diff }}</span> ? / ?</td>
+        <th>休日割増（1.35倍）</th>
+        <td>&yen; <span id="holWage" class="calc-val">{{ hol_rate }}</span> 円 / 時</td>
+        <th>深夜割増（+0.25倍）</th>
+        <td>&yen; <span id="nightWage" class="calc-val">{{ night_diff }}</span> 円 / 時</td>
       </tr>
       <tr>
-        <th>?????????</th>
+        <th>通勤手当（計算式）</th>
         <td colspan="3">
-          ¥ <input id="kmRate" class="ed-num" type="number" value="10" oninput="recalc()"> ?/km ×
-          ?? <input id="kmDist" class="ed-num" type="number" value="10" oninput="recalc()"> km ×
-          ?? <input id="workDays" class="ed-num" type="number" value="21" oninput="recalc()"> ?
-          ? <span id="transTotal" class="calc-val">2,100</span> ?
+          &yen; <input id="kmRate" class="ed-num" type="number" value="10" oninput="recalc()"> 円/km &times;
+          往復 <input id="kmDist" class="ed-num" type="number" value="10" oninput="recalc()"> km &times;
+          実働 <input id="workDays" class="ed-num" type="number" value="21" oninput="recalc()"> 日
+          ＝ <span id="transTotal" class="calc-val">2,100</span> 円
         </td>
       </tr>
       <tr>
-        <th>????????</th>
-        <td colspan="3"><input class="ed" value="{{ client.billing_terms|default:'???? ? ??20???????????' }}"></td>
+        <th>賃金締日・支払日</th>
+        <td colspan="3"><input class="ed" value="{{ client.billing_terms|default:'末日締め ／ 翌月20日払い（本人口座振込）' }}"></td>
       </tr>
       <tr>
-        <th>?????????</th>
+        <th>社会保険・雇用保険</th>
         <td colspan="3">
-          <input class="ed" value="?????{% if emp.shakai_hoken %}??{% else %}???????{% endif %} ? ?????{% if emp.shakai_hoken %}??{% else %}???????{% endif %} ? ?????{% if emp.koyo_hoken %}??{% else %}???????{% endif %}">
+          <input class="ed" value="健康保険：{% if emp.shakai_hoken %}加入{% else %}対象外・手続中{% endif %} ／ 厚生年金：{% if emp.shakai_hoken %}加入{% else %}対象外・手続中{% endif %} ／ 雇用保険：{% if emp.koyo_hoken %}加入{% else %}対象外・手続中{% endif %}">
         </td>
       </tr>
     </table>
 
-    <div class="sec-title">{{ sec_4 }}</div>
+    <div class="sec-title">４．派遣元情報・確認欄</div>
     <table class="grid">
       <tr>
-        <th>?????</th>
-        <td>???? ????????????? 22-301404?</td>
-        <th style="width:18%;">????</th>
+        <th>派遣元名称</th>
+        <td>株式会社 和大サポート（許可番号：派 22-301404）</td>
+        <th style="width:18%;">電話番号</th>
         <td style="width:22%;">053-523-8100</td>
       </tr>
       <tr>
-        <th>??????</th>
-        <td colspan="3">〒430-0901 ???????????1??6?20?</td>
+        <th>派遣元所在地</th>
+        <td colspan="3">&#12306;430-0901 静岡県浜松市中央区曳馬1丁目6番20号</td>
       </tr>
       <tr>
-        <th>??????</th>
-        <td colspan="3">????? ?? ??</td>
+        <th>派遣元責任者</th>
+        <td colspan="3">代表取締役 春元 義和</td>
       </tr>
     </table>
 
     <div class="sign-box">
-      <div style="font-weight:700; font-size:11px;">??????????????????????????</div>
+      <div style="font-weight:700; font-size:11px;">上記労働条件・就業条件の内容を確認し、受領しました。</div>
       <div class="sign-grid">
         <div class="sign-card">
-          <div class="sign-label">??????????</div>
-          <div style="font-size:10.5px;">???{{ emp.name }}</div>
-          <div class="sign-line">????   ?  ?  ? ? ???         印</div>
+          <div class="sign-label">交付日・従業員署名欄</div>
+          <div style="font-size:10.5px;">氏名：{{ emp.name }}</div>
+          <div class="sign-line">交付日：　　　年　　月　　日　／　署名：　　　　　　　　　印</div>
         </div>
         <div class="sign-card">
-          <div class="sign-label">??????</div>
-          <div style="font-size:10.5px;">???? ??????</div>
-          <div class="sign-line">????   ?  ?  ? ? ??????      印</div>
+          <div class="sign-label">派遣元確認欄</div>
+          <div style="font-size:10.5px;">株式会社 和大サポート</div>
+          <div class="sign-line">確認日：　　　年　　月　　日　／　担当・代表印　　　　　　印</div>
         </div>
       </div>
     </div>
