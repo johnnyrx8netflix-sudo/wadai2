@@ -3,331 +3,229 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>就業条件明示書兼联働条件通知書 - {{ emp.name }}</title>
+  <title>労業条件明示書兼联働条件通知書 - {{ emp.name }}</title>
   <style>
-    :root {
-      --navy: #0f172a;
-      --accent: #1d4ed8;
-      --border: #cbd5e1;
-      --border-dark: #334155;
-      --muted: #64748b;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 12px;
-      background: #e2e8f0;
-      font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
-      color: var(--navy);
-      font-size: 11px;
-    }
-    .toolbar {
-      max-width: 210mm;
-      margin: 0 auto 8px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .toolbar-title { font-weight: 800; font-size: 13px; color: var(--navy); }
-    .toolbar-sub { font-size: 10.5px; color: var(--muted); }
-    .btns { display: flex; gap: 8px; }
-    .btn {
-      padding: 6px 12px;
-      border-radius: 7px;
-      border: 1px solid #94a3b8;
-      background: #ffffff;
-      color: var(--navy);
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-      font-size: 11.5px;
-    }
-    .btn-pri { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-
-    .sheet {
-      width: 210mm;
-      margin: 0 auto 10px;
-      background: #ffffff;
-      padding: 8mm 11mm;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10);
-    }
-    .page-break { page-break-before: always; break-before: page; }
-
-    .doc-header {
-      border-bottom: 2px solid var(--navy);
-      padding-bottom: 5px;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-    }
-    .doc-title { font-size: 16px; font-weight: 800; letter-spacing: 0.04em; }
-    .doc-meta { font-size: 10px; color: var(--muted); text-align: right; line-height: 1.3; }
-
-    .sec-title {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--accent);
-      border-left: 4px solid var(--accent);
-      padding-left: 7px;
-      margin: 6px 0 4px;
-    }
-
-    table.grid {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      margin-bottom: 6px;
-    }
-    table.grid th, table.grid td {
-      border: 1px solid var(--border-dark);
-      padding: 4.5px 7px;
-      vertical-align: middle;
-      font-size: 10px;
-      line-height: 1.3;
-    }
-    table.grid th {
-      background: #f8fafc;
-      font-weight: 700;
-      text-align: left;
-      width: 23%;
-    }
-    .fixed-val { font-weight: 700; color: var(--navy); }
-    .ed-num {
-      width: 64px;
-      border: 1px solid #94a3b8;
-      border-radius: 4px;
-      padding: 1px 4px;
-      font-size: 10px;
-      background: #f8fafc;
-    }
-    .calc-val { font-weight: 800; color: var(--accent); }
-
-    .sign-box {
-      margin-top: 8px;
-      border: 1px solid var(--border-dark);
-      border-radius: 6px;
-      padding: 9px 11px;
-      background: #f8fafc;
-    }
-    .sign-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 6px;
-    }
-    .sign-card {
-      border: 1px solid var(--border);
-      background: #ffffff;
-      border-radius: 6px;
-      padding: 8px 10px;
-      min-height: 70px;
-    }
-    .sign-label { font-size: 10px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    .sign-line {
-      margin-top: 14px;
-      border-bottom: 1px solid #64748b;
-      font-size: 9.5px;
-      color: var(--muted);
-      padding-bottom: 2px;
-    }
-
-    @page { size: A4 portrait; margin: 6mm; }
+    :root { --ink:#0f172a; --muted:#475569; --line:#334155; --soft:#f8fafc; --acc:#1d4ed8; }
+    * { box-sizing:border-box; }
+    body { margin:0; padding:12px; background:#e2e8f0; color:var(--ink); font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif; font-size:10px; }
+    .bar { max-width:210mm; margin:0 auto 8px; background:#fff; border:1px solid #cbd5e1; border-radius:10px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+    .bar-title { font-weight:800; font-size:12.5px; }
+    .btns { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .btn { padding:5px 10px; border-radius:6px; border:1px solid #94a3b8; background:#fff; color:var(--ink); font-weight:700; text-decoration:none; cursor:pointer; font-size:11px; }
+    .btn.active, .btn-pri { background:var(--acc); border-color:var(--acc); color:#fff; }
+    .sheet { width:210mm; margin:0 auto 10px; background:#fff; padding:7mm 9mm; box-shadow:0 6px 20px rgba(15,23,42,.1); }
+    .page-break { page-break-before:always; break-before:page; }
+    .hdr { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid var(--ink); padding-bottom:4px; margin-bottom:6px; }
+    .hdr h1 { margin:0; font-size:14.5px; font-weight:800; }
+    .hdr .sub { font-size:9px; color:var(--muted); }
+    .meta { text-align:right; font-size:9px; color:var(--muted); line-height:1.35; }
+    table { width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom:6px; }
+    th, td { border:1px solid var(--line); padding:3.5px 5.5px; vertical-align:top; line-height:1.32; word-break:break-word; }
+    th { background:var(--soft); font-weight:700; width:21%; text-align:left; }
+    .pt { display:block; font-size:8.5px; color:var(--muted); font-weight:400; }
+    .sec { font-size:10.5px; font-weight:800; color:var(--acc); border-left:3.5px solid var(--acc); padding-left:6px; margin:6px 0 3px; }
+    .fixed { font-weight:700; }
+    .num { width:56px; border:1px solid #94a3b8; border-radius:4px; padding:1px 3px; font-size:9.5px; background:var(--soft); }
+    .calc { font-weight:800; color:var(--acc); }
+    .note { font-size:8.5px; color:var(--muted); background:var(--soft); border:1px solid #cbd5e1; border-radius:5px; padding:5px 7px; margin-top:4px; }
+    .sign { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px; }
+    .sign-box { border:1px solid var(--line); border-radius:5px; padding:6px 8px; min-height:58px; background:#fff; }
+    .sign-line { margin-top:14px; border-bottom:1px solid #64748b; font-size:8.5px; color:var(--muted); }
+    body.lang-ja .pt { display:none; }
+    body.lang-pt .ja-only { display:none; }
+    @page { size:A4 portrait; margin:5mm; }
     @media print {
-      body { background: #ffffff; padding: 0; }
-      .toolbar { display: none !important; }
-      .sheet { box-shadow: none; width: 100%; margin: 0; padding: 0; }
-      .page-break { page-break-before: always; break-before: page; }
-      table.grid th, .sign-box, .sign-card, .ed-num {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      body { background:#fff; padding:0; }
+      .bar { display:none !important; }
+      .sheet { box-shadow:none; width:100%; margin:0; padding:0; }
+      .page-break { page-break-before:always; break-before:page; }
+      th, .note, .num { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     }
   </style>
 </head>
-<body>
-  <div class="toolbar">
+<body class="lang-both">
+  <div class="bar">
     <div>
-      <div class="toolbar-title">就業条件明示書兼联働条件通知書 （{{ contract_type_label }}）</div>
-      <div class="toolbar-sub">A4両面（2面）・固定値反映</div>
+      <div class="bar-title">労業条件明示書兼联働条件通知書 <span class="ja-only">({{ contract_type_label }})</span></div>
+      <div class="bar-title" style="font-size:10px;color:#475569;">Contrato de Trabalho e Aviso de Condicoes</div>
     </div>
     <div class="btns">
-      <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">従業員詳細へ戻る</a>
-      <button type="button" class="btn btn-pri" onclick="window.print()">印刷 / PDF</button>
+      <button type="button" class="btn active" id="bBoth" onclick="setLang('both')">??PT</button>
+      <button type="button" class="btn" id="bJa" onclick="setLang('ja')">???</button>
+      <button type="button" class="btn" id="bPt" onclick="setLang('pt')">Portugues</button>
+      <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">??</a>
+      <button type="button" class="btn btn-pri" onclick="window.print()">?? / PDF</button>
     </div>
   </div>
 
-  <!-- PAGE 1 -->
+  <!-- PAGE 1: ??????????? -->
   <div class="sheet">
-    <div class="doc-header">
-      <div><div class="doc-title">就業条件明示書兼联働条件通知書</div></div>
-      <div class="doc-meta">
-        <div>{{ contract_type_label }} ／ {{ emp.name }} ({{ emp.employee_no }})</div>
-        <div>A4 / 1/2</div>
+    <div class="hdr">
+      <div>
+        <h1>労業条件明示書兼联働条件通知書 <span class="ja-only">({{ contract_type_label }})</span></h1>
+        <div class="sub">Contrato de Trabalho e Aviso de Condicoes de Trabalho <span class="pt">/ Notificacao</span></div>
+      </div>
+      <div class="meta">
+        <div>{{ emp.name }} ({{ emp.employee_no }})</div>
+        <div>1/2</div>
       </div>
     </div>
 
-    <div class="sec-title">１．派遣先・就業条件</div>
-    <table class="grid">
+    <table>
       <tr>
-        <th>派遣先名称</th>
-        <td><span class="fixed-val">{{ client.name|default:'' }}</span></td>
-        <th style="width:18%;">電話番号</th>
-        <td style="width:22%;"><span class="fixed-val">{{ client.phone|default:'' }}</span></td>
+        <th>?? / Nome<span class="pt">Trabalhador</span></th>
+        <td><span class="fixed">{{ emp.name }}</span> ({{ emp.employee_no }})</td>
+        <th style="width:15%;">???<span class="pt">Admissao</span></th>
+        <td style="width:20%;"><span class="fixed">{{ hire_date_str }}</span></td>
       </tr>
       <tr>
-        <th>就業場所（名称・住所）</th>
-        <td colspan="3"><span class="fixed-val">{{ client.workplace_name|default:'' }} {{ client.workplace_address|default:client.address|default:'' }}</span></td>
+        <th>???????<span class="pt">Tipo e periodo</span></th>
+        <td colspan="3"><span class="fixed">{{ contract_type_label }}</span>?{{ period_str|default:'???' }}</td>
       </tr>
       <tr>
-        <th>組織単位・派遣先責任者</th>
-        <td><span class="fixed-val">{{ client.client_manager_dept|default:'' }} {{ client.client_manager_name|default:client.contact_name|default:'' }}</span></td>
-        <th>指揮命令者</th>
-        <td><span class="fixed-val">{{ client.commander_name|default:client.representative_name|default:'' }}</span></td>
+        <th>????????<span class="pt">Local de trabalho</span></th>
+        <td colspan="3"><span class="fixed">{{ client.name|default:'' }}</span> {{ client.workplace_address|default:client.address|default:'' }} <span class="pt">Mudanca: conforme contrato individual</span></td>
       </tr>
       <tr>
-        <th>業務内容</th>
-        <td colspan="3"><span class="fixed-val">{{ client.job_description|default:'' }}</span></td>
+        <th>????<span class="pt">Atividades</span></th>
+        <td colspan="3">{{ client.job_description|default:'??????????????' }} <span class="pt">Mudanca: conforme escopo da empresa</span></td>
       </tr>
       <tr>
-        <th>派遣期間（{{ contract_type_label }}）</th>
-        <td><span class="fixed-val">{{ period_str|default:'未設定' }}</span></td>
-        <th>期間制限抵触日</th>
-        <td><span class="fixed-val">{{ client.conflict_date|default:'' }}</span></td>
+        <th>?????????<span class="pt">Supervisao</span></th>
+        <td>{{ client.client_manager_dept|default:'-' }} / {{ client.commander_name|default:client.representative_name|default:'-' }}</td>
+        <th>??????</th>
+        <td>{{ client.client_manager_name|default:client.contact_name|default:'-' }}</td>
       </tr>
     </table>
 
-    <div class="sec-title">２．雇用条件・服務・解雇</div>
-    <table class="grid">
+    <div class="sec">???????36?? / Horarios e Intervalos</div>
+    <table>
       <tr>
-        <th>従業員氏名・番号</th>
-        <td><span class="fixed-val">{{ emp.name }} ({{ emp.employee_no }})</span></td>
-        <th style="width:18%;">入社日</th>
-        <td style="width:22%;"><span class="fixed-val">{{ hire_date_str }}</span></td>
+        <th style="width:14%;">??</th>
+        <th style="width:22%;">????</th>
+        <th style="width:12%;">??</th>
+        <th style="width:12%;">??</th>
+        <th style="width:40%;">?????</th>
+      </tr>
+      <tr><td>1?</td><td>08:00 ? 17:00</td><td>8h</td><td>60?</td><td>10:00-10:10 / 12:00-12:40 / 15:00-15:10</td></tr>
+      <tr><td>2?</td><td>17:00 ? 02:00</td><td>8h</td><td>60?</td><td>19:00-19:10 / 21:10-21:50 / 23:50-24:00</td></tr>
+      <tr><td>3?</td><td>20:15 ? 05:15</td><td>8h</td><td>60?</td><td>22:10-22:20 / 24:20-25:00 / 03:00-03:10</td></tr>
+    </table>
+
+    <table>
+      <tr>
+        <th>????????<span class="pt">Horas extras</span></th>
+        <td colspan="3">??36???????45h??360h???? ??????????????? ? ???6???????????</td>
       </tr>
       <tr>
-        <th>住所</th>
-        <td colspan="3"><span class="fixed-val">{{ emp.address }}</span></td>
+        <th>????????<span class="pt">Renovacao / Rescisao</span></th>
+        <td colspan="3">??????????????? ? ?????30???? ? ???????????????????26????</td>
       </tr>
       <tr>
-        <th>契約区分・対象期間</th>
-        <td colspan="3"><span class="fixed-val">{{ contract_type_label }}：{{ period_str|default:'業務量・勤務状況に応じて更新' }}</span></td>
-      </tr>
-      <tr>
-        <th>就業日・就業時間・休憩</th>
-        <td colspan="3"><span class="fixed-val">{{ client.work_days_hours|default:'会社カレンダーによる / 08:00 〜 17:00（休憩60分）' }}</span></td>
-      </tr>
-      <tr>
-        <th>時間外・休日労働</th>
-        <td colspan="3"><span class="fixed-val">あり（36協定の範囲内：月45時間・年360時間目安）</span></td>
-      </tr>
-      <tr>
-        <th>年次有給休暇・安全衛生</th>
-        <td colspan="3"><span class="fixed-val">継続勤務6ヵ月経過很付与 / 派遣先安全衛生規定および法令を遵守</span></td>
-      </tr>
-      <tr>
-        <th>苦情申出先・退職・解雇</th>
-        <td colspan="3"><span class="fixed-val">苦情窓口：派遣元・派遣先責任者へ申出 / 退職：原則30日前までに申出 / 解雇：就業規則による</span></td>
+        <th>?????????<span class="pt">Reclamacoes</span></th>
+        <td colspan="3">????????????? ? ???????30??4?????????????????????</td>
       </tr>
     </table>
   </div>
 
-  <!-- PAGE 2 -->
+  <!-- PAGE 2: ???????????? -->
   <div class="sheet page-break">
-    <div class="doc-header">
-      <div><div class="doc-title">就業条件明示書兼联働条件通知書</div></div>
-      <div class="doc-meta">
-        <div>{{ contract_type_label }} ／ {{ emp.name }} ({{ emp.employee_no }})</div>
-        <div>A4 / 2/2</div>
+    <div class="hdr">
+      <div>
+        <h1>労業条件明示書兼联働条件通知書 <span class="ja-only">({{ contract_type_label }})</span></h1>
+        <div class="sub">Remuneracao, Empresa Expedidora e Confirmacao</div>
+      </div>
+      <div class="meta">
+        <div>{{ emp.name }} ({{ emp.employee_no }})</div>
+        <div>2/2</div>
       </div>
     </div>
 
-    <div class="sec-title">３．賃金・手当・保険</div>
-    <table class="grid">
+    <div class="sec">?????????? / Remuneracao</div>
+    <table>
       <tr>
-        <th>基本給（時間給）</th>
-        <td>&yen; <span id="baseWage" class="fixed-val">{{ base_wage }}</span> 円 / 時</td>
-        <th style="width:22%;">時間外割増（1.25倍）</th>
-        <td style="width:28%;">&yen; <span id="otWage" class="calc-val">{{ ot_rate }}</span> 円 / 時</td>
+        <th>???????<span class="pt">Salario base</span></th>
+        <td>&yen; <span id="baseWage" class="fixed">{{ base_wage }}</span> / ?</td>
+        <th>????1.25??</th>
+        <td>&yen; <span id="otWage" class="calc">{{ ot_rate }}</span> / ?</td>
       </tr>
       <tr>
-        <th>休日割増（1.35倍）</th>
-        <td>&yen; <span id="holWage" class="calc-val">{{ hol_rate }}</span> 円 / 時</td>
-        <th>深夜割増（+1.25倍）</th>
-        <td>&yen; <span id="nightWage" class="calc-val">{{ night_rate }}</span> 円 / 時</td>
+        <th>???1.35??</th>
+        <td>&yen; <span id="holWage" class="calc">{{ hol_rate }}</span> / ?</td>
+        <th>???+1.25??</th>
+        <td>&yen; <span id="nightWage" class="calc">{{ night_rate }}</span> / ?</td>
       </tr>
       <tr>
-        <th>通勤手当（計算式）</th>
+        <th>????<span class="pt">Transporte</span></th>
         <td colspan="3">
-          &yen; <span id="kmRate" class="fixed-val">10</span> 円/km &times;
-          往復 <span id="kmDist" class="fixed-val">{{ commute_km }}</span> km &times;
-          実働 <input id="workDays" class="ed-num" type="number" value="21" oninput="recalc()"> 日
-          ＝ <span id="transTotal" class="calc-val">2,100</span> 円
+          &yen; <span id="kmRate" class="fixed">10</span>/km &times;
+          ?? <span id="kmDist" class="fixed">{{ commute_km }}</span>km &times;
+          ?? <input id="workDays" class="num" type="number" value="21" oninput="recalc()"> ?
+          ? <span id="transTotal" class="calc">2,100</span> ?
         </td>
       </tr>
       <tr>
-        <th>賃金締日・支払日</th>
-        <td colspan="3"><span class="fixed-val">{{ client.billing_terms|default:'末日締め ／ 翌月20日扔い（本人口座振込）' }}</span></td>
-      </tr>
-      <tr>
-        <th>社会保険・雇用保険</th>
+        <th>????????<span class="pt">Pagamento / Seguro</span></th>
         <td colspan="3">
-          <span class="fixed-val">健康保険：{% if emp.shakai_hoken %}加入{% else %}対豦外・手続中{% endif %} ／ 厚生年金：{% if emp.shakai_hoken %}加入{% else %}対豦外・手続中{% endif %} ／ 雇用保険：{% if emp.koyo_hoken %}加入{% else %}対豦外・手続中{% endif %}</span>
+          {{ client.billing_terms|default:'???????20?????' }} ?
+          ??????{% if emp.shakai_hoken %}??{% else %}???????{% endif %} ?
+          ???{% if emp.koyo_hoken %}??{% else %}???????{% endif %}
         </td>
       </tr>
     </table>
 
-    <div class="sec-title">４．派遣元情報・確認欄</div>
-    <table class="grid">
+    <div class="sec">?????????? / Empresa Expedidora</div>
+    <table>
       <tr>
-        <th>派遣元名称</th>
-        <td>株式会社 和大サポート（許可番号：派 22-301404）</td>
-        <th style="width:18%;">電話番号</th>
-        <td style="width:22%;">053-523-8100</td>
+        <th>????????</th>
+        <td>???? ???????? 22-301404?</td>
+        <th style="width:15%;">??</th>
+        <td style="width:20%;">053-523-8100</td>
       </tr>
       <tr>
-        <th>派遣元所圠地</th>
-        <td colspan="3">&#12306;430-0901 静岡県浜松市中央区曳馬1丁目6番20号</td>
+        <th>???????</th>
+        <td colspan="3">&#12306;430-0901 ???????????1-6-20 ? ????? ?? ??</td>
       </tr>
       <tr>
-        <th>派遣元責任者</th>
-        <td colspan="3">代表取締役 春元 義和</td>
+        <th>????????</th>
+        <td colspan="3">????{{ client.conflict_date|default:'-' }} ? ???????????????????7??????</td>
       </tr>
     </table>
 
-    <div class="sign-box">
-      <div style="font-weight:700; font-size:10.5px;">上記労働条件・就業条件の内容を確認し、受領しました。</div>
-      <div class="sign-grid">
-        <div class="sign-card">
-          <div class="sign-label">交付日・従業員署名欄</div>
-          <div style="font-size:10px;">氏名：{{ emp.name }}</div>
-          <div class="sign-line">交付日：　　　年　　月　　日　／　署名：　　　　　　　 　印</div>
-        </div>
-        <div class="sign-card">
-          <div class="sign-label">派遣元確認欄</div>
-          <div style="font-size:10px;">株式会社 和大サポート</div>
-          <div class="sign-line">確認日：　　　年　　月　　日　／　担当・代表印　　　　　　印</div>
-        </div>
+    <div class="note">
+      ?????????15?????????????????????????????????????????????
+      <span class="pt">Este documento serve como aviso de condicoes de trabalho e comprovante de ciencia.</span>
+    </div>
+
+    <div class="sign">
+      <div class="sign-box">
+        <div class="fixed">?????? / Trabalhador?{{ emp.name }}</div>
+        <div class="sign-line">????  ?  ?  ? ? ????</div>
+      </div>
+      <div class="sign-box">
+        <div class="fixed">?????? / Empresa????? ??????</div>
+        <div class="sign-line">????  ?  ?  ? ? ??????</div>
       </div>
     </div>
   </div>
 
   <script>
+    function setLang(mode) {
+      document.body.className = "lang-" + mode;
+      ["both","ja","pt"].forEach(function(m){
+        var el = document.getElementById("b" + m.charAt(0).toUpperCase() + m.slice(1));
+        if (el) el.classList.toggle("active", m === mode);
+      });
+    }
     function recalc() {
       var w = parseFloat(document.getElementById("baseWage").textContent) || 0;
       document.getElementById("otWage").textContent = Math.round(w * 1.25).toLocaleString();
       document.getElementById("holWage").textContent = Math.round(w * 1.35).toLocaleString();
       document.getElementById("nightWage").textContent = Math.round(w * 1.25).toLocaleString();
-
-      var kmRate = parseFloat(document.getElementById("kmRate").textContent) || 10;
-      var kmDist = parseFloat(document.getElementById("kmDist").textContent) || 0;
-      var days = parseFloat(document.getElementById("workDays").value) || 0;
-      document.getElementById("transTotal").textContent = Math.round(kmRate * kmDist * days).toLocaleString();
+      var r = parseFloat(document.getElementById("kmRate").textContent) || 10;
+      var k = parseFloat(document.getElementById("kmDist").textContent) || 0;
+      var d = parseFloat(document.getElementById("workDays").value) || 0;
+      document.getElementById("transTotal").textContent = Math.round(r * k * d).toLocaleString();
     }
     recalc();
   </script>
