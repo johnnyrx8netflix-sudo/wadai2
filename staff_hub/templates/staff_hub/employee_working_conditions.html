@@ -234,6 +234,12 @@
         print-color-adjust: exact;
       }
     }
+  /* COMPACT_FIT */
+
+    .sheet { padding: 7mm 9.5mm; min-height: auto; }
+    table.t th, table.t td { padding: 2.8px 5.5px; font-size: 8.9px; line-height: 1.3; }
+    .sec-hd { padding: 3px 7px; margin: 5px 0 3px; font-size: 9.8px; }
+    .shift-table th, .shift-table td { padding: 2.6px 4px; font-size: 8.5px; }
   </style>
 </head>
 <body class="lang-ja">
@@ -371,7 +377,9 @@
       </table>
     </div>
     
-      <div class="sec-hd">Informa??es Adicionais (Lei de Despacho / CLT)</div>
+
+    
+      <div class="sec-hd">Informações Adicionais (Lei de Despacho / CLT)      <div class="sec-hd">Informa??es Adicionais (Lei de Despacho / CLT)</div>
       <table class="t">
         <tr><th>Classifica??o / Fun??o</th><td colspan="3">Decreto: N?o aplic?vel ? Responsabilidade: Sem autoridade de comando outorgada</td></tr>
         <tr><th>Per?odo / Conflito</th><td colspan="3">Despacho: {{ period_str|default:'Conforme contrato' }} ? Prazo limite: {{ client.conflict_date|default:'N?o aplic?vel' }}</td></tr>
@@ -385,9 +393,7 @@
         <tr><th>Adicionais / Benef?cios</th><td colspan="3">Extra 25% (+60h/m?s: 50%), feriado 35%, noturno 25% ? Reajuste, b?nus e rescis?o: conforme acordo</td></tr>
         <tr><th>Expedidora / Data</th><td colspan="3">Wadai Support Co., Ltd. (? 22-301404) Rep. Yoshikazu Harumoto ? 1-6-20 Hikuma, Chuo-ku, Hamamatsu ? TEL 053-523-8100 ? Data: {{ hire_date_str }}</td></tr>
       </table>
-
-    
-      <div class="sec-hd">Informações Adicionais (Lei de Despacho / CLT)</div>
+    </div>
       <table class="t">
         <tr><th>Classificação / Função</th><td colspan="3">Decreto: Não aplicável / Responsabilidade: Sem autoridade de comando outorgada</td></tr>
         <tr><th>Período / Conflito</th><td colspan="3">Despacho: {{ period_str|default:'Conforme contrato' }} / Prazo limite: {{ client.conflict_date|default:'Não aplicável' }}</td></tr>
@@ -458,9 +464,7 @@
         <tr><th>Commuting Allowance</th><td colspan="3">&yen; 10/km &times; round trip {{ commute_km }}km &times; 21 days = <span class="calc">2,100</span> JPY</td></tr>
         <tr><th>Payroll / Insurance</th><td colspan="3">{{ client.billing_terms|default:'Cutoff: end of month / Payday: 20th of next month' }} / Health &amp; Pension: {% if emp.shakai_hoken %}Enrolled{% else %}Pending{% endif %} / Employment: {% if emp.koyo_hoken %}Enrolled{% else %}Pending{% endif %}</td></tr>
       </table>
-    </div>
-    
-      <div class="sec-hd">Additional Statutory Details (Dispatching / Labor Act)</div>
+          <div class="sec-hd">Additional Statutory Details (Dispatching / Labor Act)</div>
       <table class="t">
         <tr><th>Category / Authority</th><td colspan="3">Cabinet order: Not applicable ? Authority granted: None</td></tr>
         <tr><th>Period / Conflict Date</th><td colspan="3">Dispatch: {{ period_str|default:'Per contract' }} ? Limit date: {{ client.conflict_date|default:'N/A' }}</td></tr>
@@ -474,6 +478,8 @@
         <tr><th>Rates / Benefits</th><td colspan="3">OT 25% (over 60h/mo: 50%), holiday 35%, night 25% ? Raises, bonus, severance: per agreement</td></tr>
         <tr><th>Agency / Contract Date</th><td colspan="3">Wadai Support Co., Ltd. (? 22-301404) Pres. Yoshikazu Harumoto ? 1-6-20 Hikuma, Chuo-ku, Hamamatsu ? TEL 053-523-8100 ? Date: {{ hire_date_str }}</td></tr>
       </table>
+    </div>
+    
 
     <div class="sheet page-break">
       <div class="doc-top">
