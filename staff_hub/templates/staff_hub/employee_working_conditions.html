@@ -252,6 +252,13 @@
 .section-en .sheet > .sec-hd:last-of-type {
   margin-top: 6px;
 }
+  
+/* SHEET_ALIGN_FIX_V2 */
+.section-ja .sheet, .section-pt .sheet, .section-en .sheet {
+  max-width: 210mm;
+  width: 100%;
+  box-sizing: border-box;
+}
   </style>
 </head>
 <body class="lang-ja">
@@ -392,20 +399,6 @@
 
     
       <div class="sec-hd">Informações Adicionais (Lei de Despacho / CLT)      
-          <div class="sec-hd">Informa??es Adicionais (Lei de Despacho / CLT)</div>
-      <table class="t">
-        <tr><th>Classifica??o / Fun??o</th><td colspan="3">Decreto: N?o aplic?vel ? Responsabilidade: Sem autoridade de comando outorgada</td></tr>
-        <tr><th>Per?odo / Conflito</th><td colspan="3">Despacho: {{ period_str|default:'Conforme contrato' }} ? Prazo limite: {{ client.conflict_date|default:'N?o aplic?vel' }}</td></tr>
-        <tr><th>Contrato / Renova??o</th><td colspan="3">Tipo: {{ contract_type_label }} ? Renova??o: Sim (conforme volume, desempenho, conduta e situa??o da empresa)</td></tr>
-        <tr><th>Dias / Limite Extra</th><td colspan="3">Dias: calend?rio e escala da contratante ? Extras: at? 8h/dia, 45h/m?s, 360h/ano (Acordo 36)</td></tr>
-        <tr><th>Seguran?a / Instala??es</th><td colspan="3">Seguran?a: normas da contratante ? Refeit?rio, descanso e arm?rios: conforme regras do local</td></tr>
-        <tr><th>Queixas / Resolu??o</th><td colspan="3">Canais: respons?veis da contratante e expedidora (TEL 053-523-8100) ? Atendimento conjunto e retorno ao trabalhador</td></tr>
-        <tr><th>Rescis?o / Conflito</th><td colspan="3">Encerramento antecipado: realoca??o ou indeniza??o (Art. 26) ? Contrata??o direta: aviso pr?vio e liberdade de escolha</td></tr>
-        <tr><th>Desligamento</th><td colspan="3">Pedido de demiss?o: 30 dias de anteced?ncia ? Sem redu??o retroativa de sal?rio ? Demiss?o: regulamento interno</td></tr>
-        <tr><th>Acordo / Seguros</th><td colspan="3">Sujeito ao acordo Art. 30-4 ? Sa?de, Pens?o e Desemprego: {% if emp.shakai_hoken %}Inscrito{% else %}Em tr?mite / N/A{% endif %}</td></tr>
-        <tr><th>Adicionais / Benef?cios</th><td colspan="3">Extra 25% (+60h/m?s: 50%), feriado 35%, noturno 25% ? Reajuste, b?nus e rescis?o: conforme acordo</td></tr>
-        <tr><th>Expedidora / Data</th><td colspan="3">Wadai Support Co., Ltd. (? 22-301404) Rep. Yoshikazu Harumoto ? 1-6-20 Hikuma, Chuo-ku, Hamamatsu ? TEL 053-523-8100 ? Data: {{ hire_date_str }}</td></tr>
-      </table>
     </div>
       <table class="t">
         <tr><th>Classificação / Função</th><td colspan="3">Decreto: Não aplicável / Responsabilidade: Sem autoridade de comando outorgada</td></tr>
@@ -422,6 +415,20 @@
       </table>
 
     <div class="sheet page-break">
+      <div class="sec-hd">Informa??es Adicionais (Lei de Despacho / CLT)</div>
+      <table class="t">
+        <tr><th>Classifica??o / Fun??o</th><td colspan="3">Decreto: N?o aplic?vel ? Responsabilidade: Sem autoridade de comando outorgada</td></tr>
+        <tr><th>Per?odo / Conflito</th><td colspan="3">Despacho: {{ period_str|default:'Conforme contrato' }} ? Prazo limite: {{ client.conflict_date|default:'N?o aplic?vel' }}</td></tr>
+        <tr><th>Contrato / Renova??o</th><td colspan="3">Tipo: {{ contract_type_label }} ? Renova??o: Sim (conforme volume, desempenho, conduta e situa??o da empresa)</td></tr>
+        <tr><th>Dias / Limite Extra</th><td colspan="3">Dias: calend?rio e escala da contratante ? Extras: at? 8h/dia, 45h/m?s, 360h/ano (Acordo 36)</td></tr>
+        <tr><th>Seguran?a / Instala??es</th><td colspan="3">Seguran?a: normas da contratante ? Refeit?rio, descanso e arm?rios: conforme regras do local</td></tr>
+        <tr><th>Queixas / Resolu??o</th><td colspan="3">Canais: respons?veis da contratante e expedidora (TEL 053-523-8100) ? Atendimento conjunto e retorno ao trabalhador</td></tr>
+        <tr><th>Rescis?o / Conflito</th><td colspan="3">Encerramento antecipado: realoca??o ou indeniza??o (Art. 26) ? Contrata??o direta: aviso pr?vio e liberdade de escolha</td></tr>
+        <tr><th>Desligamento</th><td colspan="3">Pedido de demiss?o: 30 dias de anteced?ncia ? Sem redu??o retroativa de sal?rio ? Demiss?o: regulamento interno</td></tr>
+        <tr><th>Acordo / Seguros</th><td colspan="3">Sujeito ao acordo Art. 30-4 ? Sa?de, Pens?o e Desemprego: {% if emp.shakai_hoken %}Inscrito{% else %}Em tr?mite / N/A{% endif %}</td></tr>
+        <tr><th>Adicionais / Benef?cios</th><td colspan="3">Extra 25% (+60h/m?s: 50%), feriado 35%, noturno 25% ? Reajuste, b?nus e rescis?o: conforme acordo</td></tr>
+        <tr><th>Expedidora / Data</th><td colspan="3">Wadai Support Co., Ltd. (? 22-301404) Rep. Yoshikazu Harumoto ? 1-6-20 Hikuma, Chuo-ku, Hamamatsu ? TEL 053-523-8100 ? Data: {{ hire_date_str }}</td></tr>
+      </table>
       <div class="doc-top">
         <div><div class="doc-badge">Art. 34 da Lei de Despacho</div><h1 class="doc-title">Notificação dos Termos e Condições de Trabalho</h1></div>
         <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div><div>Português 2 / 2</div></div>
@@ -477,7 +484,11 @@
         <tr><th>Commuting Allowance</th><td colspan="3">&yen; 10/km &times; round trip {{ commute_km }}km &times; 21 days = <span class="calc">2,100</span> JPY</td></tr>
         <tr><th>Payroll / Insurance</th><td colspan="3">{{ client.billing_terms|default:'Cutoff: end of month / Payday: 20th of next month' }} / Health &amp; Pension: {% if emp.shakai_hoken %}Enrolled{% else %}Pending{% endif %} / Employment: {% if emp.koyo_hoken %}Enrolled{% else %}Pending{% endif %}</td></tr>
       </table>
-          <div class="sec-hd">Additional Statutory Details (Dispatching / Labor Act)</div>
+    </div>
+    
+
+    <div class="sheet page-break">
+      <div class="sec-hd">Additional Statutory Details (Dispatching / Labor Act)</div>
       <table class="t">
         <tr><th>Category / Authority</th><td colspan="3">Cabinet order: Not applicable ? Authority granted: None</td></tr>
         <tr><th>Period / Conflict Date</th><td colspan="3">Dispatch: {{ period_str|default:'Per contract' }} ? Limit date: {{ client.conflict_date|default:'N/A' }}</td></tr>
@@ -491,10 +502,6 @@
         <tr><th>Rates / Benefits</th><td colspan="3">OT 25% (over 60h/mo: 50%), holiday 35%, night 25% ? Raises, bonus, severance: per agreement</td></tr>
         <tr><th>Agency / Contract Date</th><td colspan="3">Wadai Support Co., Ltd. (? 22-301404) Pres. Yoshikazu Harumoto ? 1-6-20 Hikuma, Chuo-ku, Hamamatsu ? TEL 053-523-8100 ? Date: {{ hire_date_str }}</td></tr>
       </table>
-    </div>
-    
-
-    <div class="sheet page-break">
       <div class="doc-top">
         <div><div class="doc-badge">Worker Dispatching Act Art. 34</div><h1 class="doc-title">Notice of Working Conditions for Dispatched Worker</h1></div>
         <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div><div>English 2 / 2</div></div>
