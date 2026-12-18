@@ -9,173 +9,108 @@
       --ink: #0f172a;
       --muted: #475569;
       --line: #334155;
-      --line-soft: #94a3b8;
-      --bg-soft: #f1f5f9;
+      --bg-soft: #f8fafc;
       --accent: #1e3a8a;
       --accent-bg: #eff6ff;
     }
-    * { box-sizing: border-box; }
     body {
+      font-family: "Yu Gothic UI", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-size: 9.8px;
+      line-height: 1.42;
+      color: var(--ink);
       margin: 0;
       padding: 14px;
       background: #e2e8f0;
-      color: var(--ink);
-      font-family: "Yu Gothic UI", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
-      font-size: 9.2px;
-      line-height: 1.35;
     }
-    .toolbar {
-      max-width: 210mm;
-      margin: 0 auto 10px;
-      background: #fff;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 9px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      box-shadow: 0 2px 8px rgba(15,23,42,.06);
-    }
-    .tb-title { font-size: 13px; font-weight: 800; }
-    .tb-sub { font-size: 10px; color: var(--muted); }
-    .tb-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .btn {
-      padding: 5px 11px;
-      border-radius: 6px;
-      border: 1px solid #94a3b8;
-      background: #fff;
-      color: var(--ink);
-      font-size: 11px;
-      font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .btn.active, .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
     .sheet {
       width: 210mm;
+      min-height: 282mm;
+      padding: 9mm 10.5mm;
       margin: 0 auto 12px;
       background: #fff;
-      padding: 7.5mm 9.5mm;
-      border: 1px solid #cbd5e1;
-      box-shadow: 0 8px 24px rgba(15,23,42,.12);
+      box-sizing: border-box;
     }
-    .page-break { page-break-before: always; break-before: page; }
-
-    .doc-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      border-bottom: 2.2px solid var(--ink);
-      padding-bottom: 5px;
-      margin-bottom: 7px;
-      gap: 12px;
-    }
-    .doc-badge {
-      display: inline-block;
-      font-size: 8.4px;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-bg);
-      border: 1px solid #bfdbfe;
-      border-radius: 4px;
-      padding: 1px 6px;
-      margin-bottom: 3px;
-    }
-    .doc-title { font-size: 15px; font-weight: 800; letter-spacing: .03em; margin: 0; }
-    .doc-meta { text-align: right; font-size: 8.8px; color: var(--muted); white-space: nowrap; }
-    .doc-meta strong { color: var(--ink); font-size: 10px; }
-
-    .sec-hd {
-      background: var(--accent-bg);
-      border-left: 4px solid var(--accent);
-      padding: 3px 7px;
-      margin: 7px 0 4px;
+    .doc-title {
+      font-size: 15.5px;
       font-weight: 800;
-      font-size: 10px;
-      color: var(--accent);
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+      margin: 0;
     }
-
+    .doc-meta {
+      font-size: 9.2px;
+      line-height: 1.45;
+      text-align: right;
+    }
+    .sec-hd {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 4px 8px;
+      margin: 9px 0 5px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border-left: 4px solid var(--accent);
+    }
     table.t {
       width: 100%;
       border-collapse: collapse;
       table-layout: fixed;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
     table.t th, table.t td {
+      padding: 4.5px 7px;
+      font-size: 9.5px;
+      line-height: 1.38;
       border: 1px solid var(--line);
-      padding: 3.4px 5.5px;
       vertical-align: top;
       word-break: break-word;
     }
     table.t th {
+      width: 23%;
       background: var(--bg-soft);
       font-weight: 700;
       text-align: left;
-      width: 22%;
     }
-    .bold { font-weight: 700; }
-    .calc { font-weight: 800; color: var(--accent); }
-
-    .shift-table th { text-align: center; background: #e2e8f0; font-size: 8.6px; }
-    .shift-table td { text-align: center; font-size: 8.6px; padding: 3px 4px; }
-    .shift-table td.left { text-align: left; }
-
-    .num-in {
-      width: 52px;
-      border: 1px solid var(--line-soft);
-      border-radius: 3px;
-      padding: 0 3px;
-      font-size: 9px;
-      background: #f8fafc;
-      text-align: right;
-    }
-
     .legal-box {
+      font-size: 9px;
+      line-height: 1.45;
+      padding: 7px 9px;
+      margin-top: 8px;
       border: 1px solid var(--line);
-      background: #f8fafc;
+      background: var(--bg-soft);
       border-radius: 5px;
-      padding: 6px 8px;
-      font-size: 8.4px;
-      margin-top: 5px;
     }
     .sign-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
-      margin-top: 7px;
+      margin-top: 8px;
     }
     .sign-card {
+      min-height: 78px;
+      padding: 8px 10px;
       border: 1px solid var(--line);
       border-radius: 5px;
-      padding: 6px 8px;
       background: #fff;
-      min-height: 66px;
     }
-    .sign-hd { font-weight: 800; font-size: 9px; border-bottom: 1px dashed #cbd5e1; padding-bottom: 3px; margin-bottom: 6px; }
-    .sign-foot { margin-top: 18px; border-top: 1px solid var(--line-soft); padding-top: 2px; font-size: 8.2px; color: var(--muted); display: flex; justify-content: space-between; }
-
-    /* 3??????? */
-    body.doc-ja .doc-pt-section, body.doc-ja .doc-en-section { display: none !important; }
-    body.doc-pt .doc-ja-section, body.doc-pt .doc-en-section { display: none !important; }
-    body.doc-en .doc-ja-section, body.doc-en .doc-pt-section { display: none !important; }
-        
+    .sign-hd {
+      font-size: 9.5px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .sign-foot {
+      font-size: 8.8px;
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
     @page { size: A4 portrait; margin: 5mm; }
     @media print {
       body { background: #fff; padding: 0; }
-      .toolbar { display: none !important; }
-      .sheet { border: none; box-shadow: none; width: 100%; margin: 0; padding: 0; }
+      .sheet { width: 100%; min-height: auto; margin: 0; padding: 0; }
       .page-break { page-break-before: always; break-before: page; }
-      .doc-badge, .sec-hd, table.t th, .shift-table th, .legal-box, .num-in {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      .sec-hd, table.t th, .legal-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
