@@ -125,7 +125,7 @@
       border-left: 4px solid var(--accent-dark);
       border-radius: 0 4px 4px 0;
       padding: 4px 9px;
-      margin: 10px 0 5px;
+      margin: 7px 0 4px;
       font-weight: 800;
       font-size: 10.4px;
       color: var(--accent-dark);
@@ -139,7 +139,7 @@
     }
     table.t th, table.t td {
       border: 1px solid var(--line);
-      padding: 4.6px 7px;
+      padding: 3.4px 6px;
       font-size: 9.4px;
       line-height: 1.38;
       vertical-align: top;
@@ -295,19 +295,22 @@
       </table>
     </div>
     
-      <div class="sec-hd">??????? ??????????????</div>
+      
+
+    
+      <div class="sec-hd">派遣法・労基法 追加記載事項（就業条件明示）</div>
       <table class="t">
-        <tr><th>??????</th><td colspan="3">??????????????? ????????????????????</td></tr>
-        <tr><th>????????</th><td colspan="3">?????{{ period_str|default:'????????' }} ? ????????????{{ client.conflict_date|default:'???????' }}</td></tr>
-        <tr><th>???????</th><td colspan="3">??????{{ contract_type_label }} ? ??????????????????????????????????</td></tr>
-        <tr><th>?????????</th><td colspan="3">???????????????????? ? ????1?8h?1??45h?1?360h?36??????</td></tr>
-        <tr><th>?????????</th><td colspan="3">????????????? ? ????????????????????????????</td></tr>
-        <tr><th>?????????</th><td colspan="3">???????????????TEL 053-523-8100? ? ????????????????</td></tr>
-        <tr><th>?????????</th><td colspan="3">?????????????????????26??? ???????????????????????</td></tr>
-        <tr><th>???????</th><td colspan="3">?????????30???? ? ???????????????? ? ??????????</td></tr>
-        <tr><th>?????????</th><td colspan="3">??30??4 ????????? ? ?????????{% if emp.shakai_hoken %}???{% else %}???????{% endif %}???????</td></tr>
-        <tr><th>?????????</th><td colspan="3">???25%??60h?50%????35%???25% ? ???????????????????????????</td></tr>
-        <tr><th>???????</th><td colspan="3">???? ???????? 22-301404?????? ?? ?? ? ?430-0901 ????????1-6-20 ? TEL 053-523-8100 ? ????{{ hire_date_str }}</td></tr>
+        <tr><th>業務内容区分</th><td colspan="3">政令業務：該当なし（非該当）／ 業務に伴う責任の程度：付与される権限なし</td></tr>
+        <tr><th>派遣期間・抵触日</th><td colspan="3">派遣期間：{{ period_str|default:'契約期間に準ずる' }} ／ 抵触日（事業所・組織）：{{ client.conflict_date|default:'対象外・未設定' }}</td></tr>
+        <tr><th>雇用契約・更新</th><td colspan="3">期間の定め：{{ contract_type_label }} ／ 更新の有無：有（業務量・勤務成績・態度・能力・経営状況等により判断）</td></tr>
+        <tr><th>就業日・時間外上限</th><td colspan="3">就業日：派遣先カレンダー・シフト表による ／ 時間外：1日8h・1ヶ月45h・1年360h（36協定範囲内）</td></tr>
+        <tr><th>安全衛生・設備利用</th><td colspan="3">安全衛生：派遣先規定による ／ 設備：社員食堂・休憩室・ロッカー（利用可否は派遣先基準）</td></tr>
+        <tr><th>苦情申出・処理方法</th><td colspan="3">申出先：派遣先・派遣元責任者（TEL 053-523-8100） ／ 相互連携して迅速対応・本人へ通知</td></tr>
+        <tr><th>解除措置・紛争防止</th><td colspan="3">中途解除時：就業機会確保・休業手当（労基法26条）／ 派遣先直接雇用時は事前申出・職業選択の自由尊重</td></tr>
+        <tr><th>退職・解雇事項</th><td colspan="3">自己都合退職：原則30日前申出 ／ 退職を理由とした賃金遡及減額なし ／ 解雇：就業規則による</td></tr>
+        <tr><th>協定対象・社会保険</th><td colspan="3">法第30条の4 協定対象派遣労働者 ／ 健保・厚年・雇保：{% if emp.shakai_hoken %}加入済{% else %}手続中・対象外{% endif %}（理由欄あり）</td></tr>
+        <tr><th>賃金割増・昇給賞与</th><td colspan="3">時間外25%（月60h超50%）・休日35%・深夜25% ／ 昇給・賞与・退職手当：協定方式（有無は契約条件による）</td></tr>
+        <tr><th>派遣元・契約日</th><td colspan="3">株式会社 和大サポート（派 22-301404）代表取締役 春元 義和 ／ &#12306;430-0901 浞松市中央区曳馬1-6-20 ／ TEL 053-523-8100 ／ 契約日：{{ hire_date_str }}</td></tr>
       </table>
 
     <div class="sheet page-break">
@@ -381,6 +384,22 @@
         <tr><th>Acordo / Seguros</th><td colspan="3">Sujeito ao acordo Art. 30-4 ? Sa?de, Pens?o e Desemprego: {% if emp.shakai_hoken %}Inscrito{% else %}Em tr?mite / N/A{% endif %}</td></tr>
         <tr><th>Adicionais / Benef?cios</th><td colspan="3">Extra 25% (+60h/m?s: 50%), feriado 35%, noturno 25% ? Reajuste, b?nus e rescis?o: conforme acordo</td></tr>
         <tr><th>Expedidora / Data</th><td colspan="3">Wadai Support Co., Ltd. (? 22-301404) Rep. Yoshikazu Harumoto ? 1-6-20 Hikuma, Chuo-ku, Hamamatsu ? TEL 053-523-8100 ? Data: {{ hire_date_str }}</td></tr>
+      </table>
+
+    
+      <div class="sec-hd">Informações Adicionais (Lei de Despacho / CLT)</div>
+      <table class="t">
+        <tr><th>Classificação / Função</th><td colspan="3">Decreto: Não aplicável / Responsabilidade: Sem autoridade de comando outorgada</td></tr>
+        <tr><th>Período / Conflito</th><td colspan="3">Despacho: {{ period_str|default:'Conforme contrato' }} / Prazo limite: {{ client.conflict_date|default:'Não aplicável' }}</td></tr>
+        <tr><th>Contrato / Renovação</th><td colspan="3">Tipo: {{ contract_type_label }} / Renovação: Sim (conforme volume, desempenho, conduta e situação da empresa)</td></tr>
+        <tr><th>Dias / Limite Extra</th><td colspan="3">Dias: calendário e escala da contratante / Extras: até 8h/dia, 45h/mês, 360h/ano (Acordo 36)</td></tr>
+        <tr><th>Segurança / Instalações</th><td colspan="3">Segurança: normas da contratante / Refeitório, descanso e armários: conforme regras do local</td></tr>
+        <tr><th>Queixas / Resolução</th><td colspan="3">Canais: responsáveis da contratante e expedidora (TEL 053-523-8100) / Atendimento conjunto e retorno ao trabalhador</td></tr>
+        <tr><th>Rescisão / Conflito</th><td colspan="3">Encerramento antecipado: realocação ou indenização (Art. 26) / Contratação direta: aviso prévio e liberdade de escolha</td></tr>
+        <tr><th>Desligamento</th><td colspan="3">Pedido de demissão: 30 dias de antecedência / Sem redução retroativa de salário / Demissão: regulamento interno</td></tr>
+        <tr><th>Acordo / Seguros</th><td colspan="3">Sujeito ao acordo Art. 30-4 / Saúde, Pensão e Desemprego: {% if emp.shakai_hoken %}Inscrito{% else %}Em trâmite / N/A{% endif %}</td></tr>
+        <tr><th>Adicionais / Benefícios</th><td colspan="3">Extra 25% (+60h/mês: 50%), feriado 35%, noturno 25% / Reajuste, bônus e rescisão: conforme acordo</td></tr>
+        <tr><th>Expedidora / Data</th><td colspan="3">Wadai Support Co., Ltd. (派 22-301404) Rep. Yoshikazu Harumoto / 1-6-20 Hikuma, Chuo-ku, Hamamatsu / TEL 053-523-8100 / Data: {{ hire_date_str }}</td></tr>
       </table>
 
     <div class="sheet page-break">
