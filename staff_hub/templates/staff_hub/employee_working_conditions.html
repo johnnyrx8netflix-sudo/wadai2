@@ -9,48 +9,128 @@
       --ink: #0f172a;
       --muted: #475569;
       --line: #334155;
+      --line-soft: #cbd5e1;
       --bg-soft: #f8fafc;
-      --accent: #1e3a8a;
+      --accent: #1d4ed8;
+      --accent-dark: #1e3a8a;
       --accent-bg: #eff6ff;
     }
+    * { box-sizing: border-box; }
     body {
-      font-family: "Yu Gothic UI", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
-      font-size: 9.8px;
-      line-height: 1.42;
-      color: var(--ink);
       margin: 0;
-      padding: 14px;
-      background: #e2e8f0;
+      padding: 18px 12px 36px;
+      background: #eef2f6;
+      color: var(--ink);
+      font-family: "Yu Gothic UI", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-size: 9.7px;
+      line-height: 1.42;
     }
+
+    /* ??????????? */
+    .toolbar {
+      max-width: 210mm;
+      margin: 0 auto 14px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--line-soft);
+      border-radius: 14px;
+      padding: 11px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    .tb-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.01em; }
+    .tb-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .tb-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.active {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.25);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-dark); color: #fff; }
+
+    /* A4 ??? */
     .sheet {
       width: 210mm;
       min-height: 282mm;
-      padding: 9mm 10.5mm;
-      margin: 0 auto 12px;
+      margin: 0 auto 16px;
       background: #fff;
-      box-sizing: border-box;
+      padding: 9.5mm 11mm;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+    }
+    .page-break { page-break-before: always; break-before: page; }
+
+    .doc-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2.2px solid var(--ink);
+      padding-bottom: 6px;
+      margin-bottom: 9px;
+      gap: 14px;
+    }
+    .doc-badge {
+      display: inline-block;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--accent-bg);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 1.5px 9px;
+      margin-bottom: 4px;
     }
     .doc-title {
-      font-size: 15.5px;
+      font-size: 15.8px;
       font-weight: 800;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
       line-height: 1.25;
       margin: 0;
     }
     .doc-meta {
+      text-align: right;
       font-size: 9.2px;
       line-height: 1.45;
-      text-align: right;
+      color: var(--muted);
+      white-space: nowrap;
     }
+    .doc-meta strong { color: var(--ink); font-size: 10.2px; }
+
     .sec-hd {
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 4px 8px;
-      margin: 9px 0 5px;
       background: var(--accent-bg);
-      color: var(--accent);
-      border-left: 4px solid var(--accent);
+      border-left: 4px solid var(--accent-dark);
+      border-radius: 0 4px 4px 0;
+      padding: 4px 9px;
+      margin: 10px 0 5px;
+      font-weight: 800;
+      font-size: 10.4px;
+      color: var(--accent-dark);
     }
+
     table.t {
       width: 100%;
       border-collapse: collapse;
@@ -58,79 +138,121 @@
       margin-bottom: 7px;
     }
     table.t th, table.t td {
-      padding: 4.5px 7px;
-      font-size: 9.5px;
-      line-height: 1.38;
       border: 1px solid var(--line);
+      padding: 4.6px 7px;
+      font-size: 9.4px;
+      line-height: 1.38;
       vertical-align: top;
       word-break: break-word;
     }
     table.t th {
-      width: 23%;
       background: var(--bg-soft);
       font-weight: 700;
       text-align: left;
+      width: 23%;
     }
+    .bold { font-weight: 700; }
+    .calc { font-weight: 800; color: var(--accent-dark); }
+
+    .shift-table th { text-align: center; background: #e2e8f0; font-size: 8.9px; }
+    .shift-table td { text-align: center; font-size: 8.9px; padding: 3.8px 5px; }
+    .shift-table td.left { text-align: left; }
+
+    .num-in {
+      width: 54px;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-size: 9.2px;
+      background: #f8fafc;
+      text-align: right;
+    }
+
     .legal-box {
-      font-size: 9px;
-      line-height: 1.45;
-      padding: 7px 9px;
-      margin-top: 8px;
       border: 1px solid var(--line);
       background: var(--bg-soft);
-      border-radius: 5px;
+      border-radius: 6px;
+      padding: 7.5px 10px;
+      font-size: 9px;
+      line-height: 1.45;
+      margin-top: 8px;
     }
     .sign-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
+      gap: 10px;
+      margin-top: 9px;
     }
     .sign-card {
-      min-height: 78px;
-      padding: 8px 10px;
       border: 1px solid var(--line);
-      border-radius: 5px;
+      border-radius: 6px;
+      padding: 8px 10px;
       background: #fff;
+      min-height: 80px;
     }
     .sign-hd {
-      font-size: 9.5px;
+      font-size: 9.6px;
       font-weight: 800;
+      border-bottom: 1px dashed #cbd5e1;
+      padding-bottom: 4px;
       margin-bottom: 8px;
     }
     .sign-foot {
-      font-size: 8.8px;
       margin-top: 24px;
+      border-top: 1px solid #94a3b8;
+      padding-top: 3px;
+      font-size: 8.8px;
+      color: var(--muted);
       display: flex;
       justify-content: space-between;
-      color: var(--muted);
     }
+
+    /* ????????1????1??????? */
+    body.lang-ja .section-pt,
+    body.lang-ja .section-en { display: none !important; }
+    body.lang-pt .section-ja,
+    body.lang-pt .section-en { display: none !important; }
+    body.lang-en .section-ja,
+    body.lang-en .section-pt { display: none !important; }
+
     @page { size: A4 portrait; margin: 5mm; }
     @media print {
       body { background: #fff; padding: 0; }
-      .sheet { width: 100%; min-height: auto; margin: 0; padding: 0; }
+      .toolbar { display: none !important; }
+      .sheet {
+        width: 100%;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
       .page-break { page-break-before: always; break-before: page; }
-      .sec-hd, table.t th, .legal-box { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .doc-badge, .sec-hd, table.t th, .shift-table th, .legal-box, .num-in {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
     }
   </style>
 </head>
-<body class="doc-ja">
+<body class="lang-ja">
   <div class="toolbar">
     <div>
-      <div class="tb-title">労働条件書類（日本語 / Português / English）</div>
-      <div class="tb-sub">表示・印刷する言語を選択してください</div>
+      <div class="tb-title">労働条件書類（言語別表示）</div>
+      <div class="tb-sub">日本語版・Português・English を切り替えて印刷してください</div>
     </div>
     <div class="tb-actions">
-      <button type="button" class="btn" id="btnJa" onclick="setDocLang('ja')">日本語版</button>
-      <button type="button" class="btn" id="btnPt" onclick="setDocLang('pt')">Português</button>
-      <button type="button" class="btn" id="btnEn" onclick="setDocLang('en')">English</button>
+      <button type="button" class="btn active" id="tabJa" onclick="switchLang('ja')">日本語版</button>
+      <button type="button" class="btn" id="tabPt" onclick="switchLang('pt')">Português</button>
+      <button type="button" class="btn" id="tabEn" onclick="switchLang('en')">English</button>
       <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">復帰</a>
       <button type="button" class="btn btn-primary" onclick="window.print()">印刷 / PDF</button>
     </div>
   </div>
 
-  <!-- ==================== ???? ==================== -->
-  <div class="doc-ja-section">
+  <!-- ???? -->
+  <div class="section-ja">
     <div class="sheet">
       <div class="doc-top">
         <div>
@@ -143,17 +265,15 @@
           <div>日本語 1 / 2</div>
         </div>
       </div>
-
       <table class="t">
         <tr><th>従業員氏名・番号</th><td><span class="bold">{{ emp.name }}</span> ({{ emp.employee_no }})</td><th style="width:16%;">契約区分</th><td style="width:20%;"><span class="bold">{{ contract_type_label }}</span></td></tr>
         <tr><th>住所</th><td colspan="3">{{ emp.address|default:'-' }}</td></tr>
         <tr><th>契約期間・適用日</th><td colspan="3"><span class="bold">{{ period_str|default:'未設定' }}</span> ／ 適用日: {{ hire_date_str }}</td></tr>
-        <tr><th>就業場所（雇入直後）</th><td colspan="3"><span class="bold">{{ client.name|default:'' }}</span> {{ client.workplace_name|default:'' }} {{ client.workplace_address|default:client.address|default:'' }}</td></tr>
-        <tr><th>就業場所（変更の範囲）</th><td colspan="3">会社が労偣者派遣個別契約を締結している派遣先事業所（主に静岡県西部地域）</td></tr>
+        <tr><th>就業堰所（雇入直後）</th><td colspan="3"><span class="bold">{{ client.name|default:'' }}</span> {{ client.workplace_name|default:'' }} {{ client.workplace_address|default:client.address|default:'' }}</td></tr>
+        <tr><th>就業堰所（変更の範囲）</th><td colspan="3">会社が労偣者派遣個別契約を締結している派遣先事業所（主に静岡県西部地域）</td></tr>
         <tr><th>業務内容（雇入直後）</th><td colspan="3">{{ client.job_description|default:'製造・組立・検査及び付帯作業' }}</td></tr>
         <tr><th>業務内容（変更の範囲）</th><td colspan="3">派遣先事業所における製造、梱包、運搬、清掃及び付帯業務</td></tr>
       </table>
-
       <div class="sec-hd">始業・終業時刻、休憩時間・シフト</div>
       <table class="t shift-table">
         <tr><th style="width:11%;">区分</th><th style="width:20%;">就業時間</th><th style="width:10%;">実働</th><th style="width:10%;">休憩</th><th style="width:49%;">休憩時間帯</th></tr>
@@ -161,38 +281,29 @@
         <tr><td class="bold">2直</td><td>17:00 ～ 02:00</td><td>8h</td><td>60分</td><td class="left">19:00～19:10 / 21:10～21:50 / 23:50～24:00</td></tr>
         <tr><td class="bold">3直</td><td>20:15 ～ 05:15</td><td>8h</td><td>60分</td><td class="left">22:10～22:20 / 24:20～25:00 / 03:00～03:10</td></tr>
       </table>
-
       <table class="t">
-        <tr><th>所定時間外・休日労働</th><td colspan="3">有（36協定範囲内：1日6h / 1週30h / 1月42h / 1年320h目安）　休日労働：月2日以内　／　休日：会社カレンダーによる　／　有給：6ヵ月続綔勤務後法定付与</td></tr>
-        <tr><th>契約更新・退職・解雇</th><td colspan="3">更新：業務量・勤務状況で判断 ／ 定年65歳（再雇用あり）　／　自己都合退職：30日前申出 ／ 休業手当：労基法第26条</td></tr>
-        <tr><th>労使協定（法第30条の4）</th><td colspan="3">協定対象派遣労働者（昇給・賞与・退職手当は協定方式）　／　説明求める権利あり（不利益取扱なし）</td></tr>
+        <tr><th>所定時間外・休日労働</th><td colspan="3">有（36協定範囲内：1日6h / 1週30h / 1月42h / 1年320h目安）　休日労働：月2日以内 ／ 休日：会社カレンダーによる ／ 有給：6ヵ月継綔勤務後法定付与</td></tr>
+        <tr><th>契約更新・退職・解雇</th><td colspan="3">更新：業務量・勤務状況で判断 ／ 定年65歳（再雇用あり） ／ 自己都合退職：30日前申出 ／ 休業手当：労基法第26条</td></tr>
+        <tr><th>労使協定（法第30条の4）</th><td colspan="3">協定対象派遣労働者（昇給・賞与・退職手当は協定方式） ／ 説明求める権利あり（不利益取扱なし）</td></tr>
       </table>
-
       <div class="sec-hd">賃金・手当・通勤手当</div>
       <table class="t">
-        <tr><th>基本給（時間給）</th><td>&yen; <span id="baseWageJa" class="bold">{{ base_wage }}</span> / 時</td><th>時間外（1.25倍）</th><td>&yen; <span id="otWageJa" class="calc">{{ ot_rate }}</span> / 時</td></tr>
-        <tr><th>休日（1.35倍）</th><td>&yen; <span id="holWageJa" class="calc">{{ hol_rate }}</span> / 時</td><th>深夜（+1.25倍）</th><td>&yen; <span id="nightWageJa" class="calc">{{ night_rate }}</span> / 時</td></tr>
-        <tr><th>通勤手当</th><td colspan="3">&yen; <span id="kmRateJa" class="bold">10</span>/km &times; 往復 <span id="kmDistJa" class="bold">{{ commute_km }}</span>km &times; 実働 <input id="workDaysJa" class="num-in" type="number" value="21" oninput="recalcAll(this)"> 日 ＝ <span id="transTotalJa" class="calc">2,100</span> 円</td></tr>
-        <tr><th>締日・支払日・保険</th><td colspan="3">{{ client.billing_terms|default:'末日締め・翌月20日口座振込' }} ／ 健保・厚年：{% if emp.shakai_hoken %}加入{% else %}対豦外・手続中{% endif %} ／ 雇保・労災：{% if emp.koyo_hoken %}加入{% else %}対豦外・手続中{% endif %}</td></tr>
+        <tr><th>基本給（時間給）</th><td>&yen; <span id="baseWage" class="bold">{{ base_wage }}</span> / 時</td><th>時間外（1.25倍）</th><td>&yen; <span id="otWage" class="calc">{{ ot_rate }}</span> / 時</td></tr>
+        <tr><th>休日（1.35倍）</th><td>&yen; <span id="holWage" class="calc">{{ hol_rate }}</span> / 時</td><th>深夜（+1.25倍）</th><td>&yen; <span id="nightWage" class="calc">{{ night_rate }}</span> / 時</td></tr>
+        <tr><th>通勤手当</th><td colspan="3">&yen; <span id="kmRate" class="bold">10</span>/km &times; 往復 <span id="kmDist" class="bold">{{ commute_km }}</span>km &times; 実働 <input id="workDays" class="num-in" type="number" value="21" oninput="recalc()"> 日 ＝ <span id="transTotal" class="calc">2,100</span> 円</td></tr>
+        <tr><th>締日・支払日・保険</th><td colspan="3">{{ client.billing_terms|default:'末日締め・翌月20日口座振込' }} ／ 健保・厚年：{% if emp.shakai_hoken %}加入{% else %}対象外・手続中{% endif %} ／ 雇保・労災：{% if emp.koyo_hoken %}加入{% else %}対象外・手続中{% endif %}</td></tr>
       </table>
     </div>
-
     <div class="sheet page-break">
       <div class="doc-top">
-        <div>
-          <div class="doc-badge">労働者派遣法第34条明示</div>
-          <h1 class="doc-title">就業条件明示書（{{ contract_type_label }}）</h1>
-        </div>
-        <div class="doc-meta">
-          <div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div>
-          <div>日本語 2 / 2</div>
-        </div>
+        <div><div class="doc-badge">労働者派遣法第34条明示</div><h1 class="doc-title">就業条件明示書（{{ contract_type_label }}）</h1></div>
+        <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div><div>日本語 2 / 2</div></div>
       </div>
       <table class="t">
         <tr><th>派遣先事業所</th><td><span class="bold">{{ client.name|default:'' }}</span> {{ client.workplace_name|default:'' }}</td><th style="width:15%;">電話</th><td style="width:20%;">{{ client.phone|default:'-' }}</td></tr>
         <tr><th>就業堰所・部署</th><td colspan="3">{{ client.workplace_address|default:client.address|default:'-' }}</td></tr>
         <tr><th>組織単位・指揮命令者</th><td>{{ client.client_manager_dept|default:'-' }} / {{ client.commander_name|default:client.representative_name|default:'-' }}</td><th>派遣先責任者</th><td>{{ client.client_manager_name|default:client.contact_name|default:'-' }}</td></tr>
-        <tr><th>抵触日・派遣料金</th><td colspan="3">抵触日：{{ client.conflict_date|default:'無（対豦外）' }} ／ 派遣斑金平均：令和8年度報告基準</td></tr>
+        <tr><th>抵触日・派遣斑金</th><td colspan="3">抵触日：{{ client.conflict_date|default:'無（対象外）' }} ／ 派遣斑金平均：令和8年度報告基準</td></tr>
         <tr><th>苦情処理・連携</th><td colspan="3">派遣先・派遣元の責任者が密接に連携して遅滞なく対応し結果を通知します。</td></tr>
         <tr><th>派遣元事業主</th><td colspan="3">株式会社 和大サポート（派 22-301404） ／ &#12306;430-0901 静岡県浞松市中央区曳馬1-6-20 ／ TEL 053-523-8100</td></tr>
       </table>
@@ -204,21 +315,13 @@
     </div>
   </div>
 
-  <!-- ==================== ??????? ==================== -->
-  <div class="doc-pt-section">
+  <!-- Portugu?s -->
+  <div class="section-pt">
     <div class="sheet">
       <div class="doc-top">
-        <div>
-          <div class="doc-badge">Art. 15 da CLT / Art. 34 da Lei de Despacho</div>
-          <h1 class="doc-title">Contrato de Trabalho e Aviso de Condições de Trabalho</h1>
-        </div>
-        <div class="doc-meta">
-          <div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div>
-          <div>Admissão: {{ hire_date_str }}</div>
-          <div>Português 1 / 2</div>
-        </div>
+        <div><div class="doc-badge">Art. 15 da CLT / Art. 34 da Lei de Despacho</div><h1 class="doc-title">Contrato de Trabalho e Aviso de Condições de Trabalho</h1></div>
+        <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div><div>Admissão: {{ hire_date_str }}</div><div>Português 1 / 2</div></div>
       </div>
-
       <table class="t">
         <tr><th>Trabalhador / Matrícula</th><td><span class="bold">{{ emp.name }}</span> ({{ emp.employee_no }})</td><th style="width:16%;">Tipo</th><td style="width:20%;"><span class="bold">{{ contract_type_label }}</span></td></tr>
         <tr><th>Endereço</th><td colspan="3">{{ emp.address|default:'-' }}</td></tr>
@@ -228,7 +331,6 @@
         <tr><th>Atividades (inicial)</th><td colspan="3">{{ client.job_description|default:'Produção, montagem, inspeção e tarefas correlatas' }}</td></tr>
         <tr><th>Âmbito de mudança (função)</th><td colspan="3">Produção, embalagem, transporte, limpeza e serviços auxiliares nas empresas contratantes.</td></tr>
       </table>
-
       <div class="sec-hd">Horários, Turnos e Intervalos</div>
       <table class="t shift-table">
         <tr><th style="width:11%;">Turno</th><th style="width:20%;">Horário</th><th style="width:10%;">Efetivo</th><th style="width:10%;">Pausa</th><th style="width:49%;">Faixas de intervalo</th></tr>
@@ -236,42 +338,33 @@
         <tr><td class="bold">2º</td><td>17:00 ~ 02:00</td><td>8h</td><td>60min</td><td class="left">19:00~19:10 / 21:10~21:50 / 23:50~24:00</td></tr>
         <tr><td class="bold">3º</td><td>20:15 ~ 05:15</td><td>8h</td><td>60min</td><td class="left">22:10~22:20 / 24:20~25:00 / 03:00~03:10</td></tr>
       </table>
-
       <table class="t">
-        <tr><th>Horas extras / Folgas</th><td colspan="3">Sim (limite do acordo 36: 6h/dia, 30h/sem, 42h/mês, 320h/ano) / Trabalho em folga: até 2 dias/mês / Folgas: calendário da empresa / Férias: após 6 meses</td></tr>
-        <tr><th>Renovação / Rescisão</th><td colspan="3">Renovação: conforme volume e desempenho / Aposentadoria: 65 anos (recontratação) / Demissão: aviso de 30 dias / Compensação: Art. 26</td></tr>
-        <tr><th>Acordo (Art. 30-4)</th><td colspan="3">Sujeito ao acordo trabalhista (aumento, bônus e indenização incluídos conforme acordo) / Direito de solicitar explicação sem retaliação</td></tr>
+        <tr><th>Horas extras / Folgas</th><td colspan="3">Sim (limite do acordo 36: 6h/dia, 30h/sem, 42h/mês, 320h/ano) / Folga trabalhada: até 2 dias/mês / Férias: após 6 meses</td></tr>
+        <tr><th>Renovação / Rescisão</th><td colspan="3">Renovação: conforme volume e desempenho / Aposentadoria: 65 anos / Demissão: aviso de 30 dias / Art. 26</td></tr>
+        <tr><th>Acordo (Art. 30-4)</th><td colspan="3">Sujeito ao acordo trabalhista (aumento, bônus e indenização conforme acordo) / Direito de solicitar explicação</td></tr>
       </table>
-
       <div class="sec-hd">Remuneração, Adicionais e Transporte</div>
       <table class="t">
-        <tr><th>Salário base (hora)</th><td>&yen; <span id="baseWagePt" class="bold">{{ base_wage }}</span> / h</td><th>Hora extra (1,25x)</th><td>&yen; <span id="otWagePt" class="calc">{{ ot_rate }}</span> / h</td></tr>
-        <tr><th>Feriado (1,35x)</th><td>&yen; <span id="holWagePt" class="calc">{{ hol_rate }}</span> / h</td><th>Noturno (+1,25x)</th><td>&yen; <span id="nightWagePt" class="calc">{{ night_rate }}</span> / h</td></tr>
-        <tr><th>Vale-transporte</th><td colspan="3">&yen; <span id="kmRatePt" class="bold">10</span>/km &times; ida e volta <span id="kmDistPt" class="bold">{{ commute_km }}</span>km &times; <input id="workDaysPt" class="num-in" type="number" value="21" oninput="recalcAll(this)"> dias = <span id="transTotalPt" class="calc">2,100</span> ienes</td></tr>
-        <tr><th>Fechamento / Seguros</th><td colspan="3">{{ client.billing_terms|default:'Fechamento fim do mês / Pagamento dia 20 do mês seguinte' }} / Saúde e Pensão: {% if emp.shakai_hoken %}Inscrito{% else %}Em análise / Não aplicável{% endif %} / Desemprego e Acidente: {% if emp.koyo_hoken %}Inscrito{% else %}Em análise / Não aplicável{% endif %}</td></tr>
+        <tr><th>Salário base (hora)</th><td>&yen; <span class="bold">{{ base_wage }}</span> / h</td><th>Hora extra (1,25x)</th><td>&yen; <span class="calc">{{ ot_rate }}</span> / h</td></tr>
+        <tr><th>Feriado (1,35x)</th><td>&yen; <span class="calc">{{ hol_rate }}</span> / h</td><th>Noturno (+1,25x)</th><td>&yen; <span class="calc">{{ night_rate }}</span> / h</td></tr>
+        <tr><th>Vale-transporte</th><td colspan="3">&yen; 10/km &times; ida e volta {{ commute_km }}km &times; 21 dias = <span class="calc">2,100</span> ienes</td></tr>
+        <tr><th>Fechamento / Seguros</th><td colspan="3">{{ client.billing_terms|default:'Fechamento fim do mês / Pagamento dia 20 do mês seguinte' }} / Saúde e Pensão: {% if emp.shakai_hoken %}Inscrito{% else %}Em análise{% endif %} / Desemprego: {% if emp.koyo_hoken %}Inscrito{% else %}Em análise{% endif %}</td></tr>
       </table>
     </div>
-
     <div class="sheet page-break">
       <div class="doc-top">
-        <div>
-          <div class="doc-badge">Art. 34 da Lei de Despacho</div>
-          <h1 class="doc-title">Notificação dos Termos e Condições de Trabalho</h1>
-        </div>
-        <div class="doc-meta">
-          <div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div>
-          <div>Português 2 / 2</div>
-        </div>
+        <div><div class="doc-badge">Art. 34 da Lei de Despacho</div><h1 class="doc-title">Notificação dos Termos e Condições de Trabalho</h1></div>
+        <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div><div>Português 2 / 2</div></div>
       </div>
       <table class="t">
         <tr><th>Empresa receptora</th><td><span class="bold">{{ client.name|default:'' }}</span> {{ client.workplace_name|default:'' }}</td><th style="width:15%;">Tel.</th><td style="width:20%;">{{ client.phone|default:'-' }}</td></tr>
         <tr><th>Local / Setor</th><td colspan="3">{{ client.workplace_address|default:client.address|default:'-' }}</td></tr>
         <tr><th>Unidade / Comandante</th><td>{{ client.client_manager_dept|default:'-' }} / {{ client.commander_name|default:client.representative_name|default:'-' }}</td><th>Resp. receptora</th><td>{{ client.client_manager_name|default:client.contact_name|default:'-' }}</td></tr>
-        <tr><th>Prazo / Valor médio</th><td colspan="3">Conflito: {{ client.conflict_date|default:'Sem restrição / Não aplicável' }} / Média de despacho: conforme relatório anual (Ano 8 de Reiwa)</td></tr>
+        <tr><th>Prazo / Valor médio</th><td colspan="3">Conflito: {{ client.conflict_date|default:'Sem restrição' }} / Média: conforme relatório anual (Reiwa 8)</td></tr>
         <tr><th>Queixas e trâmite</th><td colspan="3">Os responsáveis da empresa receptora e expedidora atuam em conjunto e notificam o resultado sem demora.</td></tr>
         <tr><th>Empresa expedidora</th><td colspan="3">Wadai Support Co., Ltd. (派 22-301404) / &#12306;430-0901 Hikuma 1-6-20, Chuo-ku, Hamamatsu, Shizuoka / TEL 053-523-8100</td></tr>
       </table>
-      <div class="legal-box">[Entrega eletrônica] Este documento é entregue por meio eletrônico. Em caso de divergência, comunique em até 7 dias à administração.</div>
+      <div class="legal-box">[Entrega eletrônica] Este documento é entregue por meio eletrônico. Em caso de divergência, comunique em até 7 dias.</div>
       <div class="sign-grid">
         <div class="sign-card"><div class="sign-hd">Ciência do Trabalhador</div><div>Nome: <span class="bold">{{ emp.name }}</span></div><div class="sign-foot"><span>Data: ____/____/______</span><span>Assinatura</span></div></div>
         <div class="sign-card"><div class="sign-hd">Confirmação da Empresa</div><div><span class="bold">Wadai Support Co., Ltd.</span></div><div class="sign-foot"><span>Data: ____/____/______</span><span>Carimbo / Resp.</span></div></div>
@@ -279,31 +372,22 @@
     </div>
   </div>
 
-  <!-- ==================== ??? ==================== -->
-  <div class="doc-en-section">
+  <!-- English -->
+  <div class="section-en">
     <div class="sheet">
       <div class="doc-top">
-        <div>
-          <div class="doc-badge">Labor Standards Act Art. 15 / Worker Dispatching Act Art. 34</div>
-          <h1 class="doc-title">Employment Contract &amp; Notice of Working Conditions</h1>
-        </div>
-        <div class="doc-meta">
-          <div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div>
-          <div>Hire Date: {{ hire_date_str }}</div>
-          <div>English 1 / 2</div>
-        </div>
+        <div><div class="doc-badge">Labor Standards Act Art. 15 / Dispatching Act Art. 34</div><h1 class="doc-title">Employment Contract &amp; Notice of Working Conditions</h1></div>
+        <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div><div>Hire Date: {{ hire_date_str }}</div><div>English 1 / 2</div></div>
       </div>
-
       <table class="t">
         <tr><th>Employee Name / ID</th><td><span class="bold">{{ emp.name }}</span> ({{ emp.employee_no }})</td><th style="width:16%;">Type</th><td style="width:20%;"><span class="bold">{{ contract_type_label }}</span></td></tr>
         <tr><th>Address</th><td colspan="3">{{ emp.address|default:'-' }}</td></tr>
-        <tr><th>Contract Period / Effective</th><td colspan="3"><span class="bold">{{ period_str|default:'Not set' }}</span> / Effective: {{ hire_date_str }}</td></tr>
+        <tr><th>Period / Effective</th><td colspan="3"><span class="bold">{{ period_str|default:'Not set' }}</span> / Effective: {{ hire_date_str }}</td></tr>
         <tr><th>Workplace (Initial)</th><td colspan="3"><span class="bold">{{ client.name|default:'' }}</span> {{ client.workplace_name|default:'' }} {{ client.workplace_address|default:client.address|default:'' }}</td></tr>
-        <tr><th>Workplace (Scope of Change)</th><td colspan="3">Client establishments with an individual worker dispatch contract (mainly western Shizuoka Prefecture).</td></tr>
-        <tr><th>Job Description (Initial)</th><td colspan="3">{{ client.job_description|default:'Manufacturing, assembly, inspection, and related duties' }}</td></tr>
-        <tr><th>Job Description (Scope of Change)</th><td colspan="3">Manufacturing, packing, transport, cleaning, and ancillary work at client establishments.</td></tr>
+        <tr><th>Workplace (Scope)</th><td colspan="3">Client establishments with an individual dispatch contract (mainly western Shizuoka Prefecture).</td></tr>
+        <tr><th>Job Description</th><td colspan="3">{{ client.job_description|default:'Manufacturing, assembly, inspection, and related duties' }}</td></tr>
+        <tr><th>Scope of Change</th><td colspan="3">Manufacturing, packing, transport, cleaning, and ancillary work at client establishments.</td></tr>
       </table>
-
       <div class="sec-hd">Working Hours, Shifts, and Break Times</div>
       <table class="t shift-table">
         <tr><th style="width:11%;">Shift</th><th style="width:20%;">Hours</th><th style="width:10%;">Actual</th><th style="width:10%;">Break</th><th style="width:49%;">Break Schedule</th></tr>
@@ -311,42 +395,33 @@
         <tr><td class="bold">2nd</td><td>17:00 - 02:00</td><td>8h</td><td>60min</td><td class="left">19:00-19:10 / 21:10-21:50 / 23:50-24:00</td></tr>
         <tr><td class="bold">3rd</td><td>20:15 - 05:15</td><td>8h</td><td>60min</td><td class="left">22:10-22:20 / 24:20-25:00 / 03:00-03:10</td></tr>
       </table>
-
       <table class="t">
-        <tr><th>Overtime / Days Off</th><td colspan="3">Yes (Article 36 Agreement limits: 6h/day, 30h/week, 42h/month, 320h/year) / Holiday work: up to 2 days/month / Days off: per company calendar / Paid leave: granted after 6 months</td></tr>
-        <tr><th>Renewal / Termination</th><td colspan="3">Renewal: based on workload &amp; performance / Mandatory retirement: age 65 (re-employment available) / Resignation: 30 days prior notice / Leave allowance: Art. 26</td></tr>
-        <tr><th>Labor-Management Agreement</th><td colspan="3">Subject to Art. 30-4 Agreement (raises, bonuses, and severance included per agreement) / Right to request explanation without disadvantage</td></tr>
+        <tr><th>Overtime / Days Off</th><td colspan="3">Yes (Article 36 limits: 6h/day, 30h/week, 42h/month, 320h/year) / Holiday work: up to 2 days/month / Paid leave: after 6 months</td></tr>
+        <tr><th>Renewal / Termination</th><td colspan="3">Renewal: based on workload &amp; performance / Retirement: age 65 / Resignation: 30 days notice / Leave allowance: Art. 26</td></tr>
+        <tr><th>Agreement (Art. 30-4)</th><td colspan="3">Subject to labor-management agreement (raises, bonuses, severance included) / Right to request explanation</td></tr>
       </table>
-
       <div class="sec-hd">Wages, Allowances, and Commuting</div>
       <table class="t">
-        <tr><th>Base Wage (Hourly)</th><td>&yen; <span id="baseWageEn" class="bold">{{ base_wage }}</span> / h</td><th>Overtime (1.25x)</th><td>&yen; <span id="otWageEn" class="calc">{{ ot_rate }}</span> / h</td></tr>
-        <tr><th>Holiday (1.35x)</th><td>&yen; <span id="holWageEn" class="calc">{{ hol_rate }}</span> / h</td><th>Late Night (+1.25x)</th><td>&yen; <span id="nightWageEn" class="calc">{{ night_rate }}</span> / h</td></tr>
-        <tr><th>Commuting Allowance</th><td colspan="3">&yen; <span id="kmRateEn" class="bold">10</span>/km &times; round trip <span id="kmDistEn" class="bold">{{ commute_km }}</span>km &times; <input id="workDaysEn" class="num-in" type="number" value="21" oninput="recalcAll(this)"> days = <span id="transTotalEn" class="calc">2,100</span> JPY</td></tr>
-        <tr><th>Payroll / Insurance</th><td colspan="3">{{ client.billing_terms|default:'Cutoff: end of month / Payday: 20th of following month' }} / Health &amp; Pension: {% if emp.shakai_hoken %}Enrolled{% else %}Pending / Not applicable{% endif %} / Employment &amp; Accident: {% if emp.koyo_hoken %}Enrolled{% else %}Pending / Not applicable{% endif %}</td></tr>
+        <tr><th>Base Wage (Hourly)</th><td>&yen; <span class="bold">{{ base_wage }}</span> / h</td><th>Overtime (1.25x)</th><td>&yen; <span class="calc">{{ ot_rate }}</span> / h</td></tr>
+        <tr><th>Holiday (1.35x)</th><td>&yen; <span class="calc">{{ hol_rate }}</span> / h</td><th>Late Night (+1.25x)</th><td>&yen; <span class="calc">{{ night_rate }}</span> / h</td></tr>
+        <tr><th>Commuting Allowance</th><td colspan="3">&yen; 10/km &times; round trip {{ commute_km }}km &times; 21 days = <span class="calc">2,100</span> JPY</td></tr>
+        <tr><th>Payroll / Insurance</th><td colspan="3">{{ client.billing_terms|default:'Cutoff: end of month / Payday: 20th of next month' }} / Health &amp; Pension: {% if emp.shakai_hoken %}Enrolled{% else %}Pending{% endif %} / Employment: {% if emp.koyo_hoken %}Enrolled{% else %}Pending{% endif %}</td></tr>
       </table>
     </div>
-
     <div class="sheet page-break">
       <div class="doc-top">
-        <div>
-          <div class="doc-badge">Worker Dispatching Act Art. 34</div>
-          <h1 class="doc-title">Notice of Working Conditions for Dispatched Worker</h1>
-        </div>
-        <div class="doc-meta">
-          <div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div>
-          <div>English 2 / 2</div>
-        </div>
+        <div><div class="doc-badge">Worker Dispatching Act Art. 34</div><h1 class="doc-title">Notice of Working Conditions for Dispatched Worker</h1></div>
+        <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div><div>English 2 / 2</div></div>
       </div>
       <table class="t">
         <tr><th>Client Company</th><td><span class="bold">{{ client.name|default:'' }}</span> {{ client.workplace_name|default:'' }}</td><th style="width:15%;">Tel.</th><td style="width:20%;">{{ client.phone|default:'-' }}</td></tr>
         <tr><th>Workplace / Dept.</th><td colspan="3">{{ client.workplace_address|default:client.address|default:'-' }}</td></tr>
         <tr><th>Org. Unit / Supervisor</th><td>{{ client.client_manager_dept|default:'-' }} / {{ client.commander_name|default:client.representative_name|default:'-' }}</td><th>Client Manager</th><td>{{ client.client_manager_name|default:client.contact_name|default:'-' }}</td></tr>
-        <tr><th>Limit Date / Avg. Fee</th><td colspan="3">Conflict date: {{ client.conflict_date|default:'None / Not applicable' }} / Average dispatch fee: per annual report (Reiwa 8)</td></tr>
-        <tr><th>Grievance Handling</th><td colspan="3">Client and agency managers coordinate closely to resolve grievances promptly and notify the worker of results.</td></tr>
+        <tr><th>Limit Date / Avg. Fee</th><td colspan="3">Conflict date: {{ client.conflict_date|default:'None' }} / Average fee: per annual report (Reiwa 8)</td></tr>
+        <tr><th>Grievance Handling</th><td colspan="3">Client and agency managers coordinate closely to resolve grievances promptly and notify the worker.</td></tr>
         <tr><th>Dispatching Agency</th><td colspan="3">Wadai Support Co., Ltd. (License: 派 22-301404) / 1-6-20 Hikuma, Chuo-ku, Hamamatsu, Shizuoka 430-0901 / TEL 053-523-8100</td></tr>
       </table>
-      <div class="legal-box">[Electronic Delivery] This document is delivered electronically. If you have any objection or question, please contact the office within 7 days of receipt.</div>
+      <div class="legal-box">[Electronic Delivery] Delivered electronically. Please contact the office within 7 days of receipt if you have any objection.</div>
       <div class="sign-grid">
         <div class="sign-card"><div class="sign-hd">Employee Acknowledgment</div><div>Name: <span class="bold">{{ emp.name }}</span></div><div class="sign-foot"><span>Date: ____/____/______</span><span>Signature</span></div></div>
         <div class="sign-card"><div class="sign-hd">Company Confirmation</div><div><span class="bold">Wadai Support Co., Ltd.</span></div><div class="sign-foot"><span>Date: ____/____/______</span><span>Stamp / Manager</span></div></div>
@@ -355,39 +430,25 @@
   </div>
 
   <script>
-    function setDocLang(mode) {
-      document.body.className = "doc-" + mode;
-      var map = { ja: "btnJa", pt: "btnPt", en: "btnEn", all: "btnAll" };
+    function switchLang(lang) {
+      document.body.className = "lang-" + lang;
+      var map = { ja: "tabJa", pt: "tabPt", en: "tabEn" };
       Object.keys(map).forEach(function(k) {
         var el = document.getElementById(map[k]);
-        if (el) el.classList.toggle("active", k === mode);
+        if (el) el.classList.toggle("active", k === lang);
       });
     }
-    function recalcAll(sourceEl) {
-      var w = parseFloat(document.getElementById("baseWageJa").textContent) || 0;
-      var ot = Math.round(w * 1.25).toLocaleString();
-      var hol = Math.round(w * 1.35).toLocaleString();
-      var ng = Math.round(w * 1.25).toLocaleString();
-      ["Ja", "Pt", "En"].forEach(function(s) {
-        var eOt = document.getElementById("otWage" + s);
-        var eHol = document.getElementById("holWage" + s);
-        var eNg = document.getElementById("nightWage" + s);
-        if (eOt) eOt.textContent = ot;
-        if (eHol) eHol.textContent = hol;
-        if (eNg) eNg.textContent = ng;
-      });
-      var r = parseFloat(document.getElementById("kmRateJa").textContent) || 10;
-      var k = parseFloat(document.getElementById("kmDistJa").textContent) || 0;
-      var d = parseFloat((sourceEl && sourceEl.value) || document.getElementById("workDaysJa").value) || 0;
-      var total = Math.round(r * k * d).toLocaleString();
-      ["Ja", "Pt", "En"].forEach(function(s) {
-        var dEl = document.getElementById("workDays" + s);
-        var tEl = document.getElementById("transTotal" + s);
-        if (dEl && dEl !== sourceEl) dEl.value = d;
-        if (tEl) tEl.textContent = total;
-      });
+    function recalc() {
+      var w = parseFloat(document.getElementById("baseWage").textContent) || 0;
+      document.getElementById("otWage").textContent = Math.round(w * 1.25).toLocaleString();
+      document.getElementById("holWage").textContent = Math.round(w * 1.35).toLocaleString();
+      document.getElementById("nightWage").textContent = Math.round(w * 1.25).toLocaleString();
+      var r = parseFloat(document.getElementById("kmRate").textContent) || 10;
+      var k = parseFloat(document.getElementById("kmDist").textContent) || 0;
+      var d = parseFloat(document.getElementById("workDays").value) || 0;
+      document.getElementById("transTotal").textContent = Math.round(r * k * d).toLocaleString();
     }
-    recalcAll();
+    recalc();
   </script>
 </body>
 </html>
