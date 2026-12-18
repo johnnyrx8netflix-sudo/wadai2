@@ -165,9 +165,7 @@
     body.doc-ja .doc-pt-section, body.doc-ja .doc-en-section { display: none !important; }
     body.doc-pt .doc-ja-section, body.doc-pt .doc-en-section { display: none !important; }
     body.doc-en .doc-ja-section, body.doc-en .doc-pt-section { display: none !important; }
-    body.doc-all .doc-pt-section .sheet:first-child,
-    body.doc-all .doc-en-section .sheet:first-child { page-break-before: always; break-before: page; }
-
+        
     @page { size: A4 portrait; margin: 5mm; }
     @media print {
       body { background: #fff; padding: 0; }
@@ -181,7 +179,7 @@
     }
   </style>
 </head>
-<body class="doc-all">
+<body class="doc-ja">
   <div class="toolbar">
     <div>
       <div class="tb-title">労働条件書類（日本語 / Português / English）</div>
@@ -191,7 +189,6 @@
       <button type="button" class="btn" id="btnJa" onclick="setDocLang('ja')">日本語版</button>
       <button type="button" class="btn" id="btnPt" onclick="setDocLang('pt')">Português</button>
       <button type="button" class="btn" id="btnEn" onclick="setDocLang('en')">English</button>
-      <button type="button" class="btn active" id="btnAll" onclick="setDocLang('all')">3言語（別頁）</button>
       <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">復帰</a>
       <button type="button" class="btn btn-primary" onclick="window.print()">印刷 / PDF</button>
     </div>
