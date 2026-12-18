@@ -240,6 +240,18 @@
     table.t th, table.t td { padding: 2.8px 5.5px; font-size: 8.9px; line-height: 1.3; }
     .sec-hd { padding: 3px 7px; margin: 5px 0 3px; font-size: 9.8px; }
     .shift-table th, .shift-table td { padding: 2.6px 4px; font-size: 8.5px; }
+  
+/* SHEET_ALIGN_FIX */
+.section-ja .sheet, .section-pt .sheet, .section-en .sheet {
+  max-width: 210mm;
+  width: 100%;
+  overflow: hidden;
+}
+.section-ja .sheet > .sec-hd:last-of-type,
+.section-pt .sheet > .sec-hd:last-of-type,
+.section-en .sheet > .sec-hd:last-of-type {
+  margin-top: 6px;
+}
   </style>
 </head>
 <body class="lang-ja">
@@ -379,7 +391,8 @@
     
 
     
-      <div class="sec-hd">Informações Adicionais (Lei de Despacho / CLT)      <div class="sec-hd">Informa??es Adicionais (Lei de Despacho / CLT)</div>
+      <div class="sec-hd">Informações Adicionais (Lei de Despacho / CLT)      
+          <div class="sec-hd">Informa??es Adicionais (Lei de Despacho / CLT)</div>
       <table class="t">
         <tr><th>Classifica??o / Fun??o</th><td colspan="3">Decreto: N?o aplic?vel ? Responsabilidade: Sem autoridade de comando outorgada</td></tr>
         <tr><th>Per?odo / Conflito</th><td colspan="3">Despacho: {{ period_str|default:'Conforme contrato' }} ? Prazo limite: {{ client.conflict_date|default:'N?o aplic?vel' }}</td></tr>
