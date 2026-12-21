@@ -221,7 +221,7 @@
   <div class="toolbar">
     <div>
       <div class="tb-title">就業条件明示書 兼 労働条件通知書（JA / PT / EN）</div>
-      <div class="tb-sub">表示・印刷する言語を切り替えてください（◎/○ はクリックで訂正可）</div>
+      <div class="tb-sub">表示・印刷する言語を切り替えてください（●/○ はクリックで訂正可）</div>
     </div>
     <div class="tb-actions">
       <button type="button" class="btn active" id="tabJa" onclick="switchLang('ja')">日本語版</button>
@@ -274,7 +274,7 @@
           <td style="text-align:center;">
             <span class="choice-group" data-choice-group="seirei">
               <button type="button" class="choice-btn" data-label="政令 号" aria-pressed="false">○ 政令 号</button>
-              <button type="button" class="choice-btn is-selected" data-label="非該当" aria-pressed="true">◎ 非該当</button>
+              <button type="button" class="choice-btn is-selected" data-label="非該当" aria-pressed="true">● 非該当</button>
             </span>
           </td>
         </tr>
@@ -283,7 +283,7 @@
           <td colspan="3">
             <span class="note-sm">(注) 業務に伴って行使するものとして付与される権限の範囲・程度</span>
             <span class="choice-group" data-choice-group="auth">
-              <button type="button" class="choice-btn is-selected" data-label="付与される権限なし" aria-pressed="true">◎ 付与される権限なし</button>
+              <button type="button" class="choice-btn is-selected" data-label="付与される権限なし" aria-pressed="true">● 付与される権限なし</button>
               <button type="button" class="choice-btn" data-label="付与される権限あり" aria-pressed="false">○ 付与される権限あり</button>
             </span>
           </td>
@@ -301,7 +301,7 @@
           <td colspan="3">
             <span class="choice-group" data-choice-group="term">
               <button type="button" class="choice-btn" data-label="期間の定め無" aria-pressed="false">○ 期間の定め無</button> ／
-              <button type="button" class="choice-btn is-selected" data-label="期間の定め有" aria-pressed="true">◎ 期間の定め有</button>
+              <button type="button" class="choice-btn is-selected" data-label="期間の定め有" aria-pressed="true">● 期間の定め有</button>
             </span>
             {{ period_str|default:'令和 8 年 月 日 ～ 令和 9 年 月 日' }}
           </td>
@@ -311,7 +311,7 @@
           <td colspan="3">
             <span class="choice-group" data-choice-group="renew">
               <button type="button" class="choice-btn" data-label="無" aria-pressed="false">○ 無</button>
-              <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">◎ 有</button>
+              <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">● 有</button>
             </span>
             更新は業務量・勤務成績・態度・能力・経営状況等により判断（更新上限は下欄参照）。
           </td>
@@ -348,7 +348,7 @@
           <td colspan="3">
             <span class="choice-group" data-choice-group="ot">
               <button type="button" class="choice-btn" data-label="無" aria-pressed="false">○ 無</button>
-              <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">◎ 有</button>
+              <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">● 有</button>
             </span>
             （{{ client.overtime_limit_note|default:'1日 8時間 ／ 1ヶ月 45時間 ／ 1年 360時間' }}）
           </td>
@@ -358,7 +358,7 @@
           <td colspan="3">
             <span class="choice-group" data-choice-group="hol">
               <button type="button" class="choice-btn" data-label="無" aria-pressed="false">○ 無</button>
-              <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">◎ 有</button>
+              <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">● 有</button>
             </span>
             （1ヶ月  回 ／ 1年  回）
           </td>
@@ -376,17 +376,17 @@
           <td colspan="3">
             社員食堂
             <span class="choice-group" data-choice-group="fac-caf">
-              <button type="button" class="choice-btn is-selected" data-label="可" aria-pressed="true">◎ 可</button>／
+              <button type="button" class="choice-btn is-selected" data-label="可" aria-pressed="true">● 可</button>／
               <button type="button" class="choice-btn" data-label="否" aria-pressed="false">○ 否</button>
             </span> ｜
             休憩室
             <span class="choice-group" data-choice-group="fac-rest">
-              <button type="button" class="choice-btn is-selected" data-label="可" aria-pressed="true">◎ 可</button>／
+              <button type="button" class="choice-btn is-selected" data-label="可" aria-pressed="true">● 可</button>／
               <button type="button" class="choice-btn" data-label="否" aria-pressed="false">○ 否</button>
             </span> ｜
             ロッカー
             <span class="choice-group" data-choice-group="fac-lock">
-              <button type="button" class="choice-btn is-selected" data-label="可" aria-pressed="true">◎ 可</button>／
+              <button type="button" class="choice-btn is-selected" data-label="可" aria-pressed="true">● 可</button>／
               <button type="button" class="choice-btn" data-label="否" aria-pressed="false">○ 否</button>
             </span>
           </td>
@@ -422,7 +422,7 @@
           <th class="lbl bg-y">協定対象派遣労働者</th>
           <td class="bg-y" colspan="3">
             <span class="choice-group" data-choice-group="kyotei">
-              <button type="button" class="choice-btn is-selected" data-label="該当する" aria-pressed="true">◎ 該当する</button> ／
+              <button type="button" class="choice-btn is-selected" data-label="該当する" aria-pressed="true">● 該当する</button> ／
               <button type="button" class="choice-btn" data-label="該当しない" aria-pressed="false">○ 該当しない</button>
             </span>
             協定有効期間終了日：令和 年 月 日
@@ -436,7 +436,7 @@
           <td colspan="3">
             健康保険
             <span class="choice-group" data-choice-group="ins-kenpo">
-              <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">◎ 有</button>／
+              <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">● 有</button>／
               <button type="button" class="choice-btn" data-label="手続中" aria-pressed="false">○ 手続中</button>／
               <button type="button" class="choice-btn" data-label="無" aria-pressed="false">○ 無</button>
             </span>
@@ -447,7 +447,7 @@
           <td colspan="3">
             厚生年金
             <span class="choice-group" data-choice-group="ins-nenkin">
-              <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">◎ 有</button>／
+              <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">● 有</button>／
               <button type="button" class="choice-btn" data-label="手続中" aria-pressed="false">○ 手続中</button>／
               <button type="button" class="choice-btn" data-label="無" aria-pressed="false">○ 無</button>
             </span>
@@ -458,7 +458,7 @@
           <td colspan="3">
             雇用保険
             <span class="choice-group" data-choice-group="ins-koyo">
-              <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">◎ 有</button>／
+              <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">● 有</button>／
               <button type="button" class="choice-btn" data-label="手続中" aria-pressed="false">○ 手続中</button>／
               <button type="button" class="choice-btn" data-label="無" aria-pressed="false">○ 無</button>
             </span>
@@ -469,7 +469,7 @@
           <th class="lbl">時間内勤務</th>
           <td colspan="3">
             <span class="choice-group" data-choice-group="wage-type">
-              <button type="button" class="choice-btn is-selected" data-label="時給" aria-pressed="true">◎ 時給 <strong id="baseWage">{{ base_wage }}</strong> 円</button> ／
+              <button type="button" class="choice-btn is-selected" data-label="時給" aria-pressed="true">● 時給 <strong id="baseWage">{{ base_wage }}</strong> 円</button> ／
               <button type="button" class="choice-btn" data-label="日給" aria-pressed="false">○ 日給  円</button> ／
               <button type="button" class="choice-btn" data-label="月給" aria-pressed="false">○ 月給  円</button>
             </span>
@@ -503,17 +503,17 @@
                 昇給：
                 <span class="choice-group" data-choice-group="raise">
                   <button type="button" class="choice-btn" data-label="無" aria-pressed="false">○ 無</button>／
-                  <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">◎ 有</button>
+                  <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">● 有</button>
                 </span>
                 賞与：
                 <span class="choice-group" data-choice-group="bonus">
                   <button type="button" class="choice-btn" data-label="無" aria-pressed="false">○ 無</button>／
-                  <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">◎ 有</button>
+                  <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">● 有</button>
                 </span>
                 退職手当：
                 <span class="choice-group" data-choice-group="retire">
                   <button type="button" class="choice-btn" data-label="無" aria-pressed="false">○ 無</button>／
-                  <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">◎ 有</button>
+                  <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">● 有</button>
                 </span>
               </span>
               ／ 締日：末日 ／ 支払日：翌月20日 <span class="bg-c">指定口座振込</span>
@@ -602,11 +602,11 @@
           <th class="v-grp" rowspan="10">Condições</th>
           <th class="lbl">Atividades</th>
           <td class="bg-c" colspan="2">{{ client.job_description|default:'Produção, montagem, inspeção e correlatas' }}</td>
-          <td style="text-align:center;">○ Decreto ◎ N/A</td>
+          <td style="text-align:center;">○ Decreto ● N/A</td>
         </tr>
         <tr>
           <th class="lbl">Grau de Responsabilidade</th>
-          <td colspan="3">◎ Sem autoridade concedida ○ Com autoridade concedida</td>
+          <td colspan="3">● Sem autoridade concedida ○ Com autoridade concedida</td>
         </tr>
         <tr>
           <th class="lbl">Período de Despacho</th>
@@ -617,7 +617,7 @@
         </tr>
         <tr>
           <th class="lbl">Contrato / Renovação</th>
-          <td colspan="3">◎ Prazo determinado ({{ period_str|default:'Reiwa 8 ~ Reiwa 9' }}) Renovação: ○ Não ◎ Sim</td>
+          <td colspan="3">● Prazo determinado ({{ period_str|default:'Reiwa 8 ~ Reiwa 9' }}) Renovação: ○ Não ● Sim</td>
         </tr>
         <tr>
           <th class="lbl">Dias / Horários</th>
@@ -625,7 +625,7 @@
         </tr>
         <tr>
           <th class="lbl">Horas Extras / Feriados</th>
-          <td colspan="3">Extra: ◎ Sim ({{ client.overtime_limit_note|default:'8h/dia, 45h/mês, 360h/ano' }}) ／ Feriado: ◎ Sim</td>
+          <td colspan="3">Extra: ● Sim ({{ client.overtime_limit_note|default:'8h/dia, 45h/mês, 360h/ano' }}) ／ Feriado: ● Sim</td>
         </tr>
         <tr>
           <th class="lbl">Férias / Segurança</th>
@@ -633,7 +633,7 @@
         </tr>
         <tr>
           <th class="lbl">Instalações</th>
-          <td colspan="3">Refeitório ◎ Sim／○ Não ｜ Descanso ◎ Sim ｜ Armário ◎ Sim</td>
+          <td colspan="3">Refeitório ● Sim／○ Não ｜ Descanso ● Sim ｜ Armário ● Sim</td>
         </tr>
         <tr>
           <th class="lbl">Queixas / Rescisão</th>
@@ -641,7 +641,7 @@
         </tr>
         <tr>
           <th class="lbl bg-y">Acordo Art. 30-4</th>
-          <td class="bg-y" colspan="3">◎ Trabalhador abrangido pelo acordo ○ Não abrangido</td>
+          <td class="bg-y" colspan="3">● Trabalhador abrangido pelo acordo ○ Não abrangido</td>
         </tr>
       </table>
     </div>
@@ -651,15 +651,15 @@
         <tr>
           <th class="v-grp" rowspan="4">Salário</th>
           <th class="lbl">Seguros Sociais</th>
-          <td colspan="3">Saúde ◎ Sim ／ Pensão ◎ Sim ／ Desemprego ◎ Sim ／ ○ Em trâmite</td>
+          <td colspan="3">Saúde ● Sim ／ Pensão ● Sim ／ Desemprego ● Sim ／ ○ Em trâmite</td>
         </tr>
         <tr>
           <th class="lbl">Salário Base / Extras</th>
-          <td colspan="3">◎ Hora <strong>{{ base_wage }}</strong> ¥ ／ Extra: <strong>{{ ot_rate }}</strong> ¥ ／ Feriado: <strong>{{ hol_rate }}</strong> ¥ ／ Noturno: <strong>{{ night_rate }}</strong> ¥</td>
+          <td colspan="3">● Hora <strong>{{ base_wage }}</strong> ¥ ／ Extra: <strong>{{ ot_rate }}</strong> ¥ ／ Feriado: <strong>{{ hol_rate }}</strong> ¥ ／ Noturno: <strong>{{ night_rate }}</strong> ¥</td>
         </tr>
         <tr>
           <th class="lbl">Transporte / Reajuste</th>
-          <td colspan="3"><span class="bg-c">Carro: 10¥/km × ida/volta <span id="kmDistPt">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × dias</span> ／ <span class="bg-y">Aumento: ◎ Sim ／ Bônus: ◎ Sim ／ Rescisão: ◎ Sim</span></td>
+          <td colspan="3"><span class="bg-c">Carro: 10¥/km × ida/volta <span id="kmDistPt">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × dias</span> ／ <span class="bg-y">Aumento: ● Sim ／ Bônus: ● Sim ／ Rescisão: ● Sim</span></td>
         </tr>
         <tr>
           <th class="lbl">Pagamento</th>
@@ -724,185 +724,43 @@
           <th class="v-grp" rowspan="10">Terms</th>
           <th class="lbl">Job Description</th>
           <td class="bg-c" colspan="2">{{ client.job_description|default:'Manufacturing, assembly, inspection, and related duties' }}</td>
-          <td style="text-align:center;">○ Order ◎ N/A</td>
+          <td style="text-align:center;">○ Order ● N/A</td>
         </tr>
         <tr>
           <th class="lbl">Responsibility Level</th>
-          <td colspan="3">◎ No authority granted ○ Authority granted</td>
+          <td colspan="3">● No authority granted ○ Authority granted</td>
         </tr>
         <tr>
           <th class="lbl">Dispatch Period</th>
           <td colspan="3">{{ period_str|default:'Reiwa 8 __/__ ~ Reiwa 9 __/__' }} ／ Conflict date: {{ client.conflict_date|default:'__/__/____' }}</td>
         </tr>
-        <tr>
-          <th class="lbl">Contract / Renewal</th>
-          <td colspan="3">◎ Fixed term ({{ period_str|default:'Reiwa 8 ~ Reiwa 9' }}) Renewal: ○ No ◎ Yes</td>
-        </tr>
-        <tr>
-          <th class="lbl">Days / Hours</th>
-          <td class="bg-c" colspan="3">{{ client.work_days_note|default:'Per client calendar & shift table.' }} {{ client.shift_1_time|default:'08:00-17:00' }}</td>
-        </tr>
-        <tr>
-          <th class="lbl">Overtime / Holiday</th>
-          <td colspan="3">OT: ◎ Yes ({{ client.overtime_limit_note|default:'8h/day, 45h/mo, 360h/yr' }}) ／ Holiday: ◎ Yes</td>
-        </tr>
-        <tr>
-          <th class="lbl">Leave / Safety</th>
-          <td colspan="3">Paid leave after 6 months per Labor Standards Act. Safety per client rules.</td>
-        </tr>
-        <tr>
-          <th class="lbl">Facilities</th>
-          <td colspan="3">Cafeteria ◎ Yes／○ No ｜ Break room ◎ Yes ｜ Locker ◎ Yes</td>
-        </tr>
-        <tr>
-          <th class="lbl">Grievances / Termination</th>
-          <td colspan="3">Contacts: Client &amp; Wadai Support (053-523-8100). <span class="bg-y">Resignation: 30 days notice.</span></td>
-        </tr>
-        <tr>
-          <th class="lbl bg-y">Art. 30-4 Agreement</th>
-          <td class="bg-y" colspan="3">◎ Subject to agreement ○ Not subject</td>
-        </tr>
       </table>
-    </div>
-    <div class="sheet page-break">
-      <h1 class="doc-title">Notice of Working Conditions for Dispatched Worker</h1>
-      <table class="form">
-        <tr>
-          <th class="v-grp" rowspan="4">Wages</th>
-          <th class="lbl">Social Insurance</th>
-          <td colspan="3">Health ◎ Yes ／ Pension ◎ Yes ／ Employment ◎ Yes ／ ○ Pending</td>
-        </tr>
-        <tr>
-          <th class="lbl">Base / Premiums</th>
-          <td colspan="3">◎ Hourly <strong>{{ base_wage }}</strong> ¥ ／ OT: <strong>{{ ot_rate }}</strong> ¥ ／ Holiday: <strong>{{ hol_rate }}</strong> ¥ ／ Night: <strong>{{ night_rate }}</strong> ¥</td>
-        </tr>
-        <tr>
-          <th class="lbl">Commute / Raise</th>
-          <td colspan="3"><span class="bg-c">Car: 10¥/km × round trip <span id="kmDistEn">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × days</span> ／ <span class="bg-y">Raise: ◎ Yes ／ Bonus: ◎ Yes ／ Severance: ◎ Yes</span></td>
-        </tr>
-        <tr>
-          <th class="lbl">Payday</th>
-          <td colspan="3">Cutoff: end of month ／ Payday: 20th (bank transfer)</td>
-        </tr>
-        <tr>
-          <th class="v-grp" rowspan="3">Agency</th>
-          <th class="lbl">Dispatching Agency</th>
-          <td colspan="2"><strong>Wadai Support Co., Ltd.</strong> (派 22-301404)</td>
-          <td class="tel-cell bg-c">Tel 053-523-8100</td>
-        </tr>
-        <tr>
-          <th class="lbl">Address / Rep.</th>
-          <td class="bg-c" colspan="2">1-6-20 Hikuma, Chuo-ku, Hamamatsu ／ Pres. Yoshikazu Harumoto</td>
-          <td class="tel-cell bg-c">Tel 053-523-8100</td>
-        </tr>
-        <tr>
-          <th class="lbl">Dispatch Fee</th>
-          <td class="bg-y" colspan="3">{{ client.dispatch_fee_note|default:'Daily rate / average annual report (Reiwa 8)' }}</td>
-        </tr>
-      </table>
-      <div class="sign-area">
-        <div>〒430-0901 1-6-20 Hikuma, Chuo-ku, Hamamatsu<br><strong>Wadai Support Co., Ltd.</strong><br>Pres. Yoshikazu Harumoto <span class="stamp">印</span></div>
-        <div class="sign-right"><div>Signature</div><div><strong>{{ emp.name }}</strong></div></div>
-      </div>
     </div>
   </div>
 
   <script>
-    var manualOverrideActive = false;
-
     function switchLang(lang) {
       document.body.className = "lang-" + lang;
-      var map = { ja: "tabJa", pt: "tabPt", en: "tabEn" };
-      Object.keys(map).forEach(function(k) {
-        var el = document.getElementById(map[k]);
+      ["ja", "pt", "en"].forEach(function (k) {
+        var el = document.getElementById("tab" + k.charAt(0).toUpperCase() + k.slice(1));
         if (el) el.classList.toggle("active", k === lang);
       });
     }
-
-    function parseNum(el, fallback) {
-      if (!el) return fallback;
-      var raw = String(el.value || "").replace(/,/g, "").trim();
-      if (raw === "") return fallback;
-      var n = parseFloat(raw);
-      return Number.isFinite(n) ? n : fallback;
-    }
-
-    function syncManualCommute(fromOverride) {
-      var kmIn = document.getElementById("kmInput");
-      var rateIn = document.getElementById("rateInput");
-      var daysIn = document.getElementById("workDays");
-      var ovIn = document.getElementById("transOverride");
-      var kmDisp = document.getElementById("kmDist");
-      var kmDispPt = document.getElementById("kmDistPt");
-      var kmDispEn = document.getElementById("kmDistEn");
-      var rateDisp = document.getElementById("rateDisp");
-      var daysDisp = document.getElementById("daysDisp");
-      var tEl = document.getElementById("transTotal");
-
-      var km = parseNum(kmIn, 0);
-      var rate = parseNum(rateIn, 10);
-      var days = parseNum(daysIn, 21);
-
-      if (kmDisp) kmDisp.textContent = km;
-      if (kmDispPt) kmDispPt.textContent = km;
-      if (kmDispEn) kmDispEn.textContent = km;
-      if (rateDisp) rateDisp.textContent = rate;
-      if (daysDisp) daysDisp.textContent = days;
-
-      var ovRaw = ovIn ? String(ovIn.value || "").replace(/,/g, "").trim() : "";
-      var ovNum = ovRaw !== "" ? parseFloat(ovRaw) : NaN;
-      var hasValidOverride = Number.isFinite(ovNum) && ovNum > 0;
-
-      if (fromOverride) {
-        manualOverrideActive = hasValidOverride;
-      } else if (!hasValidOverride) {
-        manualOverrideActive = false;
-      }
-
-      if (tEl) {
-        var total = (manualOverrideActive && hasValidOverride)
-          ? Math.round(ovNum)
-          : Math.round(km * rate * days);
-        tEl.textContent = total.toLocaleString();
-      }
-    }
-
-    function recalc() {
-      var wEl = document.getElementById("baseWage");
-      var w = wEl ? (parseFloat(String(wEl.textContent || "").replace(/,/g, "")) || 0) : 0;
-      var ot = document.getElementById("otWage");
-      var hol = document.getElementById("holWage");
-      var ng = document.getElementById("nightWage");
-      if (ot) ot.textContent = Math.round(w * 1.25).toLocaleString();
-      if (hol) hol.textContent = Math.round(w * 1.35).toLocaleString();
-      if (ng) ng.textContent = Math.round(w * 0.25).toLocaleString();
-      syncManualCommute(false);
-    }
-
-    document.addEventListener("click", function(ev) {
-      var btn = ev.target.closest(".choice-btn");
-      if (!btn) return;
-      var group = btn.closest(".choice-group");
-      if (!group) return;
-      group.querySelectorAll(".choice-btn").forEach(function(b) {
-        var selected = (b === btn);
-        b.classList.toggle("is-selected", selected);
-        b.setAttribute("aria-pressed", selected ? "true" : "false");
-        var lbl = b.getAttribute("data-label") || "";
-        if (b.dataset.choiceGroup === "wage-type" || group.dataset.choiceGroup === "wage-type") {
-          if (lbl === "時給") {
-            var wVal = (document.getElementById("baseWage") && document.getElementById("baseWage").textContent) || "{{ base_wage }}";
-            b.innerHTML = (selected ? "◎ " : "○ ") + '時給 <strong id="baseWage">' + wVal + "</strong> 円";
-            return;
-          }
-        }
-        b.textContent = (selected ? "◎ " : "○ ") + lbl;
+    document.querySelectorAll(".choice-group").forEach(function (group) {
+      var btns = Array.prototype.slice.call(group.querySelectorAll(".choice-btn"));
+      btns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          btns.forEach(function (b) {
+            b.classList.remove("is-selected");
+            b.setAttribute("aria-pressed", "false");
+            b.textContent = b.textContent.replace(/^●/, "○");
+          });
+          btn.classList.add("is-selected");
+          btn.setAttribute("aria-pressed", "true");
+          btn.textContent = btn.textContent.replace(/^○/, "●");
+        });
       });
     });
-
-    document.addEventListener("DOMContentLoaded", recalc);
-    window.addEventListener("pageshow", recalc);
-    recalc();
   </script>
 </body>
 </html>
