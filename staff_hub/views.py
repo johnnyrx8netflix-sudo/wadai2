@@ -1,34 +1,59 @@
-import json
-from .advance_dates import next_advance_pay_date
-import json
-import json
-from decimal import Decimal
-from django.views.decorators.http import require_POST
-from django.utils import timezone
 from datetime import date
+from decimal import Decimal
+import json
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.hashers import make_password
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from .advance_dates import next_advance_pay_date  # noqa: F401
 from .forms import (
-    ClientCompanyForm,
-    EmployeeForm,
-    DocumentFileForm,
-    LeaveApplicationForm,
     AdvanceApplicationForm,
+    ClientCompanyForm,
+    DocumentFileForm,
+    EmployeeForm,
+    LeaveApplicationForm,
     PinInputForm,
 )
-from .models import ClientCompany, Employee, DocumentFile, AdminPin, LeaveApplication, AdvanceApplication
+from .models import (
+    AdminPin,
+    AdvanceApplication,
+    ClientCompany,
+    DocumentFile,
+    Employee,
+    LeaveApplication,
+)
+
+try:
+    from .models import ClientDepartment
+except ImportError:
+    ClientDepartment = None
 
 
 def is_owner_admin(user):
     return user.is_authenticated and user.is_superuser
 
 
+def _employee_queryset():
+    qs = Employee.objects.select_related("client_company")
+    if ClientDepartment is not None and hasattr(Employee, "client_department"):
+        qs = qs.select_related("client_department")
+    return qs
+
+
+def _resolve_dept(emp):
+    if ClientDepartment is not None and hasattr(emp, "client_department"):
+        return emp.client_department
+    return None
+
+
 @login_required
 def employee_list(request):
-    employees = Employee.objects.select_related("client_company").all()
+    employees = _employee_queryset().all()
     return render(request, "staff_hub/employee_list.html", {"employees": employees})
 
 
@@ -46,9 +71,10 @@ def employee_create(request):
         form = EmployeeForm(initial={"hire_date": date.today()})
     return render(request, "staff_hub/employee_form.html", {"form": form, "title": "新規入社"})
 
+
 @login_required
 def employee_detail(request, pk):
-    emp = get_object_or_404(Employee.objects.select_related("client_company"), pk=pk)
+    emp = get_object_or_404(_employee_queryset(), pk=pk)
 
     if request.method == "POST" and "save_doc" in request.POST:
         kind = request.POST.get("doc_kind")
@@ -134,6 +160,7 @@ def employee_detail(request, pk):
         "staff_hub/employee_detail.html",
         {
             "emp": emp,
+            "dept": _resolve_dept(emp),
             "total_leave_days": emp.statutory_total_days(),
             "remaining_leave_days": emp.remaining_leave_days,
             "doc_form": doc_form,
@@ -229,15 +256,67 @@ def client_list(request):
     else:
         form = ClientCompanyForm(instance=editing_client)
 
+    clients_qs = ClientCompany.objects.all()
+    if ClientDepartment is not None:
+        clients_qs = clients_qs.prefetch_related("departments")
+
     return render(
         request,
         "staff_hub/client_list.html",
         {
             "form": form,
-            "clients": ClientCompany.objects.all(),
+            "clients": clients_qs,
             "editing_client": editing_client,
         },
     )
+
+
+@login_required
+@require_POST
+def client_department_create(request, client_pk):
+    client = get_object_or_404(ClientCompany, pk=client_pk)
+    if ClientDepartment is None:
+        messages.error(request, "ClientDepartment モデルが未追加のため、先にモデル追加とマイグレーションを行ってください。")
+        return redirect(f"/hub/clients/?edit={client.pk}")
+
+    name = (request.POST.get("name") or "").strip()
+    if not name:
+        messages.error(request, "部署・ライン名を入力してください。")
+        return redirect(f"/hub/clients/?edit={client.pk}")
+
+    dept = ClientDepartment(
+        client=client,
+        name=name,
+        job_description=(request.POST.get("job_description") or "").strip(),
+        workplace_name=(request.POST.get("workplace_name") or "").strip(),
+        workplace_address=(request.POST.get("workplace_address") or "").strip(),
+        client_manager_name=(request.POST.get("client_manager_name") or "").strip(),
+        commander_name=(request.POST.get("commander_name") or "").strip(),
+        shift_1_time=(request.POST.get("shift_1_time") or "").strip(),
+        shift_2_time=(request.POST.get("shift_2_time") or "").strip(),
+        shift_3_time=(request.POST.get("shift_3_time") or "").strip(),
+        break_morning=(request.POST.get("break_morning") or "").strip(),
+        break_noon=(request.POST.get("break_noon") or "").strip(),
+        break_evening=(request.POST.get("break_evening") or "").strip(),
+    )
+    dept.save()
+    messages.success(request, f"部署「{dept.name}」を追加しました。")
+    return redirect(f"/hub/clients/?edit={client.pk}")
+
+
+@login_required
+def client_departments_json(request, client_pk):
+    if ClientDepartment is None:
+        return JsonResponse({"departments": []})
+    depts = ClientDepartment.objects.filter(client_id=client_pk, is_active=True).values(
+        "id",
+        "name",
+        "job_description",
+        "shift_1_time",
+        "shift_2_time",
+        "shift_3_time",
+    )
+    return JsonResponse({"departments": list(depts)})
 
 
 @login_required
@@ -259,28 +338,65 @@ def pin_setup(request):
         form = PinInputForm()
     return render(request, "staff_hub/pin_setup.html", {"form": form})
 
+
 @login_required
 def leave_list(request):
     apps = LeaveApplication.objects.select_related("employee", "employee__client_company").order_by("-created_at")
-    return render(request, "staff_hub/leave_list.html", {"apps": apps, "active_menu": "leave", "page_title": "有給申請一覧", "page_desc": "従業員の有給休暇申請履歴を確認できます。"})
+    return render(
+        request,
+        "staff_hub/leave_list.html",
+        {
+            "apps": apps,
+            "active_menu": "leave",
+            "page_title": "有給申請一覧",
+            "page_desc": "従業員の有給休暇申請履歴を確認できます。",
+        },
+    )
 
 
 @login_required
 def advance_list(request):
     apps = AdvanceApplication.objects.select_related("employee", "employee__client_company").order_by("-created_at")
-    return render(request, "staff_hub/advance_list.html", {"apps": apps, "active_menu": "advance", "page_title": "前払い申請一覧", "page_desc": "従業員の前払い申請履歴を確認できます。"})
+    return render(
+        request,
+        "staff_hub/advance_list.html",
+        {
+            "apps": apps,
+            "active_menu": "advance",
+            "page_title": "前払い申請一覧",
+            "page_desc": "従業員の前払い申請履歴を確認できます。",
+        },
+    )
 
 
 @login_required
 def shakai_hoken_list(request):
-    employees = Employee.objects.select_related("client_company").order_by("employee_no")
-    return render(request, "staff_hub/shakai_hoken_list.html", {"employees": employees, "active_menu": "shakai", "page_title": "社会保険申請", "page_desc": "健康保険・厚生年金の加入状況と資格取得日を確認できます。"})
+    employees = _employee_queryset().order_by("employee_no")
+    return render(
+        request,
+        "staff_hub/shakai_hoken_list.html",
+        {
+            "employees": employees,
+            "active_menu": "shakai",
+            "page_title": "社会保険申請",
+            "page_desc": "健康保険・厚生年金の加入状況と資格取得日を確認できます。",
+        },
+    )
 
 
 @login_required
 def koyo_hoken_list(request):
-    employees = Employee.objects.select_related("client_company").order_by("employee_no")
-    return render(request, "staff_hub/koyo_hoken_list.html", {"employees": employees, "active_menu": "koyo", "page_title": "雇用保険申請", "page_desc": "雇用保険の加入状況・資格取得日・被保険者番号を確認できます。"})
+    employees = _employee_queryset().order_by("employee_no")
+    return render(
+        request,
+        "staff_hub/koyo_hoken_list.html",
+        {
+            "employees": employees,
+            "active_menu": "koyo",
+            "page_title": "雇用保険申請",
+            "page_desc": "雇用保険の加入状況・資格取得日・被保険者番号を確認できます。",
+        },
+    )
 
 
 @login_required
@@ -341,15 +457,11 @@ def cancel_advance(request, pk):
     return redirect("staff_hub:advance_list")
 
 
-
-
-
-
-
 @login_required
 def employee_contract_pt(request, pk):
-    emp = get_object_or_404(Employee.objects.select_related("client_company"), pk=pk)
+    emp = get_object_or_404(_employee_queryset(), pk=pk)
     client = emp.client_company
+    dept = _resolve_dept(emp)
     base_wage = int(emp.hourly_wage or 1500)
     ot_rate = round(base_wage * 1.25)
     hol_rate = round(base_wage * 1.35)
@@ -357,23 +469,26 @@ def employee_contract_pt(request, pk):
     ctx = {
         "emp": emp,
         "client": client,
+        "dept": dept,
         "base_wage": base_wage,
         "ot_rate": ot_rate,
         "hol_rate": hol_rate,
         "night_diff": night_diff,
-        "lbl_print": '印刷 / PDF',
-        "lbl_back": '従榮詳細へ戻る',
-        "lbl_blue": '青：洒遣先・従榮情報',
-        "lbl_yellow": '黄：SIM / NÃO選択',
-        "lbl_green": '緙：計算式自動反映',
+        "lbl_print": "印刷 / PDF",
+        "lbl_back": "従業員詳細へ戻る",
+        "lbl_blue": "青：派遣先・従業員情報",
+        "lbl_yellow": "黄：SIM / NÃO選択",
+        "lbl_green": "緑：計算式自動反映",
     }
     return render(request, "staff_hub/employee_contract_pt.html", ctx)
 
 
 @login_required
 def employee_working_conditions(request, pk):
-    emp = get_object_or_404(Employee.objects.select_related("client_company"), pk=pk)
+    emp = get_object_or_404(_employee_queryset(), pk=pk)
     client = emp.client_company
+    dept = _resolve_dept(emp)
+
     if request.method == "POST":
         contract_type_val = request.POST.get("contract_type", "").strip()
         hire_date_val = request.POST.get("hire_date", "").strip()
@@ -406,7 +521,7 @@ def employee_working_conditions(request, pk):
     else:
         period_str = ""
 
-    contract_type_label = "\u65b0\u898f\u5165\u793e" if contract_type == "new" else "\u5951\u7d04\u306e\u66f4\u65b0"
+    contract_type_label = "新規入社" if contract_type == "new" else "契約の更新"
 
     commute_km = getattr(emp, "commute_km", None) or getattr(client, "commute_km", None) or 10
     base_wage = int(getattr(emp, "hourly_wage", 0) or 1500)
@@ -417,6 +532,7 @@ def employee_working_conditions(request, pk):
     ctx = {
         "emp": emp,
         "client": client,
+        "dept": dept,
         "contract_type": contract_type,
         "contract_type_label": contract_type_label,
         "hire_date_str": hire_date_str,
@@ -430,5 +546,3 @@ def employee_working_conditions(request, pk):
         "night_rate": night_rate,
     }
     return render(request, "staff_hub/employee_working_conditions.html", ctx)
-
-
