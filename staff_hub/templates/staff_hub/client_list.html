@@ -106,7 +106,7 @@
   }
   .modal-card {
     width: 100%;
-    max-width: 880px;
+    max-width: 920px;
     background: #fff;
     border-radius: 16px;
     border: 1px solid #e2e8f0;
@@ -131,8 +131,8 @@
   }
   .modal-tabs {
     display: flex;
-    gap: 6px;
-    padding: 10px 22px 0;
+    gap: 4px;
+    padding: 10px 18px 0;
     border-bottom: 1px solid #e2e8f0;
     background: #fff;
     flex-wrap: wrap;
@@ -140,12 +140,13 @@
   .modal-tab-btn {
     border: none;
     background: transparent;
-    padding: 10px 14px;
-    font-size: 13.5px;
+    padding: 9px 11px;
+    font-size: 12.5px;
     font-weight: 700;
     color: #64748b;
     cursor: pointer;
     border-bottom: 2px solid transparent;
+    white-space: nowrap;
   }
   .modal-tab-btn.is-active {
     color: #1d4ed8;
@@ -159,6 +160,11 @@
   }
   .modal-pane.is-active {
     display: block;
+  }
+  .pane-lead {
+    margin: 0 0 14px;
+    font-size: 12.5px;
+    color: #64748b;
   }
   .dept-list-head {
     display: flex;
@@ -218,26 +224,25 @@
     box-sizing: border-box !important;
   }
 
-  /* 会社基本情報フォームの強制縦積み・全幅化 */
-  #clientCompanyForm .company-form-styled p {
+  #clientCompanyForm .company-slot p {
     display: flex !important;
     flex-direction: column !important;
     gap: 6px !important;
     margin: 0 0 14px 0 !important;
   }
-  #clientCompanyForm .company-form-styled label {
+  #clientCompanyForm .company-slot label {
     font-size: 12.5px !important;
     font-weight: 700 !important;
     color: #334155 !important;
     width: auto !important;
   }
-  #clientCompanyForm .company-form-styled input[type="text"],
-  #clientCompanyForm .company-form-styled input[type="email"],
-  #clientCompanyForm .company-form-styled input[type="tel"],
-  #clientCompanyForm .company-form-styled input[type="url"],
-  #clientCompanyForm .company-form-styled input[type="number"],
-  #clientCompanyForm .company-form-styled select,
-  #clientCompanyForm .company-form-styled textarea {
+  #clientCompanyForm .company-slot input[type="text"],
+  #clientCompanyForm .company-slot input[type="email"],
+  #clientCompanyForm .company-slot input[type="tel"],
+  #clientCompanyForm .company-slot input[type="url"],
+  #clientCompanyForm .company-slot input[type="number"],
+  #clientCompanyForm .company-slot select,
+  #clientCompanyForm .company-slot textarea {
     width: 100% !important;
     max-width: 100% !important;
     padding: 10px 12px !important;
@@ -249,26 +254,26 @@
     box-sizing: border-box !important;
     font-family: inherit !important;
   }
-  #clientCompanyForm .company-form-styled textarea {
+  #clientCompanyForm .company-slot textarea {
     min-height: 110px !important;
     resize: vertical !important;
   }
-  #clientCompanyForm .company-form-styled input:focus,
-  #clientCompanyForm .company-form-styled select:focus,
-  #clientCompanyForm .company-form-styled textarea:focus {
+  #clientCompanyForm .company-slot input:focus,
+  #clientCompanyForm .company-slot select:focus,
+  #clientCompanyForm .company-slot textarea:focus {
     outline: none !important;
     border-color: #2563eb !important;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
   }
-  #clientCompanyForm .company-form-styled .helptext,
-  #clientCompanyForm .company-form-styled ul.errorlist {
+  #clientCompanyForm .company-slot .helptext,
+  #clientCompanyForm .company-slot ul.errorlist {
     margin: 0 !important;
     font-size: 12px !important;
     color: #64748b !important;
     list-style: none !important;
     padding: 0 !important;
   }
-  #clientCompanyForm .company-form-styled ul.errorlist {
+  #clientCompanyForm .company-slot ul.errorlist {
     color: #dc2626 !important;
     font-weight: 600 !important;
   }
@@ -376,9 +381,13 @@
     {% if editing_client %}
     <div class="modal-tabs" role="tablist">
       <button type="button" class="modal-tab-btn is-active" data-tab="departments">1. 部署一覧 ({{ editing_client.departments.count }})</button>
-      <button type="button" class="modal-tab-btn" data-tab="company">2. 会社基本情報</button>
-      <button type="button" class="modal-tab-btn" data-tab="contact">3. 責任者・窓口</button>
-      <button type="button" class="modal-tab-btn" data-tab="shifts">4. 就業条件・シフト</button>
+      <button type="button" class="modal-tab-btn" data-tab="company">2. 会社基本</button>
+      <button type="button" class="modal-tab-btn" data-tab="representative">3. 代表者</button>
+      <button type="button" class="modal-tab-btn" data-tab="manager">4. 派遣先責任者</button>
+      <button type="button" class="modal-tab-btn" data-tab="commander">5. 指揮命令者</button>
+      <button type="button" class="modal-tab-btn" data-tab="shifts">6. シフト・休憩</button>
+      <button type="button" class="modal-tab-btn" data-tab="contract">7. 契約・請求</button>
+      <button type="button" class="modal-tab-btn" data-tab="memo">8. メモ・備考</button>
     </div>
     {% endif %}
 
@@ -500,27 +509,44 @@
           <input type="hidden" name="edit_id" value="{{ editing_client.pk }}">
         {% endif %}
 
-        <div class="modal-pane company-form-styled{% if not editing_client %} is-active{% endif %}" data-pane="company">
+        <div id="rawCompanyFormSource" style="display:none;">
           {{ form.as_p }}
         </div>
 
+        <div class="modal-pane company-slot{% if not editing_client %} is-active{% endif %}" data-pane="company">
+          <p class="pane-lead">会社名・所在地・連絡先などの基本情報です。</p>
+          <div class="slot-items"></div>
+        </div>
+
         {% if editing_client %}
-        <div class="modal-pane" data-pane="contact">
-          <div class="grid-2">
-            <div class="field-group">
-              <label>派遣先会社名</label>
-              <input type="text" value="{{ editing_client.name }}" readonly>
-            </div>
-            <div class="field-group">
-              <label>担当者・窓口</label>
-              <input type="text" value="{{ editing_client.contact_person|default:editing_client.client_manager_name|default:'' }}" readonly>
-            </div>
-          </div>
-          <p style="font-size:12.5px;color:#64748b;">※ 部署ごとの指揮命令者・派遣先責任者は「1. 部署一覧」の各部署フォームから編集できます。</p>
+        <div class="modal-pane company-slot" data-pane="representative">
+          <p class="pane-lead">派遣先代表者など法人側の情報です。</p>
+          <div class="slot-items"></div>
+        </div>
+
+        <div class="modal-pane company-slot" data-pane="manager">
+          <p class="pane-lead">派遣先責任者の部署・役職・氏名・連絡先です。</p>
+          <div class="slot-items"></div>
+        </div>
+
+        <div class="modal-pane company-slot" data-pane="commander">
+          <p class="pane-lead">指揮命令者の部署・役職・氏名・連絡先です（部署別は「1. 部署一覧」でも設定可能）。</p>
+          <div class="slot-items"></div>
         </div>
 
         <div class="modal-pane" data-pane="shifts">
-          <p style="font-size:12.5px;color:#64748b;">※ 部署ごとのシフト・休憩時間は「1. 部署一覧」の各部署フォームで管理されます。部署未設定の従業員は会社共通設定にフォールバックします。</p>
+          <p class="pane-lead">部署ごとのシフト・休憩時間は「1. 部署一覧」の各部署フォームで管理されます。部署未設定の従業員は会社共通設定にフォールバックします。</p>
+          <div class="company-slot slot-items"></div>
+        </div>
+
+        <div class="modal-pane company-slot" data-pane="contract">
+          <p class="pane-lead">契約・請求・単価・締め日などの条件です。</p>
+          <div class="slot-items"></div>
+        </div>
+
+        <div class="modal-pane company-slot" data-pane="memo">
+          <p class="pane-lead">社内メモ・注意点・引き継ぎ事項です。</p>
+          <div class="slot-items"></div>
         </div>
         {% endif %}
 
@@ -539,6 +565,41 @@
   var closeBtn = document.getElementById("closeClientModalBtn");
   var cancelBtn = document.getElementById("cancelClientModalBtn");
   var newClientBtn = document.getElementById("openNewClientBtn");
+
+  // フォーム項目を1〜8タブへ振り分け
+  var src = document.getElementById("rawCompanyFormSource");
+  if (src) {
+    var items = Array.prototype.slice.call(src.querySelectorAll("p"));
+    var slots = {
+      company: document.querySelector('[data-pane="company"] .slot-items'),
+      representative: document.querySelector('[data-pane="representative"] .slot-items'),
+      manager: document.querySelector('[data-pane="manager"] .slot-items'),
+      commander: document.querySelector('[data-pane="commander"] .slot-items'),
+      shifts: document.querySelector('[data-pane="shifts"] .slot-items'),
+      contract: document.querySelector('[data-pane="contract"] .slot-items'),
+      memo: document.querySelector('[data-pane="memo"] .slot-items')
+    };
+
+    function pickSlot(text) {
+      var t = (text || "").toLowerCase();
+      if (!slots.representative) return slots.company;
+      if (t.indexOf("メモ") !== -1 || t.indexOf("備考") !== -1 || t.indexOf("memo") !== -1) return slots.memo;
+      if (t.indexOf("代表") !== -1) return slots.representative;
+      if (t.indexOf("責任者") !== -1) return slots.manager;
+      if (t.indexOf("指揮命令") !== -1) return slots.commander;
+      if (t.indexOf("シフト") !== -1 || t.indexOf("休憩") !== -1 || t.indexOf("勤務時間") !== -1) return slots.shifts;
+      if (t.indexOf("契約") !== -1 || t.indexOf("請求") !== -1 || t.indexOf("単価") !== -1 || t.indexOf("締") !== -1 || t.indexOf("支払") !== -1) return slots.contract;
+      return slots.company;
+    }
+
+    items.forEach(function(p) {
+      var lbl = p.querySelector("label");
+      var text = (lbl ? lbl.textContent : "") + " " + (p.textContent || "");
+      var target = pickSlot(text) || slots.company;
+      if (target) target.appendChild(p);
+    });
+    src.remove();
+  }
 
   function closeModal() {
     if (!backdrop) return;
@@ -576,7 +637,6 @@
     });
   });
 
-  // 編集モーダルを開いたときは「1. 部署一覧」を確実に初期表示
   var initialDeptTab = document.querySelector('.modal-tab-btn[data-tab="departments"]');
   var initialDeptPane = document.querySelector('.modal-pane[data-pane="departments"]');
   if (initialDeptTab && initialDeptPane) {
