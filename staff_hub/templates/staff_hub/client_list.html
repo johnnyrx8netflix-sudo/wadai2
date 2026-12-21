@@ -275,7 +275,7 @@
           <span class="dept-pill">{{ client.departments.count }} 件</span>
         </td>
         <td>{{ client.address|default:"-" }}</td>
-        <td>{{ client.contact_person|default:client.manager_name|default:"-" }}</td>
+        <td>{{ client.contact_person|default:client.client_manager_name|default:"-" }}</td>
         <td>
           <button
             type="button"
@@ -453,7 +453,7 @@
             </div>
             <div class="field-group">
               <label>担当者・窓口</label>
-              <input type="text" value="{{ editing_client.contact_person|default:editing_client.manager_name|default:'' }}" readonly>
+              <input type="text" value="{{ editing_client.contact_person|default:editing_client.client_manager_name|default:'' }}" readonly>
             </div>
           </div>
           <p style="font-size:12.5px;color:#64748b;">※ 部署ごとの指揮命令者・派遣先責任者は「1. 部署一覧」の各部署フォームから編集できます。</p>
