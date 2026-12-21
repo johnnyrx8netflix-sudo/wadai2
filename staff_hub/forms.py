@@ -123,3 +123,4 @@ class PinInputForm(forms.Form):
         label="暗証番号",
         widget=forms.PasswordInput(attrs={"inputmode": "numeric", "autocomplete": "off"}),
     )
+    
