@@ -61,7 +61,7 @@
       max-width: 100%;
       margin: 0 auto 14px;
       background: #fff;
-      padding: 6mm 7mm;
+      padding: 5mm 6mm;
       border: 1px solid #cbd5e1;
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1);
     }
@@ -69,10 +69,10 @@
 
     .doc-title {
       text-align: center;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 800;
       text-decoration: underline;
-      margin: 0 0 6px;
+      margin: 0 0 5px;
       letter-spacing: 0.06em;
     }
     .top-bar {
@@ -81,8 +81,8 @@
       align-items: center;
       border: 1px solid var(--line);
       border-bottom: none;
-      padding: 3px 8px;
-      font-size: 8.8px;
+      padding: 2.5px 7px;
+      font-size: 8.4px;
       background: #fff;
     }
     table.form {
@@ -92,21 +92,21 @@
     }
     table.form th, table.form td {
       border: 1px solid var(--line);
-      padding: 2.5px 4.5px;
+      padding: 2px 4px;
       vertical-align: middle;
-      font-size: 8.2px;
-      line-height: 1.25;
+      font-size: 7.7px;
+      line-height: 1.2;
       word-break: break-word;
     }
     table.form th.v-grp {
       width: 22px;
       text-align: center;
       font-weight: 800;
-      font-size: 9px;
+      font-size: 8.5px;
       background: #f8fafc;
       padding: 2px;
       writing-mode: vertical-rl;
-      letter-spacing: 0.25em;
+      letter-spacing: 0.2em;
     }
     table.form th.lbl {
       width: 18%;
@@ -116,7 +116,7 @@
     }
     .bg-y { background: var(--bg-yellow) !important; }
     .bg-c { background: var(--bg-cyan) !important; }
-    .note-sm { font-size: 7.4px; color: #334155; }
+    .note-sm { font-size: 6.9px; color: #334155; }
     .radio { font-family: "Segoe UI Symbol", sans-serif; font-weight: 700; }
     .inline-gap { display: inline-block; min-width: 60px; border-bottom: 1px solid #334155; }
     .tel-cell { width: 17%; text-align: left; white-space: nowrap; }
@@ -124,10 +124,10 @@
       display: grid;
       grid-template-columns: 1.3fr 1fr;
       gap: 10px;
-      margin-top: 8px;
-      padding: 6px 8px;
+      margin-top: 6px;
+      padding: 5px 7px;
       border: 1px solid var(--line);
-      font-size: 8.8px;
+      font-size: 8.2px;
     }
     .sign-right {
       display: flex;
@@ -140,17 +140,17 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 18px;
-      height: 18px;
+      width: 17px;
+      height: 17px;
       border: 1px solid var(--line);
       border-radius: 50%;
-      font-size: 8px;
+      font-size: 7.5px;
       margin-left: 6px;
     }
     .footer-note {
       text-align: right;
-      font-size: 7.8px;
-      margin-bottom: 3px;
+      font-size: 7.4px;
+      margin: 3px 0 2px;
     }
 
     /* COMMUTE_MANUAL_INPUT */
@@ -158,20 +158,20 @@
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-      padding: 4px 6px;
+      gap: 5px;
+      margin-top: 3px;
+      padding: 3px 5px;
       background: #f8fafc;
       border: 1px dashed #64748b;
       border-radius: 4px;
-      font-size: 7.6px;
+      font-size: 7.2px;
     }
     .commute-controls input.m-in {
-      width: 58px;
+      width: 54px;
       border: 1px solid #475569;
       border-radius: 3px;
       padding: 1px 4px;
-      font-size: 7.8px;
+      font-size: 7.4px;
       text-align: right;
       background: #fff;
     }
@@ -180,72 +180,29 @@
     body.lang-pt .section-ja, body.lang-pt .section-en { display: none !important; }
     body.lang-en .section-ja, body.lang-en .section-pt { display: none !important; }
 
-    @page { size: A4 portrait; margin: 4mm; }
+    @page { size: A4 portrait; margin: 2.5mm; }
     @media print {
-      body { background: #fff; padding: 0; }
+      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
       .toolbar, .commute-controls { display: none !important; }
-      .sheet { width: 100%; margin: 0; padding: 0; border: none; box-shadow: none; }
+      .section-ja .sheet {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        zoom: 0.78;
+      }
+      .section-ja .page-break {
+        page-break-before: auto !important;
+        break-before: auto !important;
+      }
       .bg-y, .bg-c, table.form th.v-grp, table.form th.lbl {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
     }
-  
-/* A4_SINGLE_PAGE_FIT */
-@page { size: A4 portrait; margin: 3mm; }
-.section-ja .sheet {
-  padding: 3.5mm 4.5mm !important;
-  margin-bottom: 8px !important;
-}
-.section-ja .doc-title {
-  font-size: 13px !important;
-  margin: 0 0 3px !important;
-}
-.section-ja .top-bar {
-  font-size: 7.4px !important;
-  padding: 2px 6px !important;
-}
-.section-ja table.form th,
-.section-ja table.form td {
-  font-size: 6.85px !important;
-  line-height: 1.14 !important;
-  padding: 1.3px 3px !important;
-}
-.section-ja .note-sm {
-  font-size: 6.1px !important;
-  line-height: 1.1 !important;
-}
-.section-ja .commute-controls {
-  margin-top: 2px !important;
-  padding: 2px 4px !important;
-  gap: 4px !important;
-  font-size: 6.5px !important;
-}
-.section-ja .commute-controls input.m-in {
-  width: 46px !important;
-  font-size: 6.7px !important;
-  padding: 0 3px !important;
-}
-.section-ja .sign-area {
-  margin-top: 4px !important;
-  padding: 3px 6px !important;
-  font-size: 7.2px !important;
-}
-.section-ja .footer-note {
-  font-size: 6.8px !important;
-  margin-bottom: 1px !important;
-}
-@media print {
-  .section-ja .sheet {
-    width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    transform: scale(0.95);
-    transform-origin: top center;
-  }
-}
-
-</style>
+  </style>
 </head>
 <body class="lang-ja">
   <div class="toolbar">
@@ -262,7 +219,7 @@
     </div>
   </div>
 
-  <!-- ================= 日本語版 ================= -->
+  <!-- ================= 日本語版（A4 1枚統合） ================= -->
   <div class="section-ja">
     <div class="sheet">
       <h1 class="doc-title">就業条件明示書 兼 労働条件通知書</h1>
@@ -296,9 +253,9 @@
           <td class="tel-cell bg-c">Tel {{ client.phone|default:'053-433-2611' }}</td>
         </tr>
 
-        <!-- 就業条件（1ページ目） -->
+        <!-- 就業条件 -->
         <tr>
-          <th class="v-grp" rowspan="12">就業条件</th>
+          <th class="v-grp" rowspan="19">就業条件</th>
           <th class="lbl">業務内容</th>
           <td class="bg-c" colspan="2">{{ client.job_description|default:'製造・組立・検査及び付帯作業' }}</td>
           <td style="text-align:center;"><span class="radio">○</span> 政令 号 <span class="radio">◎</span> 非該当</td>
@@ -306,23 +263,23 @@
         <tr>
           <th class="lbl">業務に伴う責任の程度</th>
           <td colspan="3">
-            <div class="note-sm">(注) 業務に伴って行使するものとして付与される権限の範囲・程度</div>
+            <span class="note-sm">(注) 業務に伴って行使するものとして付与される権限の範囲・程度</span>
             <span class="radio">◎</span> 付与される権限なし    <span class="radio">○</span> 付与される権限あり
           </td>
         </tr>
         <tr>
           <th class="lbl">派遣期間</th>
           <td colspan="3">
-            {{ period_str|default:'令和 8 年 月 日 ～ 令和 9 年 月 日' }}<br>
-            ※派遣先が派遣受入期間の制限に抵触する日：{{ client.conflict_date|default:'令和 年 月 日' }}（延長されることがある）<br>
-            組織（個人）単位の期間制限に抵触する最初の日：令和 年 月 日（延長されることはない）
+            {{ period_str|default:'令和 8 年 月 日 ～ 令和 9 年 月 日' }}
+            ※派遣先が派遣受入期間の制限に抵触する日：{{ client.conflict_date|default:'令和 年 月 日' }}（延長されることがある）
+            ／ 組織（個人）単位の期間制限に抵触する最初の日：令和 年 月 日（延長されることはない）
             <div class="note-sm">事業所単位の派遣可能期間の延長手続が適正に行われない場合、又は組織（個人）単位の抵触日以降に派遣を受け入れた場合は、法定要件に該当すると労働契約申込みみなし制度の対象となる。期間制限対象外の場合はその旨を記載する。</div>
           </td>
         </tr>
         <tr>
           <th class="lbl">雇用契約期間</th>
           <td colspan="3">
-            <span class="radio">○</span> 期間の定め無<br>
+            <span class="radio">○</span> 期間の定め無 ／
             <span class="radio">◎</span> 期間の定め有  {{ period_str|default:'令和 8 年 月 日 ～ 令和 9 年 月 日' }}
           </td>
         </tr>
@@ -337,9 +294,9 @@
         <tr>
           <th class="lbl">就業時間</th>
           <td class="bg-c" colspan="3">
-            8:00 ～ 17:00 休憩 12:00～13:00 ・実働 8 時間 00 分<br>
-            12:00 ～ 21:00 休憩 16:00～17:00 ・実働 8 時間 00 分<br>
-            <span class="note-sm">変更は契約の範囲内</span>
+            8:00 ～ 17:00 休憩 12:00～13:00 ・実働 8 時間 00 分 ／
+            12:00 ～ 21:00 休憩 16:00～17:00 ・実働 8 時間 00 分
+            <span class="note-sm">（変更は契約の範囲内）</span>
           </td>
         </tr>
         <tr>
@@ -362,14 +319,7 @@
           <th class="lbl">設備利用可否</th>
           <td colspan="3">社員食堂 <span class="radio">◎</span> 可 <span class="radio">○</span> 否 ／ 休憩室 <span class="radio">○</span> 可 <span class="radio">○</span> 否 ／ ロッカー <span class="radio">○</span> 可 <span class="radio">○</span> 否</td>
         </tr>
-      </table>
-    </div>
-
-    <div class="sheet page-break">
-      <h1 class="doc-title">就業条件明示書 兼 労働条件通知書</h1>
-      <table class="form">
         <tr>
-          <th class="v-grp" rowspan="7">就業条件</th>
           <th class="lbl" rowspan="2">苦情の申出先</th>
           <td colspan="2">派遣先 部署：   役職：   氏名：</td>
           <td class="tel-cell">Tel {{ client.phone|default:'' }}</td>
@@ -393,8 +343,8 @@
         <tr>
           <th class="lbl">退職に関する事項</th>
           <td colspan="3">
-            定年制：有（年齢・継続雇用制度：<span class="inline-gap"></span>）<br>
-            <span class="bg-y">自己都合退職は原則30日前までに申し出る。退職の効力は民法その他の法令に従い、退職を理由とした賃金の遡及減額は行わない。</span><br>
+            定年制：有（年齢・継続雇用制度：<span class="inline-gap"></span>）
+            <span class="bg-y">自己都合退職は原則30日前までに申し出る。退職の効力は民法その他の法令に従い、退職を理由とした賃金の遡及減額は行わない。</span>
             解雇の事由及び手続（派遣社員就業規則による）
           </td>
         </tr>
@@ -402,6 +352,8 @@
           <th class="lbl bg-y">協定対象派遣労働者であるか否か</th>
           <td class="bg-y" colspan="3"><span class="radio">◎</span> 協定対象派遣労働者である <span class="radio">○</span> 協定対象派遣労働者ではない  協定有効期間終了日：令和 年 月 日</td>
         </tr>
+
+        <!-- 賃金等 -->
         <tr>
           <th class="v-grp" rowspan="8">賃金等</th>
           <th class="lbl" rowspan="3">被保険者資格取得届の提出の有無</th>
@@ -439,12 +391,14 @@
               <label>単価(円/km) <input id="rateInput" class="m-in" type="number" step="1" min="0" value="10" oninput="syncManualCommute(false)"></label>
               <label>実働日 <input id="workDays" class="m-in" type="number" step="1" min="0" value="21" oninput="syncManualCommute(false)"></label>
               <label>交通費上書き(円) <input id="transOverride" class="m-in" type="number" step="1" min="0" placeholder="自動" oninput="syncManualCommute(true)"></label>
-              <button type="button" class="btn" style="padding:2px 6px;font-size:7.5px;" onclick="resetAutoCommute()">自動計算に戻す</button>
+              <button type="button" class="btn" style="padding:2px 6px;font-size:7.2px;" onclick="resetAutoCommute()">自動計算に戻す</button>
             </div><br>
-            <span class="bg-y">昇給：<span class="radio">○</span> 無 <span class="radio">◎</span> 有 ／ 賞与：<span class="radio">◎</span> 無 <span class="radio">○</span> 有 ／ 退職手当：<span class="radio">◎</span> 無 <span class="radio">○</span> 有</span><br>
-            支払条件：締日 末日 ／ 支払日 翌月20日 <span class="bg-c">乙の指定口座に振込みとする</span>
+            <span class="bg-y">昇給：<span class="radio">○</span> 無 <span class="radio">◎</span> 有 ／ 賞与：<span class="radio">◎</span> 無 <span class="radio">○</span> 有 ／ 退職手当：<span class="radio">◎</span> 無 <span class="radio">○</span> 有</span>
+            ／ 支払条件：締日 末日 ／ 支払日 翌月20日 <span class="bg-c">乙の指定口座に振込みとする</span>
           </td>
         </tr>
+
+        <!-- 派遣元 -->
         <tr>
           <th class="v-grp" rowspan="5">派遣元</th>
           <th class="lbl">名称</th>
@@ -478,10 +432,8 @@
       <div class="footer-note">契約日 令和  年  月  日</div>
       <div class="sign-area">
         <div>
-          〒430-0901<br>
-          静岡県浜松市中央区曳馬1丁目6番20号<br>
-          <strong>株式会社 和大サポート</strong><br>
-          代表取締役 春元 義和 <span class="stamp">印</span>
+          〒430-0901 静岡県浜松市中央区曳馬1丁目6番20号<br>
+          <strong>株式会社 和大サポート</strong> 代表取締役 春元 義和 <span class="stamp">印</span>
         </div>
         <div class="sign-right">
           <div>氏名（署名）</div>
@@ -744,6 +696,13 @@
         if (el) el.classList.toggle("active", k === lang);
       });
     }
+    function parseNum(el, fallback) {
+      if (!el) return fallback;
+      var raw = String(el.value || "").replace(/,/g, "").trim();
+      if (raw === "") return fallback;
+      var n = parseFloat(raw);
+      return Number.isFinite(n) ? n : fallback;
+    }
     function syncManualCommute(fromOverride) {
       var kmIn = document.getElementById("kmInput");
       var rateIn = document.getElementById("rateInput");
@@ -756,9 +715,9 @@
       var daysDisp = document.getElementById("daysDisp");
       var tEl = document.getElementById("transTotal");
 
-      var km = kmIn ? (parseFloat(kmIn.value) || 0) : 0;
-      var rate = rateIn ? (parseFloat(rateIn.value) || 0) : 10;
-      var days = daysIn ? (parseFloat(daysIn.value) || 0) : 0;
+      var km = parseNum(kmIn, 0);
+      var rate = parseNum(rateIn, 10);
+      var days = parseNum(daysIn, 21);
 
       if (kmDisp) kmDisp.textContent = km;
       if (kmDispPt) kmDispPt.textContent = km;
@@ -766,7 +725,7 @@
       if (rateDisp) rateDisp.textContent = rate;
       if (daysDisp) daysDisp.textContent = days;
 
-      var ovRaw = ovIn ? ovIn.value.trim() : "";
+      var ovRaw = ovIn ? String(ovIn.value || "").replace(/,/g, "").trim() : "";
       var ovNum = ovRaw !== "" ? parseFloat(ovRaw) : NaN;
       var hasValidOverride = Number.isFinite(ovNum) && ovNum > 0;
 
@@ -777,11 +736,10 @@
       }
 
       if (tEl) {
-        if (manualOverrideActive && hasValidOverride) {
-          tEl.textContent = Math.round(ovNum).toLocaleString();
-        } else {
-          tEl.textContent = Math.round(km * rate * days).toLocaleString();
-        }
+        var total = (manualOverrideActive && hasValidOverride)
+          ? Math.round(ovNum)
+          : Math.round(km * rate * days);
+        tEl.textContent = total.toLocaleString();
       }
     }
     function resetAutoCommute() {
@@ -792,7 +750,7 @@
     }
     function recalc() {
       var wEl = document.getElementById("baseWage");
-      var w = wEl ? (parseFloat(wEl.textContent) || 0) : 0;
+      var w = wEl ? (parseFloat(String(wEl.textContent || "").replace(/,/g, "")) || 0) : 0;
       var ot = document.getElementById("otWage");
       var hol = document.getElementById("holWage");
       var ng = document.getElementById("nightWage");
@@ -801,6 +759,8 @@
       if (ng) ng.textContent = Math.round(w * 0.25).toLocaleString();
       syncManualCommute(false);
     }
+    document.addEventListener("DOMContentLoaded", recalc);
+    window.addEventListener("pageshow", recalc);
     recalc();
   </script>
 </body>
