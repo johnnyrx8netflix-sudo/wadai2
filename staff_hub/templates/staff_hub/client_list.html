@@ -1,6 +1,6 @@
 {% extends "staff_hub/_base_hub.html" %}
 {% block content %}
-<style>
+<style id="wadaiClientListUnifiedStyle">
   .page-header {
     display: flex;
     justify-content: space-between;
@@ -21,8 +21,8 @@
     gap: 6px;
     padding: 9px 16px;
     border-radius: 8px;
-    border: 1px solid var(--primary, #2563eb);
-    background: var(--primary, #2563eb);
+    border: 1px solid #2563eb;
+    background: #2563eb;
     color: #fff;
     font-size: 13.5px;
     font-weight: 700;
@@ -42,6 +42,7 @@
     font-weight: 600;
     cursor: pointer;
     text-decoration: none;
+    white-space: nowrap;
   }
   .client-table-wrap {
     background: #fff;
@@ -97,19 +98,21 @@
     align-items: flex-start;
     justify-content: center;
     overflow-y: auto;
-    padding: 32px 16px;
+    padding: 28px 16px;
+    box-sizing: border-box;
   }
   .modal-backdrop.is-open {
     display: flex;
   }
   .modal-card {
     width: 100%;
-    max-width: 860px;
+    max-width: 880px;
     background: #fff;
     border-radius: 16px;
     border: 1px solid #e2e8f0;
     box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
     overflow: hidden;
+    box-sizing: border-box;
   }
   .modal-header {
     display: flex;
@@ -205,14 +208,71 @@
   .field-group input,
   .field-group select,
   .field-group textarea {
-    width: 100%;
-    padding: 9px 11px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    font-size: 13.5px;
-    color: #0f172a;
-    background: #fff;
+    width: 100% !important;
+    padding: 9px 11px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    font-size: 13.5px !important;
+    color: #0f172a !important;
+    background: #fff !important;
+    box-sizing: border-box !important;
   }
+
+  /* 会社基本情報フォームの強制縦積み・全幅化 */
+  #clientCompanyForm .company-form-styled p {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    margin: 0 0 14px 0 !important;
+  }
+  #clientCompanyForm .company-form-styled label {
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    color: #334155 !important;
+    width: auto !important;
+  }
+  #clientCompanyForm .company-form-styled input[type="text"],
+  #clientCompanyForm .company-form-styled input[type="email"],
+  #clientCompanyForm .company-form-styled input[type="tel"],
+  #clientCompanyForm .company-form-styled input[type="url"],
+  #clientCompanyForm .company-form-styled input[type="number"],
+  #clientCompanyForm .company-form-styled select,
+  #clientCompanyForm .company-form-styled textarea {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 10px 12px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    font-size: 13.5px !important;
+    color: #0f172a !important;
+    background: #fff !important;
+    box-sizing: border-box !important;
+    font-family: inherit !important;
+  }
+  #clientCompanyForm .company-form-styled textarea {
+    min-height: 110px !important;
+    resize: vertical !important;
+  }
+  #clientCompanyForm .company-form-styled input:focus,
+  #clientCompanyForm .company-form-styled select:focus,
+  #clientCompanyForm .company-form-styled textarea:focus {
+    outline: none !important;
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+  }
+  #clientCompanyForm .company-form-styled .helptext,
+  #clientCompanyForm .company-form-styled ul.errorlist {
+    margin: 0 !important;
+    font-size: 12px !important;
+    color: #64748b !important;
+    list-style: none !important;
+    padding: 0 !important;
+  }
+  #clientCompanyForm .company-form-styled ul.errorlist {
+    color: #dc2626 !important;
+    font-weight: 600 !important;
+  }
+
   .modal-footer {
     display: flex;
     justify-content: flex-end;
@@ -305,7 +365,7 @@
           新規派遣先登録
         {% endif %}
       </h2>
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
         {% if editing_client %}
           <button type="button" class="btn-secondary" id="quickNewDeptBtn">+ 新規部署</button>
         {% endif %}
@@ -440,7 +500,7 @@
           <input type="hidden" name="edit_id" value="{{ editing_client.pk }}">
         {% endif %}
 
-        <div class="modal-pane{% if not editing_client %} is-active{% endif %}" data-pane="company">
+        <div class="modal-pane company-form-styled{% if not editing_client %} is-active{% endif %}" data-pane="company">
           {{ form.as_p }}
         </div>
 
@@ -515,6 +575,16 @@
       panes.forEach(function(p) { p.classList.toggle("is-active", p.getAttribute("data-pane") === target); });
     });
   });
+
+  // 編集モーダルを開いたときは「1. 部署一覧」を確実に初期表示
+  var initialDeptTab = document.querySelector('.modal-tab-btn[data-tab="departments"]');
+  var initialDeptPane = document.querySelector('.modal-pane[data-pane="departments"]');
+  if (initialDeptTab && initialDeptPane) {
+    tabs.forEach(function(t) { t.classList.remove("is-active"); });
+    panes.forEach(function(p) { p.classList.remove("is-active"); });
+    initialDeptTab.classList.add("is-active");
+    initialDeptPane.classList.add("is-active");
+  }
 
   var deptPanel = document.getElementById("deptEditorPanel");
   var deptForm = document.getElementById("deptEditorForm");
