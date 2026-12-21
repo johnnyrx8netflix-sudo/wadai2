@@ -377,10 +377,10 @@
         <tr>
           <th class="lbl">交通費・昇給・支払条件</th>
           <td colspan="3">
-            <span class="bg-c">車：<span id="rateDisp">10</span>円/km × 往復 <span id="kmDist">{{ commute_km|default:0 }}</span>km × 実働 <span id="daysDisp">21</span>日 ＝ <strong id="transTotal">0</strong> 円（要確認）</span>
+            <span class="bg-c">車：<span id="rateDisp">10</span>円/km × 往復 <span id="kmDist">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × 実働 <span id="daysDisp">21</span>日 ＝ <strong id="transTotal">0</strong> 円（要確認）</span>
             <div class="commute-controls">
               <span>手入力：</span>
-              <label>往復km <input id="kmInput" class="m-in" type="number" step="0.1" min="0" value="{{ commute_km|default:0 }}" oninput="syncManualCommute(false)"></label>
+              <label>往復km <input id="kmInput" class="m-in" type="number" step="0.1" min="0" value="{{ emp.commute_km|default:commute_km|default:0 }}" oninput="syncManualCommute(false)"></label>
               <label>単価(円/km) <input id="rateInput" class="m-in" type="number" step="1" min="0" value="10" oninput="syncManualCommute(false)"></label>
               <label>実働日 <input id="workDays" class="m-in" type="number" step="1" min="0" value="21" oninput="syncManualCommute(false)"></label>
               <label>交通費上書き(円) <input id="transOverride" class="m-in" type="number" step="1" min="0" placeholder="自動" oninput="syncManualCommute(true)"></label>
@@ -531,7 +531,7 @@
         </tr>
         <tr>
           <th class="lbl">Transporte / Reajuste</th>
-          <td colspan="3"><span class="bg-c">Carro: 10¥/km × ida/volta <span id="kmDistPt">{{ commute_km|default:0 }}</span>km × dias</span> ／ <span class="bg-y">Aumento: <span class="radio">◎</span> Sim ／ Bônus: <span class="radio">◎</span> Não ／ Rescisão: <span class="radio">◎</span> Não</span></td>
+          <td colspan="3"><span class="bg-c">Carro: 10¥/km × ida/volta <span id="kmDistPt">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × dias</span> ／ <span class="bg-y">Aumento: <span class="radio">◎</span> Sim ／ Bônus: <span class="radio">◎</span> Não ／ Rescisão: <span class="radio">◎</span> Não</span></td>
         </tr>
         <tr>
           <th class="lbl">Pagamento</th>
@@ -650,7 +650,7 @@
         </tr>
         <tr>
           <th class="lbl">Commute / Raise</th>
-          <td colspan="3"><span class="bg-c">Car: 10¥/km × round trip <span id="kmDistEn">{{ commute_km|default:0 }}</span>km × days</span> ／ <span class="bg-y">Raise: <span class="radio">◎</span> Yes ／ Bonus: <span class="radio">◎</span> No ／ Severance: <span class="radio">◎</span> No</span></td>
+          <td colspan="3"><span class="bg-c">Car: 10¥/km × round trip <span id="kmDistEn">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × days</span> ／ <span class="bg-y">Raise: <span class="radio">◎</span> Yes ／ Bonus: <span class="radio">◎</span> No ／ Severance: <span class="radio">◎</span> No</span></td>
         </tr>
         <tr>
           <th class="lbl">Payday</th>
@@ -711,15 +711,19 @@
       if (rateDisp) rateDisp.textContent = rate;
       if (daysDisp) daysDisp.textContent = days;
 
-      if (fromOverride && ovIn && ovIn.value !== "") {
-        manualOverrideActive = true;
-      } else if (!fromOverride && ovIn && ovIn.value === "") {
+      var ovRaw = ovIn ? ovIn.value.trim() : "";
+      var ovNum = ovRaw !== "" ? parseFloat(ovRaw) : NaN;
+      var hasValidOverride = Number.isFinite(ovNum) && ovNum > 0;
+
+      if (fromOverride) {
+        manualOverrideActive = hasValidOverride;
+      } else if (!hasValidOverride) {
         manualOverrideActive = false;
       }
 
       if (tEl) {
-        if (manualOverrideActive && ovIn && ovIn.value !== "") {
-          tEl.textContent = Math.round(parseFloat(ovIn.value) || 0).toLocaleString();
+        if (manualOverrideActive && hasValidOverride) {
+          tEl.textContent = Math.round(ovNum).toLocaleString();
         } else {
           tEl.textContent = Math.round(km * rate * days).toLocaleString();
         }
