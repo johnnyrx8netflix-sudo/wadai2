@@ -116,7 +116,7 @@ body.lang-en .section-ja,body.lang-en .section-pt{display:none!important}
   <div class="sheet">
     <div class="doc-top">
       <div><div class="doc-badge">Art. 15 CLT / Art. 34 Despacho</div><h1 class="doc-title">Contrato de Trabalho e Aviso de Condi&ccedil;&otilde;es</h1></div>
-      <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div><div>Portugu&ecirc;s 1 / 2</div></div>
+      <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div></div>
     </div>
     <table class="t">
       <tr><th>Trabalhador / Matr&iacute;cula</th><td><span class="bold">{{ emp.name }}</span> ({{ emp.employee_no }})</td><th style="width:16%;">Tipo</th><td style="width:20%;"><span class="bold">{{ contract_type_label }}</span></td></tr>
@@ -152,7 +152,7 @@ body.lang-en .section-ja,body.lang-en .section-pt{display:none!important}
   <div class="sheet page-break">
     <div class="doc-top">
       <div><div class="doc-badge">Art. 34 da Lei de Despacho</div><h1 class="doc-title">Notifica&ccedil;&atilde;o dos Termos e Condi&ccedil;&otilde;es</h1></div>
-      <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div><div>Portugu&ecirc;s 2 / 2</div></div>
+      <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div></div>
     </div>
     <table class="t">
       <tr><th>Empresa receptora</th><td><span class="bold">{{ client.name|default:'' }}</span> {{ client.workplace_name|default:'' }}</td><th style="width:15%;">Tel.</th><td style="width:20%;">{{ client.phone|default:'-' }}</td></tr>
@@ -174,7 +174,7 @@ body.lang-en .section-ja,body.lang-en .section-pt{display:none!important}
   <div class="sheet">
     <div class="doc-top">
       <div><div class="doc-badge">Labor Standards Act Art. 15 / Dispatching Act Art. 34</div><h1 class="doc-title">Employment Contract &amp; Notice of Working Conditions</h1></div>
-      <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div><div>English 1 / 2</div></div>
+      <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div></div>
     </div>
     <table class="t">
       <tr><th>Employee Name / ID</th><td><span class="bold">{{ emp.name }}</span> ({{ emp.employee_no }})</td><th style="width:16%;">Type</th><td style="width:20%;"><span class="bold">{{ contract_type_label }}</span></td></tr>
@@ -210,7 +210,7 @@ body.lang-en .section-ja,body.lang-en .section-pt{display:none!important}
   <div class="sheet page-break">
     <div class="doc-top">
       <div><div class="doc-badge">Worker Dispatching Act Art. 34</div><h1 class="doc-title">Notice of Working Conditions for Dispatched Worker</h1></div>
-      <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div><div>English 2 / 2</div></div>
+      <div class="doc-meta"><div><strong>{{ emp.name }}</strong> ({{ emp.employee_no }})</div></div>
     </div>
     <table class="t">
       <tr><th>Client Company</th><td><span class="bold">{{ client.name|default:'' }}</span> {{ client.workplace_name|default:'' }}</td><th style="width:15%;">Tel.</th><td style="width:20%;">{{ client.phone|default:'-' }}</td></tr>
