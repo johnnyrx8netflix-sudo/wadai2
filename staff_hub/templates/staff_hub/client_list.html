@@ -223,6 +223,73 @@
     background: #fff !important;
     box-sizing: border-box !important;
   }
+  .shift-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 14px;
+    background: #ffffff;
+    margin-bottom: 12px;
+  }
+  .shift-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    font-weight: 800;
+    color: #0f172a;
+    font-size: 14px;
+  }
+  .time-range-row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr) 24px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .time-range-row:last-of-type {
+    margin-bottom: 0;
+  }
+  .time-range-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .time-range-sep {
+    font-weight: 700;
+    color: #64748b;
+    text-align: center;
+  }
+  .time-input {
+    width: 100% !important;
+    padding: 8px 10px !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    font-size: 13.5px !important;
+    color: #0f172a !important;
+    background: #fff !important;
+    box-sizing: border-box !important;
+  }
+  .time-clear-btn {
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .shift-preview {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    font-size: 12px;
+    color: #334155;
+  }
 
   #clientCompanyForm .company-slot p {
     display: flex !important;
@@ -296,6 +363,12 @@
   @media (max-width: 720px) {
     .grid-2 {
       grid-template-columns: 1fr;
+    }
+    .time-range-row {
+      grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) auto;
+    }
+    .time-range-label {
+      grid-column: 1 / -1;
     }
   }
 </style>
@@ -469,55 +542,121 @@
                 <label for="dept_commander_name">指揮命令者</label>
                 <input type="text" id="dept_commander_name" name="commander_name">
               </div>
-              <div class="field-group">
-                <label for="dept_shift_1_time">1直勤務時間</label>
-                <input type="text" id="dept_shift_1_time" name="shift_1_time" placeholder="例：08:00-17:00">
-              </div>
-              <div class="field-group">
-                <label for="dept_shift_2_time">2直勤務時間</label>
-                <input type="text" id="dept_shift_2_time" name="shift_2_time">
-              </div>
-              <div class="field-group">
-                <label for="dept_shift_3_time">3直勤務時間</label>
-                <input type="text" id="dept_shift_3_time" name="shift_3_time">
-              </div>
-              <div class="field-group">
-                <label for="dept_break_morning_select">朝休憩</label>
-                <select id="dept_break_morning_select" data-target="dept_break_morning">
-                  <option value="">なし</option>
-                  <option value="5分">5分</option>
-                  <option value="10分">10分</option>
-                  <option value="15分">15分</option>
-                  <option value="10:00-10:10">10:00-10:10</option>
-                  <option value="__custom__">その他（自由入力）</option>
-                </select>
-                <input type="text" id="dept_break_morning" name="break_morning" placeholder="例：10分 / 10:00-10:10" style="display:none;margin-top:6px;">
-              </div>
-              <div class="field-group">
-                <label for="dept_break_noon_select">昼休憩</label>
-                <select id="dept_break_noon_select" data-target="dept_break_noon">
-                  <option value="">なし</option>
-                  <option value="45分">45分</option>
-                  <option value="60分">60分</option>
-                  <option value="12:00-12:45">12:00-12:45</option>
-                  <option value="12:00-13:00">12:00-13:00</option>
-                  <option value="__custom__">その他（自由入力）</option>
-                </select>
-                <input type="text" id="dept_break_noon" name="break_noon" placeholder="例：60分 / 12:00-13:00" style="display:none;margin-top:6px;">
-              </div>
-              <div class="field-group">
-                <label for="dept_break_evening_select">夕休憩</label>
-                <select id="dept_break_evening_select" data-target="dept_break_evening">
-                  <option value="">なし</option>
-                  <option value="5分">5分</option>
-                  <option value="10分">10分</option>
-                  <option value="15分">15分</option>
-                  <option value="17:00-17:10">17:00-17:10</option>
-                  <option value="__custom__">その他（自由入力）</option>
-                </select>
-                <input type="text" id="dept_break_evening" name="break_evening" placeholder="例：10分 / 17:00-17:10" style="display:none;margin-top:6px;">
-              </div>
             </div>
+
+            <div class="shift-card" data-shift-group="1">
+              <div class="shift-card-head">
+                <span>1直（就業時間・休憩①〜③）</span>
+                <button type="button" class="btn-secondary" data-preset="day_9_1740">9:00-17:40 例を反映</button>
+              </div>
+              <div class="time-range-row">
+                <span class="time-range-label">就業時間</span>
+                <input type="time" class="time-input" data-role="work-start" step="60">
+                <span class="time-range-sep">〜</span>
+                <input type="time" class="time-input" data-role="work-end" step="60">
+                <button type="button" class="time-clear-btn" data-clear="work">クリア</button>
+              </div>
+              <div class="time-range-row">
+                <span class="time-range-label">休憩①</span>
+                <input type="time" class="time-input" data-role="break1-start" step="60">
+                <span class="time-range-sep">〜</span>
+                <input type="time" class="time-input" data-role="break1-end" step="60">
+                <button type="button" class="time-clear-btn" data-clear="break1">クリア</button>
+              </div>
+              <div class="time-range-row">
+                <span class="time-range-label">休憩②</span>
+                <input type="time" class="time-input" data-role="break2-start" step="60">
+                <span class="time-range-sep">〜</span>
+                <input type="time" class="time-input" data-role="break2-end" step="60">
+                <button type="button" class="time-clear-btn" data-clear="break2">クリア</button>
+              </div>
+              <div class="time-range-row">
+                <span class="time-range-label">休憩③</span>
+                <input type="time" class="time-input" data-role="break3-start" step="60">
+                <span class="time-range-sep">〜</span>
+                <input type="time" class="time-input" data-role="break3-end" step="60">
+                <button type="button" class="time-clear-btn" data-clear="break3">クリア</button>
+              </div>
+              <div class="shift-preview" data-preview="1">未設定</div>
+            </div>
+
+            <div class="shift-card" data-shift-group="2">
+              <div class="shift-card-head">
+                <span>2直（就業時間・休憩①〜③）</span>
+              </div>
+              <div class="time-range-row">
+                <span class="time-range-label">就業時間</span>
+                <input type="time" class="time-input" data-role="work-start" step="60">
+                <span class="time-range-sep">〜</span>
+                <input type="time" class="time-input" data-role="work-end" step="60">
+                <button type="button" class="time-clear-btn" data-clear="work">クリア</button>
+              </div>
+              <div class="time-range-row">
+                <span class="time-range-label">休憩①</span>
+                <input type="time" class="time-input" data-role="break1-start" step="60">
+                <span class="time-range-sep">〜</span>
+                <input type="time" class="time-input" data-role="break1-end" step="60">
+                <button type="button" class="time-clear-btn" data-clear="break1">クリア</button>
+              </div>
+              <div class="time-range-row">
+                <span class="time-range-label">休憩②</span>
+                <input type="time" class="time-input" data-role="break2-start" step="60">
+                <span class="time-range-sep">〜</span>
+                <input type="time" class="time-input" data-role="break2-end" step="60">
+                <button type="button" class="time-clear-btn" data-clear="break2">クリア</button>
+              </div>
+              <div class="time-range-row">
+                <span class="time-range-label">休憩③</span>
+                <input type="time" class="time-input" data-role="break3-start" step="60">
+                <span class="time-range-sep">〜</span>
+                <input type="time" class="time-input" data-role="break3-end" step="60">
+                <button type="button" class="time-clear-btn" data-clear="break3">クリア</button>
+              </div>
+              <div class="shift-preview" data-preview="2">未設定</div>
+            </div>
+
+            <div class="shift-card" data-shift-group="3">
+              <div class="shift-card-head">
+                <span>3直（就業時間・休憩①〜③）</span>
+              </div>
+              <div class="time-range-row">
+                <span class="time-range-label">就業時間</span>
+                <input type="time" class="time-input" data-role="work-start" step="60">
+                <span class="time-range-sep">〜</span>
+                <input type="time" class="time-input" data-role="work-end" step="60">
+                <button type="button" class="time-clear-btn" data-clear="work">クリア</button>
+              </div>
+              <div class="time-range-row">
+                <span class="time-range-label">休憩①</span>
+                <input type="time" class="time-input" data-role="break1-start" step="60">
+                <span class="time-range-sep">〜</span>
+                <input type="time" class="time-input" data-role="break1-end" step="60">
+                <button type="button" class="time-clear-btn" data-clear="break1">クリア</button>
+              </div>
+              <div class="time-range-row">
+                <span class="time-range-label">休憩②</span>
+                <input type="time" class="time-input" data-role="break2-start" step="60">
+                <span class="time-range-sep">〜</span>
+                <input type="time" class="time-input" data-role="break2-end" step="60">
+                <button type="button" class="time-clear-btn" data-clear="break2">クリア</button>
+              </div>
+              <div class="time-range-row">
+                <span class="time-range-label">休憩③</span>
+                <input type="time" class="time-input" data-role="break3-start" step="60">
+                <span class="time-range-sep">〜</span>
+                <input type="time" class="time-input" data-role="break3-end" step="60">
+                <button type="button" class="time-clear-btn" data-clear="break3">クリア</button>
+              </div>
+              <div class="shift-preview" data-preview="3">未設定</div>
+            </div>
+
+            <input type="hidden" id="dept_shift_1_time" name="shift_1_time">
+            <input type="hidden" id="dept_shift_2_time" name="shift_2_time">
+            <input type="hidden" id="dept_shift_3_time" name="shift_3_time">
+            <input type="hidden" id="dept_break_morning" name="break_morning">
+            <input type="hidden" id="dept_break_noon" name="break_noon">
+            <input type="hidden" id="dept_break_evening" name="break_evening">
+
             <div style="display:flex;gap:8px;justify-content:flex-end;">
               <button type="button" class="btn-secondary" id="cancelDeptEditBtn">閉じる</button>
               <button type="submit" class="btn-primary" id="deptSubmitBtn">部署を保存</button>
@@ -669,51 +808,154 @@
     initialDeptPane.classList.add("is-active");
   }
 
-  var breakIds = ["dept_break_morning", "dept_break_noon", "dept_break_evening"];
+  var shiftCards = Array.prototype.slice.call(document.querySelectorAll(".shift-card[data-shift-group]"));
 
-  function syncBreakSelect(inputId) {
-    var input = document.getElementById(inputId);
-    var select = document.getElementById(inputId + "_select");
-    if (!input || !select) return;
+  function padHHMM(str) {
+    var m = (str || "").match(/(\d{1,2})[:：](\d{2})/);
+    if (!m) return "";
+    var h = m[1].length === 1 ? "0" + m[1] : m[1];
+    return h + ":" + m[2];
+  }
 
-    var val = (input.value || "").trim();
-    if (!val) {
-      select.value = "";
-      input.style.display = "none";
+  function getCardVal(card, role) {
+    var el = card.querySelector('[data-role="' + role + '"]');
+    return el ? (el.value || "").trim() : "";
+  }
+
+  function setCardVal(card, role, val) {
+    var el = card.querySelector('[data-role="' + role + '"]');
+    if (el) el.value = val || "";
+  }
+
+  function getCardRange(card, prefix) {
+    var s = getCardVal(card, prefix + "-start");
+    var e = getCardVal(card, prefix + "-end");
+    return (s && e) ? (s + "-" + e) : "";
+  }
+
+  function setCardRange(card, prefix, text) {
+    var m = (text || "").match(/(\d{1,2}[:：]\d{2})\s*[-〜~]\s*(\d{1,2}[:：]\d{2})/);
+    if (!m) {
+      setCardVal(card, prefix + "-start", "");
+      setCardVal(card, prefix + "-end", "");
       return;
     }
+    setCardVal(card, prefix + "-start", padHHMM(m[1]));
+    setCardVal(card, prefix + "-end", padHHMM(m[2]));
+  }
 
-    var matched = Array.prototype.some.call(select.options, function(opt) {
-      return opt.value === val;
+  function syncShiftCardsToHidden() {
+    var s1 = document.getElementById("dept_shift_1_time");
+    var s2 = document.getElementById("dept_shift_2_time");
+    var s3 = document.getElementById("dept_shift_3_time");
+    var bMorning = document.getElementById("dept_break_morning");
+    var bNoon = document.getElementById("dept_break_noon");
+    var bEvening = document.getElementById("dept_break_evening");
+
+    var cardByGroup = {};
+    shiftCards.forEach(function(card) {
+      var g = card.getAttribute("data-shift-group");
+      cardByGroup[g] = card;
+
+      var w = getCardRange(card, "work");
+      var br1 = getCardRange(card, "break1");
+      var br2 = getCardRange(card, "break2");
+      var br3 = getCardRange(card, "break3");
+
+      var preview = card.querySelector(".shift-preview");
+      if (preview) {
+        var parts = [];
+        if (w) parts.push("就業: " + w);
+        if (br1) parts.push("休憩①: " + br1);
+        if (br2) parts.push("休憩②: " + br2);
+        if (br3) parts.push("休憩③: " + br3);
+        preview.textContent = parts.length ? parts.join(" / ") : "未設定";
+      }
     });
 
-    if (matched) {
-      select.value = val;
-      input.style.display = "none";
-    } else {
-      select.value = "__custom__";
-      input.style.display = "block";
+    if (cardByGroup["1"]) {
+      if (s1) s1.value = getCardRange(cardByGroup["1"], "work");
+      if (bMorning) bMorning.value = getCardRange(cardByGroup["1"], "break1");
+      if (bNoon) bNoon.value = getCardRange(cardByGroup["1"], "break2");
+      if (bEvening) bEvening.value = getCardRange(cardByGroup["1"], "break3");
+    }
+    if (cardByGroup["2"] && s2) {
+      s2.value = getCardRange(cardByGroup["2"], "work");
+    }
+    if (cardByGroup["3"] && s3) {
+      s3.value = getCardRange(cardByGroup["3"], "work");
     }
   }
 
-  function syncAllBreakSelects() {
-    breakIds.forEach(syncBreakSelect);
+  function extractRanges(text) {
+    var matches = (text || "").match(/\d{1,2}[:：]\d{2}\s*[-〜~]\s*\d{1,2}[:：]\d{2}/g);
+    return matches || [];
   }
 
-  breakIds.forEach(function(id) {
-    var input = document.getElementById(id);
-    var select = document.getElementById(id + "_select");
-    if (!input || !select) return;
+  function loadHiddenIntoShiftCards() {
+    var s1 = (document.getElementById("dept_shift_1_time") || {}).value || "";
+    var s2 = (document.getElementById("dept_shift_2_time") || {}).value || "";
+    var s3 = (document.getElementById("dept_shift_3_time") || {}).value || "";
+    var bMorning = (document.getElementById("dept_break_morning") || {}).value || "";
+    var bNoon = (document.getElementById("dept_break_noon") || {}).value || "";
+    var bEvening = (document.getElementById("dept_break_evening") || {}).value || "";
 
-    select.addEventListener("change", function() {
-      if (select.value === "__custom__") {
-        input.style.display = "block";
-        input.focus();
-      } else {
-        input.style.display = "none";
-        input.value = select.value;
+    shiftCards.forEach(function(card) {
+      var g = card.getAttribute("data-shift-group");
+      card.querySelectorAll('input[type="time"]').forEach(function(inp) { inp.value = ""; });
+
+      if (g === "1") {
+        setCardRange(card, "work", s1);
+        var r1 = extractRanges(bMorning);
+        var r2 = extractRanges(bNoon);
+        var r3 = extractRanges(bEvening);
+        setCardRange(card, "break1", r1[0] || bMorning);
+        setCardRange(card, "break2", r2[0] || bNoon);
+        setCardRange(card, "break3", r3[0] || bEvening);
+      } else if (g === "2") {
+        var ranges2 = extractRanges(s2);
+        setCardRange(card, "work", ranges2[0] || s2);
+        setCardRange(card, "break1", ranges2[1] || "");
+        setCardRange(card, "break2", ranges2[2] || "");
+        setCardRange(card, "break3", ranges2[3] || "");
+      } else if (g === "3") {
+        var ranges3 = extractRanges(s3);
+        setCardRange(card, "work", ranges3[0] || s3);
+        setCardRange(card, "break1", ranges3[1] || "");
+        setCardRange(card, "break2", ranges3[2] || "");
+        setCardRange(card, "break3", ranges3[3] || "");
       }
     });
+    syncShiftCardsToHidden();
+  }
+
+  shiftCards.forEach(function(card) {
+    card.querySelectorAll('input[type="time"]').forEach(function(inp) {
+      inp.addEventListener("change", syncShiftCardsToHidden);
+      inp.addEventListener("input", syncShiftCardsToHidden);
+    });
+    card.querySelectorAll("[data-clear]").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        var key = btn.getAttribute("data-clear");
+        setCardVal(card, key + "-start", "");
+        setCardVal(card, key + "-end", "");
+        syncShiftCardsToHidden();
+      });
+    });
+    var presetBtn = card.querySelector('[data-preset="day_9_1740"]');
+    if (presetBtn) {
+      presetBtn.addEventListener("click", function() {
+        setCardVal(card, "work-start", "09:00");
+        setCardVal(card, "work-end", "17:40");
+        setCardVal(card, "break1-start", "10:30");
+        setCardVal(card, "break1-end", "10:40");
+        setCardVal(card, "break2-start", "12:00");
+        setCardVal(card, "break2-end", "12:35");
+        setCardVal(card, "break3-start", "15:00");
+        setCardVal(card, "break3-end", "15:10");
+        syncShiftCardsToHidden();
+      });
+    }
   });
 
   var deptPanel = document.getElementById("deptEditorPanel");
@@ -728,7 +970,7 @@
     if (!deptPanel || !deptForm) return;
     deptForm.action = deptForm.getAttribute("data-create-url");
     deptForm.reset();
-    syncAllBreakSelects();
+    loadHiddenIntoShiftCards();
     if (deptTitle) deptTitle.textContent = "新規部署を追加";
     if (deptSubmitBtn) deptSubmitBtn.textContent = "部署を保存";
     deptPanel.style.display = "block";
@@ -758,7 +1000,7 @@
     document.getElementById("dept_break_noon").value = btn.getAttribute("data-break-noon") || "";
     document.getElementById("dept_break_evening").value = btn.getAttribute("data-break-evening") || "";
 
-    syncAllBreakSelects();
+    loadHiddenIntoShiftCards();
 
     var displayLabel = deptName || jobDesc || "部署未設定";
     if (deptTitle) deptTitle.textContent = "部署「" + displayLabel + "」を編集";
@@ -766,6 +1008,11 @@
     deptPanel.style.display = "block";
   }
 
+  if (deptForm) {
+    deptForm.addEventListener("submit", function() {
+      syncShiftCardsToHidden();
+    });
+  }
   if (toggleDeptBtn) toggleDeptBtn.addEventListener("click", openCreateDeptForm);
   if (quickNewDeptBtn) {
     quickNewDeptBtn.addEventListener("click", function() {
@@ -785,7 +1032,7 @@
     });
   });
 
-  syncAllBreakSelects();
+  loadHiddenIntoShiftCards();
 })();
 </script>
 {% endblock %}
