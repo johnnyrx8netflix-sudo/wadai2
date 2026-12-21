@@ -482,16 +482,40 @@
                 <input type="text" id="dept_shift_3_time" name="shift_3_time">
               </div>
               <div class="field-group">
-                <label for="dept_break_morning">朝休憩</label>
-                <input type="text" id="dept_break_morning" name="break_morning">
+                <label for="dept_break_morning_select">朝休憩</label>
+                <select id="dept_break_morning_select" data-target="dept_break_morning">
+                  <option value="">なし</option>
+                  <option value="5分">5分</option>
+                  <option value="10分">10分</option>
+                  <option value="15分">15分</option>
+                  <option value="10:00-10:10">10:00-10:10</option>
+                  <option value="__custom__">その他（自由入力）</option>
+                </select>
+                <input type="text" id="dept_break_morning" name="break_morning" placeholder="例：10分 / 10:00-10:10" style="display:none;margin-top:6px;">
               </div>
               <div class="field-group">
-                <label for="dept_break_noon">昼休憩</label>
-                <input type="text" id="dept_break_noon" name="break_noon">
+                <label for="dept_break_noon_select">昼休憩</label>
+                <select id="dept_break_noon_select" data-target="dept_break_noon">
+                  <option value="">なし</option>
+                  <option value="45分">45分</option>
+                  <option value="60分">60分</option>
+                  <option value="12:00-12:45">12:00-12:45</option>
+                  <option value="12:00-13:00">12:00-13:00</option>
+                  <option value="__custom__">その他（自由入力）</option>
+                </select>
+                <input type="text" id="dept_break_noon" name="break_noon" placeholder="例：60分 / 12:00-13:00" style="display:none;margin-top:6px;">
               </div>
               <div class="field-group">
-                <label for="dept_break_evening">夕休憩</label>
-                <input type="text" id="dept_break_evening" name="break_evening">
+                <label for="dept_break_evening_select">夕休憩</label>
+                <select id="dept_break_evening_select" data-target="dept_break_evening">
+                  <option value="">なし</option>
+                  <option value="5分">5分</option>
+                  <option value="10分">10分</option>
+                  <option value="15分">15分</option>
+                  <option value="17:00-17:10">17:00-17:10</option>
+                  <option value="__custom__">その他（自由入力）</option>
+                </select>
+                <input type="text" id="dept_break_evening" name="break_evening" placeholder="例：10分 / 17:00-17:10" style="display:none;margin-top:6px;">
               </div>
             </div>
             <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -566,7 +590,6 @@
   var cancelBtn = document.getElementById("cancelClientModalBtn");
   var newClientBtn = document.getElementById("openNewClientBtn");
 
-  // フォーム項目を1〜8タブへ振り分け
   var src = document.getElementById("rawCompanyFormSource");
   if (src) {
     var items = Array.prototype.slice.call(src.querySelectorAll("p"));
@@ -646,6 +669,53 @@
     initialDeptPane.classList.add("is-active");
   }
 
+  var breakIds = ["dept_break_morning", "dept_break_noon", "dept_break_evening"];
+
+  function syncBreakSelect(inputId) {
+    var input = document.getElementById(inputId);
+    var select = document.getElementById(inputId + "_select");
+    if (!input || !select) return;
+
+    var val = (input.value || "").trim();
+    if (!val) {
+      select.value = "";
+      input.style.display = "none";
+      return;
+    }
+
+    var matched = Array.prototype.some.call(select.options, function(opt) {
+      return opt.value === val;
+    });
+
+    if (matched) {
+      select.value = val;
+      input.style.display = "none";
+    } else {
+      select.value = "__custom__";
+      input.style.display = "block";
+    }
+  }
+
+  function syncAllBreakSelects() {
+    breakIds.forEach(syncBreakSelect);
+  }
+
+  breakIds.forEach(function(id) {
+    var input = document.getElementById(id);
+    var select = document.getElementById(id + "_select");
+    if (!input || !select) return;
+
+    select.addEventListener("change", function() {
+      if (select.value === "__custom__") {
+        input.style.display = "block";
+        input.focus();
+      } else {
+        input.style.display = "none";
+        input.value = select.value;
+      }
+    });
+  });
+
   var deptPanel = document.getElementById("deptEditorPanel");
   var deptForm = document.getElementById("deptEditorForm");
   var deptTitle = document.getElementById("deptEditorTitle");
@@ -658,6 +728,7 @@
     if (!deptPanel || !deptForm) return;
     deptForm.action = deptForm.getAttribute("data-create-url");
     deptForm.reset();
+    syncAllBreakSelects();
     if (deptTitle) deptTitle.textContent = "新規部署を追加";
     if (deptSubmitBtn) deptSubmitBtn.textContent = "部署を保存";
     deptPanel.style.display = "block";
@@ -687,6 +758,8 @@
     document.getElementById("dept_break_noon").value = btn.getAttribute("data-break-noon") || "";
     document.getElementById("dept_break_evening").value = btn.getAttribute("data-break-evening") || "";
 
+    syncAllBreakSelects();
+
     var displayLabel = deptName || jobDesc || "部署未設定";
     if (deptTitle) deptTitle.textContent = "部署「" + displayLabel + "」を編集";
     if (deptSubmitBtn) deptSubmitBtn.textContent = "部署を更新";
@@ -711,6 +784,8 @@
       openEditDeptForm(btn);
     });
   });
+
+  syncAllBreakSelects();
 })();
 </script>
 {% endblock %}
