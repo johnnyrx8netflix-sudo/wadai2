@@ -1,17 +1,1056 @@
-# 1. バックアップ（念のため）
-Copy-Item "staff_hub\templates\staff_hub\_base_hub.html" "staff_hub\templates\staff_hub\_base_hub.html.bak" -Force
+{% load static %}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page_title }} | WADAI SUPPORT</title>
+  <style>
+:root{--bg:#f1f5f9;--surface:#fff;--surface-alt:#f8fafc;--border:#e2e8f0;--border-strong:#cbd5e1;--text:#0f172a;--sub:#475569;--muted:#64748b;--primary:#2563eb;--primary-soft:#eff6ff;--sidebar-w:248px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;background:var(--bg);color:var(--text)}
+.shell,.layout{display:flex;min-height:100vh}
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto;z-index:30}
+.side-head{padding:16px;border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);padding:0;margin:0;border:none}
+.logo-box{width:40px;height:40px;display:grid;place-items:center;flex-shrink:0}
+.logo-box img{width:38px;height:38px;object-fit:contain;display:block}
+.brand-name,.brand-title{font-size:14px;font-weight:800;line-height:1.2;letter-spacing:0.02em}
+.brand-sub{font-size:11px;color:var(--muted);font-weight:600;line-height:1.2}
+.side-nav{padding:14px 12px;flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.nav-list,.nav-sec{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;border:none}
+.nav-sec + .nav-sec{padding-top:14px;border-top:1px solid var(--border)}
+.nav-title{font-size:11px;font-weight:700;color:var(--muted);padding:8px 10px 4px}
+.nav-link{display:flex;align-items:center;width:100%;box-sizing:border-box;padding:9px 12px;border-radius:8px;text-decoration:none;color:var(--sub);font-size:13.5px;font-weight:600;line-height:1.35;border:1px solid transparent;margin:0}
+.nav-link:hover{background:var(--surface-alt);color:var(--text)}
+.nav-link.active{background:var(--primary-soft);color:var(--primary);border:1px solid #bfdbfe;font-weight:700}
+.side-foot{padding:12px 14px;border-top:1px solid var(--border);background:var(--surface-alt);font-size:12px;color:var(--sub);line-height:1.5;margin:0;border-radius:0}
+.main-col{margin-left:var(--sidebar-w);flex:1;min-width:0;display:flex;flex-direction:column}
 
-# 2. さっきの全文を書き込む（UTF-8 BOMなし）
-# ※ クリップボードにコピーしてから実行する場合
-$code = Get-Clipboard -Raw
-[System.IO.File]::WriteAllText(
-  (Resolve-Path "staff_hub\templates\staff_hub\_base_hub.html"),
-  $code,
-  (New-Object System.Text.UTF8Encoding($false))
-)
+    .topbar{height:56px;background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;font-size:13px;color:var(--muted);position:sticky;top:0;z-index:20}
+    .topbar strong{color:var(--text);margin-left:4px}
+    .container{padding:24px 28px;max-width:1180px;width:100%}
+    .page-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+    .eyebrow{font-size:12px;color:var(--muted);margin-bottom:4px}
+    h1{margin:0 0 6px;font-size:26px;line-height:1.25}
+    .desc{margin:0;color:var(--muted);font-size:14px}
+    .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);text-decoration:none;font-size:13px;font-weight:600}
+    .btn:hover{background:var(--surface-alt)}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+    table{width:100%;border-collapse:collapse;font-size:14px}
+    th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--border)}
+    th{background:var(--surface-alt);color:var(--muted);font-size:12px;font-weight:600}
+    tr:last-child td{border-bottom:none}
+    .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600}
+    .badge-on{background:#dcfce7;color:#166534}
+    .badge-off{background:#f1f5f9;color:#475569}
+    .empty{padding:32px;text-align:center;color:var(--muted)}
+    a.emp-link{color:var(--primary);font-weight:600;text-decoration:none}
+  </style>
 
-# 3. テンプレート構文チェック
-python manage.py check
+<style id="wadaiGlobalCalAndDepth">
+  body { background: var(--bg, #f1f5f9) !important; color: var(--text); }
+  .shell,
+  .layout,
+  .main-col {
+    background: var(--bg, #f1f5f9) !important;
+  }
+  .main-col .container {
+    background: transparent !important;
+  }
+  .main-col .eyebrow,
+  .main-col .desc {
+    color: var(--muted, #64748b) !important;
+  }
+  .main-col h1 {
+    color: var(--text, #0f172a) !important;
+  }
+  .card {
+    position: relative;
+    z-index: 10;
+    background: #ffffff !important;
+    color: var(--text) !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow:
+      0 25px 60px -12px rgba(0, 0, 0, 0.72),
+      0 10px 24px -6px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+  }
+  .wadai-date-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .wadai-date-text {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .wadai-date-text:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+  .wadai-date-text::placeholder {
+    color: #cbd5e1;
+  }
+  .wadai-date-btn {
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-alt);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .wadai-date-btn:hover {
+    background: var(--primary-soft);
+    border-color: #93c5fd;
+    color: var(--primary);
+  }
+  .wadai-cal-popover {
+    position: fixed;
+    z-index: 9999;
+    width: 300px;
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.35);
+    padding: 14px;
+    display: none;
+  }
+  .wadai-cal-popover.is-open {
+    display: block;
+  }
+  .wadai-cal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .wadai-cal-selects {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    justify-content: center;
+  }
+  .wadai-cal-selects select {
+    padding: 5px 8px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .wadai-cal-nav {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wadai-cal-nav:hover {
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  .wadai-cal-wk {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+  .wadai-cal-wk div:first-child { color: #dc2626; }
+  .wadai-cal-wk div:last-child { color: #2563eb; }
+  .wadai-cal-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .wadai-cal-day {
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .wadai-cal-day:hover:not(:disabled) {
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  .wadai-cal-day.is-today {
+    border: 1.5px solid #2563eb;
+    font-weight: 800;
+  }
+  .wadai-cal-day.is-selected {
+    background: #2563eb;
+    color: #ffffff;
+    font-weight: 800;
+  }
+  .wadai-cal-day:disabled {
+    opacity: 0.2;
+    cursor: default;
+  }
+  .wadai-cal-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    gap: 8px;
+  }
+  .wadai-cal-foot button {
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .wadai-cal-foot .btn-today {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #2563eb;
+  }
+</style>
 
-# 4. 静的ファイル再収集（使っている場合）
-python manage.py collectstatic --noinput
+<style id="wadaiUnifiedFastV5">
+* {
+  scroll-behavior: auto !important;
+}
+@media (min-width: 821px) {
+  .topbar .burger,
+  header.topbar .burger,
+  .topbar #wadaiMobileBurger,
+  header.topbar #wadaiMobileBurger,
+  .top-left .burger {
+    display: none !important;
+  }
+}
+#wadaiTopbarEmpBar,
+.wadai-topbar-pill,
+.wadai-top-stat,
+.wadai-top-search {
+  display: none !important;
+}
+.wadai-applied-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 4px 11px !important;
+  border-radius: 999px !important;
+  background-color: #1d4ed8 !important;
+  color: #ffffff !important;
+  border: 1px solid #1e40af !important;
+  font-weight: 800 !important;
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  transition: none !important;
+}
+tbody tr.wadai-applied-row,
+tbody tr.wadai-applied-row > td {
+  background-color: #eff6ff !important;
+  transition: none !important;
+}
+</style>
+<script id="wadaiUnifiedFastV5Script">
+(function() {
+  var words = ["申請済み", "承認済み"];
+
+  function matchesTarget(text) {
+    if (!text) return false;
+    var s = text.replace(/\s+/g, "").trim();
+    if (!s || s.length > 14) return false;
+    for (var i = 0; i < words.length; i++) {
+      if (s === words[i] || s.indexOf(words[i]) !== -1) return true;
+    }
+    return false;
+  }
+
+  function syncAppliedVisuals() {
+    var targets = document.querySelectorAll("tbody tr span, tbody tr a, tbody tr button, tbody tr div, .status-badge, .badge");
+    for (var i = 0; i < targets.length; i++) {
+      var el = targets[i];
+      if (el.children && el.children.length > 0) continue;
+      if (!matchesTarget(el.textContent || "")) continue;
+      if (!el.classList.contains("wadai-applied-badge")) {
+        el.classList.add("wadai-applied-badge");
+      }
+      var tr = el.closest("tbody tr");
+      if (tr && !tr.classList.contains("wadai-applied-row")) {
+        tr.classList.add("wadai-applied-row");
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncAppliedVisuals, { once: true });
+  } else {
+    syncAppliedVisuals();
+  }
+  window.addEventListener("pageshow", syncAppliedVisuals);
+})();
+</script>
+<style id="wadaiFancySidebarStyle">
+.nav-ico{width:18px;height:18px;flex-shrink:0;opacity:.82;transition:transform .16s ease,opacity .16s ease}
+.side-nav .nav-link{display:flex !important;align-items:center !important;gap:10px !important;padding:10px 12px !important;border-radius:10px !important;font-size:13.5px !important;font-weight:600 !important;transition:all .16s ease !important}
+.side-nav .nav-link:hover .nav-ico{transform:translateX(2px);opacity:1}
+.side-nav .nav-link.active{background:linear-gradient(90deg,#eff6ff 0%,#dbeafe 100%) !important;color:#1d4ed8 !important;border:1px solid #93c5fd !important;box-shadow:0 2px 8px rgba(37,99,235,.08) !important}
+.side-nav .nav-link.active .nav-ico{color:#2563eb;opacity:1}
+.wadai-logout-wrap{margin-top:auto !important;padding-top:14px !important;border-top:1px solid var(--border,#e2e8f0) !important}
+.wadai-logout-btn{display:flex !important;align-items:center !important;justify-content:flex-start !important;gap:10px !important;width:100% !important;padding:10px 12px !important;border-radius:10px !important;border:1px solid #fecaca !important;background:#fff5f5 !important;color:#dc2626 !important;font-size:13.5px !important;font-weight:700 !important;font-family:inherit !important;cursor:pointer !important;transition:all .16s ease !important}
+.wadai-logout-btn:hover{background:#fee2e2 !important;border-color:#fca5a5 !important;color:#b91c1c !important}
+</style>
+<style id="wadaiMobileLayoutFixStyle">
+@media (max-width: 820px) {
+  html, body { max-width: 100vw !important; overflow-x: hidden !important; }
+  .main-col, .main-content, .content, .container, .page-wrap, main {
+    margin-left: 0 !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+    transform: none !important;
+  }
+  aside.sidebar, #sidebar.sidebar, .sidebar {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    height: 100dvh !important;
+    width: min(82vw, 300px) !important;
+    max-width: 300px !important;
+    z-index: 1000 !important;
+    transform: translateX(-100%) !important;
+    transition: transform .2s ease !important;
+  }
+  aside.sidebar.open, aside.sidebar.is-open, aside.sidebar.show,
+  #sidebar.sidebar.open, #sidebar.sidebar.is-open, #sidebar.sidebar.show,
+  .sidebar.open, .sidebar.is-open, .sidebar.show {
+    transform: translateX(0) !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .table-wrap, .table-responsive, [class*="table"] {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  table { width: 100% !important; max-width: 100% !important; }
+}
+</style>
+<style id="wadaiMenuItemsStyle">
+.side-nav .nav-ico{display:inline-block !important;width:20px !important;height:20px !important;min-width:20px !important;flex-shrink:0 !important;color:#334155;transition:transform .16s ease,color .16s ease}
+.side-nav .nav-link{display:flex !important;align-items:center !important;gap:12px !important;padding:11px 13px !important;border-radius:10px !important;font-size:14.5px !important;font-weight:700 !important;color:#0f172a !important;letter-spacing:.01em !important;transition:all .16s ease !important}
+.side-nav .nav-link:hover{background:#f1f5f9 !important;color:#020617 !important}
+.side-nav .nav-link:hover .nav-ico{transform:translateX(2px);color:#1d4ed8}
+.side-nav .nav-link.active{background:linear-gradient(90deg,#eff6ff 0%,#dbeafe 100%) !important;color:#1d4ed8 !important;border:1px solid #93c5fd !important;box-shadow:0 2px 8px rgba(37,99,235,.1) !important}
+.side-nav .nav-link.active .nav-ico{color:#2563eb !important}
+.side-nav .nav-title{font-size:12px !important;font-weight:800 !important;color:#475569 !important;padding:8px 12px 4px !important}
+.wadai-logout-wrap{margin-top:auto !important;padding-top:14px !important;border-top:1px solid var(--border,#e2e8f0) !important}
+.wadai-logout-btn{display:flex !important;align-items:center !important;justify-content:flex-start !important;gap:12px !important;width:100% !important;padding:11px 13px !important;border-radius:10px !important;border:1px solid #fca5a5 !important;background:#fff5f5 !important;color:#b91c1c !important;font-size:14.5px !important;font-weight:800 !important;font-family:inherit !important;cursor:pointer !important;transition:all .16s ease !important}
+.wadai-logout-btn .nav-ico{color:#b91c1c !important}
+.wadai-logout-btn:hover{background:#fee2e2 !important;border-color:#f87171 !important;color:#991b1b !important}
+</style>
+<style id="wadaiTopbarPageTitleStyle">
+.wadai-top-page-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 10px 18px;
+  margin: 0 0 14px 0;
+  min-height: 46px;
+  box-sizing: border-box;
+}
+.wadai-top-page-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: .01em;
+  line-height: 1.3;
+}
+@media (max-width: 820px) {
+  .wadai-top-page-bar {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .wadai-top-page-title {
+    font-size: 15px;
+  }
+}
+</style>
+<style id="wadaiTopFlushOnlyStyle">
+html, body, .shell, .layout, .main-col, .main-content, .content, main {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+.topbar, header.topbar, .wadai-top-page-bar {
+  margin-top: 0 !important;
+  top: 0 !important;
+}
+</style>
+</head>
+<body>
+{% with url_name=request.resolver_match.url_name %}
+<div class="shell">
+  <div id="wadaiSidebarBackdrop" class="wadai-sidebar-backdrop" onclick="wadaiCloseSidebar()"></div>
+  <aside class="sidebar">
+    <div>
+      <div class="side-head">
+        <a href="{% url 'staff_hub:employee_list' %}" class="brand"><div class="logo-box">
+            <img src="{% static 'img/logo.png' %}" alt="WADAI SUPPORT" onerror="this.style.display='none';document.getElementById('svgLogo').style.display='block';">
+            <svg id="svgLogo" style="display:none;width:36px;height:36px" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#2563eb" stroke-width="2.5" fill="#eff6ff"/><path d="M9 13L14 27L20 16L26 27L31 13" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <div class="brand-name">WADAI SUPPORT</div>
+            <div class="brand-sub">管理画面</div>
+          </div>
+        </a>
+      </div>
+      <nav class="side-nav">
+        <div class="nav-sec">
+          <a href="{% url 'staff_hub:employee_list' %}" class="nav-link{% if active_menu == 'employees' or url_name == 'employee_list' or url_name == 'index' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>従業員一覧</a>
+          <a href="{% url 'staff_hub:leave_list' %}" class="nav-link{% if active_menu == 'leave' or url_name == 'leave_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>有給申請一覧</a>
+          <a href="{% url 'staff_hub:advance_list' %}" class="nav-link{% if active_menu == 'advance' or url_name == 'advance_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>前払い申請一覧</a>
+          <a href="{% url 'staff_hub:shakai_hoken_list' %}" class="nav-link{% if active_menu == 'shakai' or url_name == 'shakai_hoken_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>社会保険申請</a>
+          <a href="{% url 'staff_hub:koyo_hoken_list' %}" class="nav-link{% if active_menu == 'koyo' or url_name == 'koyo_hoken_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>雇用保険申請</a>
+        </div>
+        <div class="nav-sec">
+          <a href="{% url 'staff_hub:client_list' %}" class="nav-link{% if active_menu == 'clients' or url_name == 'client_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/></svg>派遣先追加・編集</a>
+          <div class="nav-title">設定</div>
+          <a href="{% url 'staff_hub:pin_setup' %}" class="nav-link{% if active_menu == 'pin' or url_name == 'pin_setup' %} active{% endif %}" style="padding-left:20px;"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>暗証番号設定</a>
+        </div>
+              <div class="nav-sec wadai-logout-wrap"><form method="post" action="/logout/" style="margin:0;">{% csrf_token %}<button type="submit" class="wadai-logout-btn"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>ログアウト</span></button></form></div>
+      </nav>
+    </div>
+    <div class="side-foot">従業員データは安全に管理されています</div>
+  </aside>
+  <div class="main-col">
+    <div class="topbar"><button type="button" id="wadaiMobileBurger" class="wadai-burger" aria-label="メニューを開く" onclick="wadaiToggleSidebar()">&#9776;</button></div>
+    <div class="container">
+      <div class="page-head">
+        <div>
+          
+      {% block content %}<style id="wadaiListCardShadow">
+  .card,
+  .card * {
+    --wadai-shadow: 12px 16px 32px rgba(15, 23, 42, 0.24), 0 4px 14px rgba(15, 23, 42, 0.14);
+  }
+  .card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 12px 16px 32px rgba(15, 23, 42, 0.24), 0 4px 14px rgba(15, 23, 42, 0.14) !important;
+  }
+</style>
+
+<style id="wadaiGlobalListUnifiedStyle">
+  .card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 12px 16px 32px rgba(15, 23, 42, 0.22), 0 4px 14px rgba(15, 23, 42, 0.12) !important;
+  }
+  .card table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .card thead th {
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+  }
+  .card tbody td {
+    padding: 12px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  .card tbody tr:hover {
+    background: #f8fafc;
+  }
+  .card tbody tr:last-child td {
+    border-bottom: none;
+  }
+</style>
+
+{% endblock %}
+    </div>
+  </div>
+</div>
+{% endwith %}
+
+<div id="wadaiCalPopover" class="wadai-cal-popover" onclick="event.stopPropagation()">
+  <div class="wadai-cal-top">
+    <button type="button" class="wadai-cal-nav" id="wadaiCalPrev">‹</button>
+    <div class="wadai-cal-selects">
+      <select id="wadaiCalYear"></select>
+      <select id="wadaiCalMonth"></select>
+    </div>
+    <button type="button" class="wadai-cal-nav" id="wadaiCalNext">›</button>
+  </div>
+  <div class="wadai-cal-wk">
+    <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+  </div>
+  <div id="wadaiCalDays" class="wadai-cal-days"></div>
+  <div class="wadai-cal-foot">
+    <button type="button" class="btn-today" id="wadaiCalToday">今日</button>
+    <div style="display:flex;gap:6px;">
+      <button type="button" id="wadaiCalClear">クリア</button>
+      <button type="button" id="wadaiCalClose">閉じる</button>
+    </div>
+  </div>
+</div>
+<script id="wadaiGlobalCalScript">
+(function() {
+  var targetInput = null;
+  var displayInput = null;
+  var curYear = 2026;
+  var curMonth = 11;
+
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function ensureSelects() {
+    var ys = document.getElementById("wadaiCalYear");
+    var ms = document.getElementById("wadaiCalMonth");
+    if (!ys || ys.options.length > 0) return;
+    for (var y = 1940; y <= 2035; y++) {
+      var op = document.createElement("option");
+      op.value = y;
+      op.textContent = y + "年";
+      ys.appendChild(op);
+    }
+    for (var m = 0; m < 12; m++) {
+      var mop = document.createElement("option");
+      mop.value = m;
+      mop.textContent = (m + 1) + "月";
+      ms.appendChild(mop);
+    }
+  }
+
+  function applyDate(val) {
+    if (!targetInput) return;
+    targetInput.value = val || "";
+    targetInput.dispatchEvent(new Event("change", { bubbles: true }));
+    if (displayInput) {
+      displayInput.value = val ? val.replace(/-/g, "/") : "";
+    }
+  }
+
+  function renderDays() {
+    ensureSelects();
+    var ys = document.getElementById("wadaiCalYear");
+    var ms = document.getElementById("wadaiCalMonth");
+    var grid = document.getElementById("wadaiCalDays");
+    if (!ys || !ms || !grid) return;
+
+    ys.value = curYear;
+    ms.value = curMonth;
+    grid.innerHTML = "";
+
+    var firstDay = new Date(curYear, curMonth, 1).getDay();
+    var totalDays = new Date(curYear, curMonth + 1, 0).getDate();
+    var now = new Date();
+    var todayStr = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+    var selStr = targetInput ? targetInput.value : "";
+
+    for (var i = 0; i < firstDay; i++) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "wadai-cal-day";
+      b.disabled = true;
+      grid.appendChild(b);
+    }
+
+    for (var d = 1; d <= totalDays; d++) {
+      var ds = curYear + "-" + pad2(curMonth + 1) + "-" + pad2(d);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wadai-cal-day";
+      btn.textContent = d;
+      if (ds === todayStr) btn.classList.add("is-today");
+      if (ds === selStr) btn.classList.add("is-selected");
+      btn.setAttribute("data-d", ds);
+      btn.onclick = function() {
+        applyDate(this.getAttribute("data-d"));
+        closePop();
+      };
+      grid.appendChild(btn);
+    }
+  }
+
+  function openPop(anchorEl, inpEl, dispEl) {
+    var pop = document.getElementById("wadaiCalPopover");
+    if (!pop) return;
+    targetInput = inpEl;
+    displayInput = dispEl;
+
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((inpEl.value || "").trim());
+    if (m) {
+      curYear = parseInt(m[1], 10);
+      curMonth = parseInt(m[2], 10) - 1;
+    } else {
+      var now = new Date();
+      curYear = now.getFullYear();
+      curMonth = now.getMonth();
+    }
+
+    renderDays();
+    pop.classList.add("is-open");
+
+    var rect = anchorEl.getBoundingClientRect();
+    var top = rect.bottom + 6;
+    var left = rect.left;
+    var popW = 300;
+    var popH = 330;
+    if (left + popW > window.innerWidth - 12) {
+      left = Math.max(12, window.innerWidth - popW - 12);
+    }
+    if (top + popH > window.innerHeight - 12) {
+      top = Math.max(12, rect.top - popH - 6);
+    }
+    pop.style.top = top + "px";
+    pop.style.left = left + "px";
+  }
+
+  function closePop() {
+    var pop = document.getElementById("wadaiCalPopover");
+    if (pop) pop.classList.remove("is-open");
+  }
+
+  function upgradeDateInputs() {
+    var inputs = document.querySelectorAll('input[type="date"]:not([data-wadai-cal="1"])');
+    inputs.forEach(function(inp) {
+      inp.setAttribute("data-wadai-cal", "1");
+      inp.type = "hidden";
+
+      var wrap = document.createElement("div");
+      wrap.className = "wadai-date-group";
+
+      var disp = document.createElement("input");
+      disp.type = "text";
+      disp.readOnly = true;
+      disp.className = "wadai-date-text";
+      disp.placeholder = "年 / 月 / 日 を選択";
+      if (inp.value) {
+        disp.value = inp.value.replace(/-/g, "/");
+      }
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wadai-date-btn";
+      btn.textContent = "カレンダー";
+
+      disp.onclick = function(e) { e.stopPropagation(); openPop(wrap, inp, disp); };
+      btn.onclick = function(e) { e.stopPropagation(); openPop(wrap, inp, disp); };
+
+      inp.parentNode.insertBefore(wrap, inp.nextSibling);
+      wrap.appendChild(disp);
+      wrap.appendChild(btn);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    upgradeDateInputs();
+
+    document.getElementById("wadaiCalPrev")?.addEventListener("click", function() {
+      curMonth -= 1;
+      if (curMonth < 0) { curMonth = 11; curYear -= 1; }
+      renderDays();
+    });
+    document.getElementById("wadaiCalNext")?.addEventListener("click", function() {
+      curMonth += 1;
+      if (curMonth > 11) { curMonth = 0; curYear += 1; }
+      renderDays();
+    });
+    document.getElementById("wadaiCalYear")?.addEventListener("change", function() {
+      curYear = parseInt(this.value, 10);
+      renderDays();
+    });
+    document.getElementById("wadaiCalMonth")?.addEventListener("change", function() {
+      curMonth = parseInt(this.value, 10);
+      renderDays();
+    });
+    document.getElementById("wadaiCalToday")?.addEventListener("click", function() {
+      var now = new Date();
+      var ds = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+      applyDate(ds);
+      closePop();
+    });
+    document.getElementById("wadaiCalClear")?.addEventListener("click", function() {
+      applyDate("");
+      closePop();
+    });
+    document.getElementById("wadaiCalClose")?.addEventListener("click", closePop);
+    document.addEventListener("click", closePop);
+  });
+})();
+</script>
+
+<script id="wadaiMobileSidebarScript">
+  function wadaiOpenSidebar() {
+    var sb = document.querySelector(".sidebar");
+    var bd = document.getElementById("wadaiSidebarBackdrop");
+    if (sb) sb.classList.add("open");
+    if (bd) bd.classList.add("open");
+  }
+  function wadaiCloseSidebar() {
+    var sb = document.querySelector(".sidebar");
+    var bd = document.getElementById("wadaiSidebarBackdrop");
+    if (sb) sb.classList.remove("open");
+    if (bd) bd.classList.remove("open");
+  }
+  function wadaiToggleSidebar() {
+    var sb = document.querySelector(".sidebar");
+    if (sb && sb.classList.contains("open")) {
+      wadaiCloseSidebar();
+    } else {
+      wadaiOpenSidebar();
+    }
+  }
+  document.addEventListener("click", function(e) {
+    if (window.innerWidth <= 768 && e.target && e.target.closest(".sidebar a")) {
+      wadaiCloseSidebar();
+    }
+  });
+</script>
+
+<style>
+/* MOBILE_SIDEBAR_UNPIN */
+@media (max-width: 768px) {
+  aside,
+  .sidebar,
+  .left-sidebar,
+  .side-nav,
+  [class*="sidebar"],
+  [class*="sidenav"] {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transform: none !important;
+    z-index: auto !important;
+  }
+  .sidebar:not(.open):not(.is-open):not(.show),
+  .left-sidebar:not(.open):not(.is-open):not(.show),
+  aside.sidebar:not(.open):not(.is-open):not(.show) {
+    display: none !important;
+  }
+  .sidebar.open,
+  .sidebar.is-open,
+  .sidebar.show,
+  .left-sidebar.open,
+  .left-sidebar.is-open,
+  .left-sidebar.show,
+  aside.open,
+  aside.is-open,
+  aside.show {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+  }
+  main,
+  .main-content,
+  .content,
+  [class*="main-content"] {
+    margin-left: 0 !important;
+    padding-left: 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .sidebar-backdrop,
+  .drawer-backdrop,
+  [class*="backdrop"] {
+    display: none !important;
+  }
+}
+</style>
+<style>
+/* HIDE_BACK_BUTTON */
+button,
+a,
+[role="button"] {
+  /* text check handled via script below */
+}
+.back-btn,
+.btn-back,
+.nav-back,
+[class*="back-btn"],
+[class*="back_btn"] {
+  display: none !important;
+}
+</style>
+<script>
+/* HIDE_BACK_BUTTON_JS */
+document.addEventListener("DOMContentLoaded", function() {
+  document.querySelectorAll("button, a").forEach(function(el) {
+    const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+    if (txt === "\u2190 \u623b\u308b" || txt === "\u623b\u308b" || txt.endsWith("\u623b\u308b")) {
+      if (txt.includes("\u623b\u308b") && txt.length <= 8) {
+        el.style.setProperty("display", "none", "important");
+      }
+    }
+  });
+});
+</script>
+<script id="wadaiRemoveBackBtnScript">
+(function() {
+  function killBackBtn() {
+    document.querySelectorAll("#wadaiBackBtn, .wadai-back-btn").forEach(function(el) {
+      el.remove();
+    });
+    document.querySelectorAll("button, a").forEach(function(el) {
+      var t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (t === "\u2190 \u623b\u308b" || t === "\u623b\u308b") {
+        el.remove();
+      }
+    });
+    document.body.classList.remove("wadai-menu-only");
+  }
+  window.wadaiGoBackHideMain = function() {
+    killBackBtn();
+    if (window.history.length > 1) {
+      window.history.back();
+    }
+  };
+  window.wadaiShowMenuOnly = function() {
+    document.body.classList.remove("wadai-menu-only");
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", killBackBtn);
+  } else {
+    killBackBtn();
+  }
+})();
+</script>
+<style id="wadaiRemoveBackBtnStyle">
+  #wadaiBackBtn,
+  .wadai-back-btn {
+    display: none !important;
+  }
+</style>
+
+<style id="wadaiBurgerLogoStyle">
+@media (max-width: 820px) {
+  .topbar .burger,
+  header.topbar .burger,
+  button.burger {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+  }
+  .topbar .burger img.wadai-burger-logo-img,
+  header.topbar .burger img.wadai-burger-logo-img,
+  button.burger img.wadai-burger-logo-img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+    display: block !important;
+  }
+}
+</style>
+
+<style id="wadaiAllPagesBurgerLogoStyle">
+.burger,
+button.burger,
+#wadaiMobileBurger,
+.menu-btn,
+.mobile-menu-btn,
+[data-burger],
+[aria-label*="????"],
+[aria-label*="menu" i] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1.5px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+}
+.burger img.wadai-all-logo-img,
+button.burger img.wadai-all-logo-img,
+#wadaiMobileBurger img.wadai-all-logo-img,
+.menu-btn img.wadai-all-logo-img,
+.mobile-menu-btn img.wadai-all-logo-img,
+[data-burger] img.wadai-all-logo-img,
+[aria-label*="????"] img.wadai-all-logo-img,
+[aria-label*="menu" i] img.wadai-all-logo-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  display: block !important;
+}
+</style>
+
+<style id="wadaiUnblockClicksStyle">
+@media (max-width: 820px) {
+  #backdrop:not(.open),
+  #wadaiBurgerBackdrop:not([style*="display: block"]),
+  #wadaiAllMobileBackdrop:not([style*="display: block"]),
+  #wadaiEmpBackdrop:not([style*="display: block"]) {
+    pointer-events: none !important;
+  }
+  main,
+  .main-col,
+  .container,
+  .content,
+  form,
+  table,
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    pointer-events: auto !important;
+  }
+}
+</style>
+
+<style id="wadaiTableCellFixStyle">
+@media (max-width: 820px) {
+  .main-col, .main-content, .content, .container, .page-wrap, .layout, main {
+    margin-left: 0 !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+  .card, .panel, .box, .table-card, .section-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden;
+  }
+  .table-wrap, .table-responsive, .table-scroll, .card > div:has(table) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  table {
+    width: max-content !important;
+    min-width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  table th, table td {
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+}
+</style>
+<script id="wadaiTopbarPageTitleScript">
+(function() {
+  function resolvePageName() {
+    var path = window.location.pathname || '';
+    var map = [
+      ['/hub/employees/', '従業員一覧'],
+      ['/hub/leaves/', '有給申請一覧'],
+      ['/hub/advances/', '前払い申請一覧'],
+      ['/hub/shakai-hoken/', '社会保険申請'],
+      ['/hub/koyo-hoken/', '雇用保険申請'],
+      ['/hub/clients/', '派遣先追加・編集'],
+      ['/hub/pin/', '暗証番号設定']
+    ];
+    for (var i = 0; i < map.length; i++) {
+      if (path.indexOf(map[i][0]) !== -1) return map[i][1];
+    }
+    var h1 = document.querySelector('h1');
+    if (h1 && h1.textContent.trim()) return h1.textContent.trim();
+    var rawTitle = (document.title || '').split('|')[0].split('-')[0].trim();
+    return rawTitle || '管理画面';
+  }
+  function applyTopbarTitle() {
+    var titleText = resolvePageName();
+    var existing = document.getElementById('wadaiTopPageBar');
+    if (!existing) {
+      var bar = document.createElement('div');
+      bar.id = 'wadaiTopPageBar';
+      bar.className = 'wadai-top-page-bar';
+      var span = document.createElement('span');
+      span.id = 'wadaiTopPageTitleText';
+      span.className = 'wadai-top-page-title';
+      span.textContent = titleText;
+      bar.appendChild(span);
+      var target = document.querySelector('.main-col, .main-content, .content, main') || document.body;
+      if (target && target.firstChild) {
+        target.insertBefore(bar, target.firstChild);
+      } else if (target) {
+        target.appendChild(bar);
+      }
+    } else {
+      var label = document.getElementById('wadaiTopPageTitleText');
+      if (label) label.textContent = titleText;
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyTopbarTitle);
+  } else {
+    applyTopbarTitle();
+  }
+})();
+</script>
+<style id="wadaiCleanTopBand">
+.wadai-top-page-bar, .wadai-top-bar, .top-page-bar, .page-subbar, .sub-topbar { display: none !important; }
+.main-col > .topbar + div:empty, .main-col > .topbar + section:empty { display: none !important; }
+</style>
+</body>
+</html>
+
