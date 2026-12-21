@@ -1,10 +1,11 @@
-from django.utils import timezone
 from datetime import date
 from decimal import Decimal
+
 from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
 from django.db import models
+from django.utils import timezone
 
 
 def validate_advance_amount(value):
@@ -43,6 +44,12 @@ class ClientCompany(models.Model):
     contract_start_date = models.CharField("契約期間（開始日）", max_length=50, blank=True, default="")
     contract_end_date = models.CharField("契約期間（終了日）", max_length=50, blank=True, default="")
     work_days_hours = models.CharField("就業日・就業時間・休憩", max_length=200, blank=True, default="")
+    shift_1_time = models.CharField("① 1直 就業時間", max_length=100, blank=True, default="")
+    shift_2_time = models.CharField("② 2直 就業時間", max_length=100, blank=True, default="")
+    shift_3_time = models.CharField("③ 3直 就業時間", max_length=100, blank=True, default="")
+    break_morning = models.CharField("休憩（朝）", max_length=100, blank=True, default="")
+    break_noon = models.CharField("休憩（昼）", max_length=100, blank=True, default="")
+    break_evening = models.CharField("休憩（夕）", max_length=100, blank=True, default="")
     overtime_rule = models.CharField("時間外・休日労働の定め", max_length=200, blank=True, default="")
     safety_measures = models.TextField("安全・衛生に関する事項", blank=True, default="")
     welfare_facilities = models.CharField("福利厚生・便宜供与（食堂・更衣室等）", max_length=200, blank=True, default="")
@@ -54,6 +61,52 @@ class ClientCompany(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class ClientDepartment(models.Model):
+    client = models.ForeignKey(
+        ClientCompany,
+        on_delete=models.CASCADE,
+        related_name="departments",
+        verbose_name="派遣先会社",
+    )
+    name = models.CharField("部署・ライン名", max_length=150)
+    workplace_name = models.CharField("就業場所名称（工場・棟）", max_length=200, blank=True, default="")
+    workplace_address = models.CharField("就業場所所在地", max_length=255, blank=True, default="")
+    phone = models.CharField("部署・現場電話番号", max_length=50, blank=True, default="")
+    job_description = models.TextField("職種・業務内容", blank=True, default="")
+
+    client_manager_dept = models.CharField("派遣先責任者 部署・役職", max_length=120, blank=True, default="")
+    client_manager_name = models.CharField("派遣先責任者 氏名", max_length=120, blank=True, default="")
+    client_manager_tel = models.CharField("派遣先責任者 連絡先", max_length=50, blank=True, default="")
+    commander_dept = models.CharField("指揮命令者 部署・役職", max_length=120, blank=True, default="")
+    commander_name = models.CharField("指揮命令者 氏名", max_length=120, blank=True, default="")
+    commander_tel = models.CharField("指揮命令者 連絡先", max_length=50, blank=True, default="")
+    complaint_contact = models.CharField("苦情申出先（派遣先）", max_length=200, blank=True, default="")
+    complaint_phone = models.CharField("苦情申出先 電話", max_length=50, blank=True, default="")
+
+    conflict_date = models.CharField("事業所単位 抵触日", max_length=100, blank=True, default="")
+    personal_conflict_date = models.CharField("個人単位 抵触日", max_length=100, blank=True, default="")
+
+    shift_1_time = models.CharField("① 1直 就業時間", max_length=100, blank=True, default="")
+    shift_2_time = models.CharField("② 2直 就業時間", max_length=100, blank=True, default="")
+    shift_3_time = models.CharField("③ 3直 就業時間", max_length=100, blank=True, default="")
+    break_morning = models.CharField("休憩（朝）", max_length=100, blank=True, default="")
+    break_noon = models.CharField("休憩（昼）", max_length=100, blank=True, default="")
+    break_evening = models.CharField("休憩（夕）", max_length=100, blank=True, default="")
+
+    is_active = models.BooleanField("有効", default=True)
+    sort_order = models.PositiveIntegerField("表示順", default=0)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name = "派遣先部署"
+        verbose_name_plural = "派遣先部署"
+
+    def __str__(self):
+        if self.job_description:
+            return f"{self.client.name} / {self.name}（{self.job_description[:20]}）"
+        return f"{self.client.name} / {self.name}"
 
 
 class Employee(models.Model):
@@ -76,6 +129,14 @@ class Employee(models.Model):
         blank=True,
         related_name="employees",
         verbose_name="派遣先会社",
+    )
+    client_department = models.ForeignKey(
+        ClientDepartment,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="employees",
+        verbose_name="配属部署・職種",
     )
 
     birth_date = models.DateField("生年月日", null=True, blank=True)
