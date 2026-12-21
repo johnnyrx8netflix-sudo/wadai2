@@ -17,6 +17,11 @@ urlpatterns = [
         name="client_department_create",
     ),
     path(
+        "clients/<int:client_pk>/departments/<int:dept_pk>/update/",
+        views.client_department_update,
+        name="client_department_update",
+    ),
+    path(
         "clients/<int:client_pk>/departments.json",
         views.client_departments_json,
         name="client_departments_json",

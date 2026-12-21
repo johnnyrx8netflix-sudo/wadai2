@@ -305,6 +305,38 @@ def client_department_create(request, client_pk):
 
 
 @login_required
+@require_POST
+def client_department_update(request, client_pk, dept_pk):
+    client = get_object_or_404(ClientCompany, pk=client_pk)
+    if ClientDepartment is None:
+        messages.error(request, "ClientDepartment モデルが未追加のため、先にモデル追加とマイグレーションを行ってください。")
+        return redirect(f"/hub/clients/?edit={client.pk}")
+
+    dept = get_object_or_404(ClientDepartment, pk=dept_pk, client=client)
+    name = (request.POST.get("name") or "").strip()
+    if not name:
+        messages.error(request, "部署・ライン名を入力してください。")
+        return redirect(f"/hub/clients/?edit={client.pk}")
+
+    dept.name = name
+    dept.job_description = (request.POST.get("job_description") or "").strip()
+    dept.workplace_name = (request.POST.get("workplace_name") or "").strip()
+    dept.workplace_address = (request.POST.get("workplace_address") or "").strip()
+    dept.client_manager_name = (request.POST.get("client_manager_name") or "").strip()
+    dept.commander_name = (request.POST.get("commander_name") or "").strip()
+    dept.shift_1_time = (request.POST.get("shift_1_time") or "").strip()
+    dept.shift_2_time = (request.POST.get("shift_2_time") or "").strip()
+    dept.shift_3_time = (request.POST.get("shift_3_time") or "").strip()
+    dept.break_morning = (request.POST.get("break_morning") or "").strip()
+    dept.break_noon = (request.POST.get("break_noon") or "").strip()
+    dept.break_evening = (request.POST.get("break_evening") or "").strip()
+    dept.save()
+
+    messages.success(request, f"部署「{dept.name}」を更新しました。")
+    return redirect(f"/hub/clients/?edit={client.pk}")
+
+
+@login_required
 def client_departments_json(request, client_pk):
     if ClientDepartment is None:
         return JsonResponse({"departments": []})

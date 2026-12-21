@@ -5,7 +5,7 @@
   <div>
     <div class="eyebrow">管理ワークスペース</div>
     <h1 style="margin:4px 0 6px;">派遣先一覧・追加</h1>
-    <div class="desc" style="color:#64748b; font-size:14px;">登録済みの派遣先一覧を確認できます。会社名をクリックすると内容を訂正・部署追加できます。</div>
+    <div class="desc" style="color:#64748b; font-size:14px;">会社名をクリックすると登録済み部署一覧が開き、部署ごとの編集フォームや新規追加へ進めます。</div>
   </div>
   <div>
     <button type="button" class="btn btn-primary" id="openClientModalBtn">+ 派遣先追加</button>
@@ -64,29 +64,42 @@
       <div>
         <div class="client-modal-eyebrow">派遣先マスタ・部署別契約連携</div>
         <h2 style="margin:2px 0 0; font-size:18px; font-weight:800;">
-          {% if editing_client %}派遣先情報の訂正（{{ editing_client.name }}）{% else %}新規派遣先追加{% endif %}
+          {% if editing_client %}{{ editing_client.name }}（部署一覧・契約設定）{% else %}新規派遣先追加{% endif %}
         </h2>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         {% if editing_client %}
-          <button type="button" class="btn btn-outline btn-sm" id="topAddDeptBtn">+ 新規部署</button>
+          <button type="button" class="btn btn-primary btn-sm" id="topAddDeptBtn">+ 新規部署</button>
         {% endif %}
         <button type="button" class="client-modal-close" id="closeClientModalBtn" aria-label="閉じる">✕</button>
       </div>
     </div>
 
     <div class="client-tabs" role="tablist">
-      <button type="button" class="client-tab is-active" data-tab="tab-basic">1. 基本情報</button>
-      <button type="button" class="client-tab" data-tab="tab-people">2. 責任者・窓口</button>
-      <button type="button" class="client-tab" data-tab="tab-terms">3. 就業条件・シフト</button>
       {% if editing_client %}
-        <button type="button" class="client-tab" data-tab="tab-depts">
-          4. 部署・職種（{{ editing_client.departments.count }}）
+        <button type="button" class="client-tab is-active" data-tab="tab-depts">
+          1. 部署一覧（{{ editing_client.departments.count }}）
         </button>
+        <button type="button" class="client-tab" data-tab="tab-basic">2. 会社基本情報</button>
+        <button type="button" class="client-tab" data-tab="tab-people">3. 責任者・窓口</button>
+        <button type="button" class="client-tab" data-tab="tab-terms">4. 就業条件・シフト</button>
+      {% else %}
+        <button type="button" class="client-tab is-active" data-tab="tab-basic">1. 基本情報</button>
+        <button type="button" class="client-tab" data-tab="tab-people">2. 責任者・窓口</button>
+        <button type="button" class="client-tab" data-tab="tab-terms">3. 就業条件・シフト</button>
       {% endif %}
     </div>
 
-    <form method="post" class="client-modal-form" id="clientModalForm">
+    <form
+      method="post"
+      class="client-modal-form"
+      id="clientModalForm"
+      data-client-save-action="{% url 'staff_hub:client_list' %}"
+      {% if editing_client %}
+        data-dept-create-action="{% url 'staff_hub:client_department_create' editing_client.pk %}"
+        data-client-pk="{{ editing_client.pk }}"
+      {% endif %}
+    >
       {% csrf_token %}
       {% if editing_client %}<input type="hidden" name="edit_id" value="{{ editing_client.pk }}">{% endif %}
 
@@ -95,46 +108,41 @@
           <div class="errorlist" style="margin-bottom:12px;">{{ form.non_field_errors }}</div>
         {% endif %}
 
-        <!-- 1. 基本情報 -->
-        <div class="client-tab-panel is-active" id="tab-basic">
-          <div class="client-sec-card">
-            <div class="client-sec-title">会社・所在地・連絡先</div>
-            <div class="form-grid" data-group-target="basic"></div>
-          </div>
-        </div>
-
-        <!-- 2. 責任者・窓口 -->
-        <div class="client-tab-panel" id="tab-people">
-          <div class="client-sec-card">
-            <div class="client-sec-title">派遣先責任者・指揮命令者・苦情申出先</div>
-            <div class="form-grid" data-group-target="people"></div>
-          </div>
-        </div>
-
-        <!-- 3. 就業条件・シフト -->
-        <div class="client-tab-panel" id="tab-terms">
-          <div class="client-sec-card">
-            <div class="client-sec-title">就業場所・期間・業務内容</div>
-            <div class="form-grid" data-group-target="terms"></div>
-          </div>
-          <div class="client-sec-card">
-            <div class="client-sec-title">交代制（①〜③）・休憩（朝・昼・夕）・その他</div>
-            <div class="form-grid" data-group-target="shifts"></div>
-          </div>
-        </div>
-
-        <!-- 4. 部署・職種管理（編集時のみ有効） -->
+        <!-- 部署一覧ファースト（編集時のみ先頭表示） -->
         {% if editing_client %}
-          <div class="client-tab-panel" id="tab-depts">
+          <div class="client-tab-panel is-active" id="tab-depts">
             <div class="client-sec-card">
-              <div class="client-sec-title">登録済み部署・職種（{{ editing_client.name }}）</div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+                <div class="client-sec-title" style="margin:0;">
+                  登録済み部署・職種一覧（{{ editing_client.name }}）
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="showNewDeptFormBtn">+ 新規部署フォームを開く</button>
+              </div>
+
               {% if editing_client.departments.all %}
                 <div class="dept-list">
                   {% for d in editing_client.departments.all %}
-                    <div class="dept-item">
+                    <button
+                      type="button"
+                      class="dept-item dept-select-btn"
+                      data-dept-id="{{ d.pk }}"
+                      data-dept-name="{{ d.name }}"
+                      data-dept-job="{{ d.job_description }}"
+                      data-dept-workplace-name="{{ d.workplace_name }}"
+                      data-dept-workplace-address="{{ d.workplace_address }}"
+                      data-dept-manager="{{ d.client_manager_name }}"
+                      data-dept-commander="{{ d.commander_name }}"
+                      data-dept-shift1="{{ d.shift_1_time }}"
+                      data-dept-shift2="{{ d.shift_2_time }}"
+                      data-dept-shift3="{{ d.shift_3_time }}"
+                      data-dept-bm="{{ d.break_morning }}"
+                      data-dept-bn="{{ d.break_noon }}"
+                      data-dept-be="{{ d.break_evening }}"
+                    >
                       <div class="dept-item-top">
                         <strong>{{ d.name }}</strong>
                         {% if not d.is_active %}<span class="dept-muted">（停止中）</span>{% endif %}
+                        <span class="dept-edit-link">フォームで編集 →</span>
                       </div>
                       <div class="dept-item-sub">
                         職種・業務：{{ d.job_description|default:"未設定" }}
@@ -144,23 +152,20 @@
                         {% if d.shift_1_time %}① {{ d.shift_1_time }}{% endif %}
                         {% if d.shift_2_time %} ／ ② {{ d.shift_2_time }}{% endif %}
                         {% if d.shift_3_time %} ／ ③ {{ d.shift_3_time }}{% endif %}
-                        {% if d.break_morning or d.break_noon or d.break_evening %}
-                          <br>休憩：
-                          {% if d.break_morning %}朝 {{ d.break_morning }}{% endif %}
-                          {% if d.break_noon %} ／ 昼 {{ d.break_noon }}{% endif %}
-                          {% if d.break_evening %} ／ 夕 {{ d.break_evening }}{% endif %}
-                        {% endif %}
                       </div>
-                    </div>
+                    </button>
                   {% endfor %}
                 </div>
               {% else %}
-                <div class="dept-empty">まだ部署が登録されていません。下のフォームから追加してください。</div>
+                <div class="dept-empty">まだ部署が登録されていません。「+ 新規部署」から追加してください。</div>
               {% endif %}
             </div>
 
-            <div class="client-sec-card" id="deptAddCard">
-              <div class="client-sec-title">新規部署・職種を追加</div>
+            <div class="client-sec-card" id="deptFormCard" style="display:none;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+                <div class="client-sec-title" id="deptFormTitle" style="margin:0;">新規部署・職種を追加</div>
+                <button type="button" class="btn btn-outline btn-sm" id="backToDeptListBtn">← 一覧へ戻る</button>
+              </div>
               <div class="form-grid" id="deptAddFields">
                 <div class="field">
                   <label for="dept_name">部署・ライン名</label>
@@ -212,16 +217,39 @@
                 </div>
               </div>
               <div style="margin-top:12px; display:flex; justify-content:flex-end;">
-                <button
-                  type="submit"
-                  class="btn btn-outline"
-                  formaction="{% url 'staff_hub:client_department_create' editing_client.pk %}"
-                  id="submitDeptAddBtn"
-                >+ 新規部署を追加</button>
+                <button type="submit" class="btn btn-primary" id="submitDeptSaveBtn">部署を保存</button>
               </div>
             </div>
           </div>
         {% endif %}
+
+        <!-- 会社基本情報 -->
+        <div class="client-tab-panel{% if not editing_client %} is-active{% endif %}" id="tab-basic">
+          <div class="client-sec-card">
+            <div class="client-sec-title">会社・所在地・連絡先</div>
+            <div class="form-grid" data-group-target="basic"></div>
+          </div>
+        </div>
+
+        <!-- 責任者・窓口 -->
+        <div class="client-tab-panel" id="tab-people">
+          <div class="client-sec-card">
+            <div class="client-sec-title">派遣先責任者・指揮命令者・苦情申出先</div>
+            <div class="form-grid" data-group-target="people"></div>
+          </div>
+        </div>
+
+        <!-- 就業条件・シフト -->
+        <div class="client-tab-panel" id="tab-terms">
+          <div class="client-sec-card">
+            <div class="client-sec-title">就業場所・期間・業務内容</div>
+            <div class="form-grid" data-group-target="terms"></div>
+          </div>
+          <div class="client-sec-card">
+            <div class="client-sec-title">交代制（①〜③）・休憩（朝・昼・夕）・その他</div>
+            <div class="form-grid" data-group-target="shifts"></div>
+          </div>
+        </div>
 
         <!-- Djangoフォーム全フィールドの原本プール（JSで上記タブへ振り分け） -->
         <div id="clientFormPool" style="display:none;">
@@ -390,13 +418,29 @@
   }
   .dept-list { display: grid; gap: 10px; }
   .dept-item {
-    border: 1px solid #e2e8f0;
+    width: 100%;
+    text-align: left;
+    border: 1px solid #cbd5e1;
     border-radius: 10px;
-    padding: 10px 12px;
+    padding: 12px 14px;
     background: #f8fafc;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
   }
-  .dept-item-top { font-size: 13.5px; color: #0f172a; }
-  .dept-item-sub { font-size: 12px; color: #475569; margin-top: 3px; line-height: 1.45; }
+  .dept-item:hover {
+    border-color: #2563eb;
+    background: #eff6ff;
+  }
+  .dept-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #0f172a;
+  }
+  .dept-edit-link { color: #2563eb; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .dept-item-sub { font-size: 12px; color: #475569; margin-top: 4px; line-height: 1.45; }
   .dept-muted { color: #64748b; font-size: 12px; font-weight: 600; }
   .dept-empty { font-size: 13px; color: #64748b; padding: 8px 0; }
   .form-grid {
@@ -490,36 +534,104 @@
     });
   });
 
-  // 上部「+ 新規部署」ボタン：部署タブへ切り替えて入力欄へスクロール＆フォーカス
-  var topAddDeptBtn = document.getElementById("topAddDeptBtn");
-  if (topAddDeptBtn) {
-    topAddDeptBtn.addEventListener("click", function() {
-      activateTab("tab-depts");
-      var deptCard = document.getElementById("deptAddCard");
-      var deptNameInput = document.getElementById("dept_name");
-      setTimeout(function() {
-        if (deptCard) deptCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        if (deptNameInput) deptNameInput.focus();
-      }, 60);
+  // 部署フォーム表示・送信先切替
+  var deptFormCard = document.getElementById("deptFormCard");
+  var deptFormTitle = document.getElementById("deptFormTitle");
+  var clientPk = formEl ? formEl.getAttribute("data-client-pk") : "";
+  var deptCreateAction = formEl ? formEl.getAttribute("data-dept-create-action") : "";
+  var clientSaveAction = formEl ? formEl.getAttribute("data-client-save-action") : "";
+
+  function bindDeptFieldNames() {
+    document.querySelectorAll("[data-dept-field]").forEach(function(el) {
+      el.setAttribute("name", el.getAttribute("data-dept-field"));
     });
   }
 
-  // 新規部署追加送信時だけ、部署入力欄に name 属性を付与して送信する
-  var deptAddBtn = document.getElementById("submitDeptAddBtn");
-  if (deptAddBtn && formEl) {
-    deptAddBtn.addEventListener("click", function() {
+  function openNewDeptForm() {
+    activateTab("tab-depts");
+    if (deptFormCard) deptFormCard.style.display = "block";
+    if (deptFormTitle) deptFormTitle.textContent = "新規部署・職種を追加";
+    document.querySelectorAll("[data-dept-field]").forEach(function(el) { el.value = ""; });
+    if (formEl && deptCreateAction) {
+      formEl.setAttribute("action", deptCreateAction);
+    }
+    setTimeout(function() {
+      if (deptFormCard) deptFormCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      var nameInput = document.getElementById("dept_name");
+      if (nameInput) nameInput.focus();
+    }, 60);
+  }
+
+  var topAddDeptBtn = document.getElementById("topAddDeptBtn");
+  if (topAddDeptBtn) topAddDeptBtn.addEventListener("click", openNewDeptForm);
+
+  var showNewDeptFormBtn = document.getElementById("showNewDeptFormBtn");
+  if (showNewDeptFormBtn) showNewDeptFormBtn.addEventListener("click", openNewDeptForm);
+
+  var backToDeptListBtn = document.getElementById("backToDeptListBtn");
+  if (backToDeptListBtn) {
+    backToDeptListBtn.addEventListener("click", function() {
+      if (deptFormCard) deptFormCard.style.display = "none";
+      if (formEl && clientSaveAction) formEl.setAttribute("action", clientSaveAction);
+    });
+  }
+
+  document.querySelectorAll(".dept-select-btn").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      if (deptFormCard) deptFormCard.style.display = "block";
+      if (deptFormTitle) deptFormTitle.textContent = "部署を編集：" + (btn.dataset.deptName || "");
+
+      document.getElementById("dept_name").value = btn.dataset.deptName || "";
+      document.getElementById("dept_job").value = btn.dataset.deptJob || "";
+      document.getElementById("dept_workplace_name").value = btn.dataset.deptWorkplaceName || "";
+      document.getElementById("dept_workplace_address").value = btn.dataset.deptWorkplaceAddress || "";
+      document.getElementById("dept_manager").value = btn.dataset.deptManager || "";
+      document.getElementById("dept_commander").value = btn.dataset.deptCommander || "";
+      document.getElementById("dept_shift_1").value = btn.dataset.deptShift1 || "";
+      document.getElementById("dept_shift_2").value = btn.dataset.deptShift2 || "";
+      document.getElementById("dept_shift_3").value = btn.dataset.deptShift3 || "";
+      document.getElementById("dept_break_morning").value = btn.dataset.deptBm || "";
+      document.getElementById("dept_break_noon").value = btn.dataset.deptBn || "";
+      document.getElementById("dept_break_evening").value = btn.dataset.deptBe || "";
+
+      if (formEl && clientPk && btn.dataset.deptId) {
+        formEl.setAttribute(
+          "action",
+          "/hub/clients/" + clientPk + "/departments/" + btn.dataset.deptId + "/update/"
+        );
+      }
+      setTimeout(function() {
+        if (deptFormCard) deptFormCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 60);
+    });
+  });
+
+  var submitDeptSaveBtn = document.getElementById("submitDeptSaveBtn");
+  if (submitDeptSaveBtn && formEl) {
+    submitDeptSaveBtn.addEventListener("click", function() {
       var nameInput = document.getElementById("dept_name");
       if (nameInput && !nameInput.value.trim()) {
         nameInput.focus();
         return;
       }
+      if (!formEl.getAttribute("action") && deptCreateAction) {
+        formEl.setAttribute("action", deptCreateAction);
+      }
+      bindDeptFieldNames();
+    });
+  }
+
+  var submitClientSaveBtn = document.getElementById("submitClientSaveBtn");
+  if (submitClientSaveBtn && formEl) {
+    submitClientSaveBtn.addEventListener("click", function() {
+      if (clientSaveAction) formEl.setAttribute("action", clientSaveAction);
       document.querySelectorAll("[data-dept-field]").forEach(function(el) {
-        el.setAttribute("name", el.getAttribute("data-dept-field"));
+        el.removeAttribute("name");
       });
     });
   }
 
-  // フォーム項目を3タブへ整理配置（重複生成なし）
+  // フォーム項目をタブへ整理配置（重複生成なし）
   var pool = document.getElementById("clientFormPool");
   if (pool) {
     var targets = {
