@@ -9,9 +9,9 @@
       --ink: #0f172a;
       --muted: #475569;
       --line: #1e293b;
-      --bg-soft: #f1f5f9;
-      --bg-cyan: #dff9ff;
-      --bg-yellow: #ffff8a;
+      --bg-soft: #f8fafc;
+      --bg-cyan: #e0f7ff;
+      --bg-yellow: #fff89a;
       --accent: #1d4ed8;
       --accent-dark: #1e3a8a;
     }
@@ -22,8 +22,8 @@
       background: #e2e8f0;
       color: var(--ink);
       font-family: "Yu Gothic UI", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
-      font-size: 8.6px;
-      line-height: 1.28;
+      font-size: 9px;
+      line-height: 1.3;
     }
     .toolbar {
       max-width: 210mm;
@@ -69,20 +69,20 @@
 
     .doc-title {
       text-align: center;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 800;
       text-decoration: underline;
-      margin: 0 0 5px;
-      letter-spacing: 0.06em;
+      margin: 0 0 6px;
+      letter-spacing: 0.08em;
     }
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border: 1px solid var(--line);
+      border: 1.2px solid var(--line);
       border-bottom: none;
-      padding: 2.5px 7px;
-      font-size: 8.4px;
+      padding: 3.5px 8px;
+      font-size: 9px;
       background: #fff;
     }
     table.form {
@@ -92,86 +92,100 @@
     }
     table.form th, table.form td {
       border: 1px solid var(--line);
-      padding: 2px 4px;
+      padding: 2.8px 5px;
       vertical-align: middle;
-      font-size: 7.7px;
-      line-height: 1.2;
+      font-size: 8.3px;
+      line-height: 1.28;
       word-break: break-word;
     }
     table.form th.v-grp {
-      width: 22px;
+      width: 24px;
       text-align: center;
       font-weight: 800;
-      font-size: 8.5px;
-      background: #f8fafc;
+      font-size: 9px;
+      background: var(--bg-soft);
       padding: 2px;
       writing-mode: vertical-rl;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.28em;
     }
     table.form th.lbl {
-      width: 18%;
-      background: #f8fafc;
+      width: 19%;
+      background: var(--bg-soft);
       font-weight: 700;
       text-align: left;
     }
     .bg-y { background: var(--bg-yellow) !important; }
     .bg-c { background: var(--bg-cyan) !important; }
-    .note-sm { font-size: 6.9px; color: #334155; }
-    .radio { font-family: "Segoe UI Symbol", sans-serif; font-weight: 700; }
-    .inline-gap { display: inline-block; min-width: 60px; border-bottom: 1px solid #334155; }
-    .tel-cell { width: 17%; text-align: left; white-space: nowrap; }
+    .note-sm { font-size: 7.4px; color: #334155; }
+    .radio { font-weight: 800; }
+    .picked { font-weight: 900; text-decoration: underline; }
+    .inline-gap { display: inline-block; min-width: 56px; border-bottom: 1px solid #334155; }
+    .tel-cell { width: 18%; text-align: left; white-space: nowrap; }
+    .commute-sum {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #ffffff;
+      border: 1px solid #0284c7;
+      color: #0f172a;
+      font-size: 8.8px;
+      font-weight: 800;
+    }
     .sign-area {
       display: grid;
-      grid-template-columns: 1.3fr 1fr;
+      grid-template-columns: 1.35fr 1fr;
       gap: 10px;
-      margin-top: 6px;
-      padding: 5px 7px;
-      border: 1px solid var(--line);
-      font-size: 8.2px;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border: 1.2px solid var(--line);
+      font-size: 8.9px;
+      background: #fff;
     }
     .sign-right {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
       justify-content: space-between;
-      border-left: 1px dashed #94a3b8;
-      padding-left: 10px;
+      border-left: 1px dashed #64748b;
+      padding-left: 12px;
+      font-size: 10px;
     }
     .stamp {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 17px;
-      height: 17px;
-      border: 1px solid var(--line);
+      width: 19px;
+      height: 19px;
+      border: 1.2px solid var(--line);
       border-radius: 50%;
-      font-size: 7.5px;
+      font-size: 8px;
       margin-left: 6px;
     }
     .footer-note {
       text-align: right;
-      font-size: 7.4px;
-      margin: 3px 0 2px;
+      font-size: 8px;
+      margin: 4px 0 2px;
     }
 
     /* COMMUTE_MANUAL_INPUT */
     .commute-controls {
-      display: inline-flex;
+      display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 5px;
-      margin-top: 3px;
-      padding: 3px 5px;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 4px 6px;
       background: #f8fafc;
       border: 1px dashed #64748b;
       border-radius: 4px;
-      font-size: 7.2px;
+      font-size: 7.7px;
     }
     .commute-controls input.m-in {
-      width: 54px;
+      width: 58px;
       border: 1px solid #475569;
       border-radius: 3px;
       padding: 1px 4px;
-      font-size: 7.4px;
+      font-size: 7.9px;
       text-align: right;
       background: #fff;
     }
@@ -180,7 +194,7 @@
     body.lang-pt .section-ja, body.lang-pt .section-en { display: none !important; }
     body.lang-en .section-ja, body.lang-en .section-pt { display: none !important; }
 
-    @page { size: A4 portrait; margin: 2.5mm; }
+    @page { size: A4 portrait; margin: 3mm; }
     @media print {
       body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
       .toolbar, .commute-controls { display: none !important; }
@@ -191,13 +205,13 @@
         margin: 0 !important;
         border: none !important;
         box-shadow: none !important;
-        zoom: 0.78;
+        zoom: 0.80;
       }
       .section-ja .page-break {
         page-break-before: auto !important;
         break-before: auto !important;
       }
-      .bg-y, .bg-c, table.form th.v-grp, table.form th.lbl {
+      .bg-y, .bg-c, .commute-sum, table.form th.v-grp, table.form th.lbl {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -240,16 +254,16 @@
         </tr>
         <tr>
           <th class="lbl">組織単位</th>
-          <td colspan="3">組織単位：{{ client.client_manager_dept|default:'' }}  役職：    氏名：</td>
+          <td colspan="3">組織単位：{{ client.client_manager_dept|default:'' }} 役職： 氏名：</td>
         </tr>
         <tr>
           <th class="lbl">派遣先責任者</th>
-          <td colspan="2">部署：{{ client.client_manager_dept|default:'' }}  役職：  氏名：{{ client.client_manager_name|default:client.contact_name|default:'' }}</td>
+          <td colspan="2">部署：{{ client.client_manager_dept|default:'' }} 役職： 氏名：{{ client.client_manager_name|default:client.contact_name|default:'' }}</td>
           <td class="tel-cell bg-c">Tel {{ client.phone|default:'053-433-2611' }}</td>
         </tr>
         <tr>
           <th class="lbl">指揮命令者</th>
-          <td colspan="2">部署：    役職：  氏名：{{ client.commander_name|default:client.representative_name|default:'' }}</td>
+          <td colspan="2">部署： 役職： 氏名：{{ client.commander_name|default:client.representative_name|default:'' }}</td>
           <td class="tel-cell bg-c">Tel {{ client.phone|default:'053-433-2611' }}</td>
         </tr>
 
@@ -258,34 +272,32 @@
           <th class="v-grp" rowspan="19">就業条件</th>
           <th class="lbl">業務内容</th>
           <td class="bg-c" colspan="2">{{ client.job_description|default:'製造・組立・検査及び付帯作業' }}</td>
-          <td style="text-align:center;"><span class="radio">○</span> 政令 号 <span class="radio">◎</span> 非該当</td>
+          <td style="text-align:center;">○ 政令 号 <span class="picked">◎ 非該当</span></td>
         </tr>
         <tr>
           <th class="lbl">業務に伴う責任の程度</th>
           <td colspan="3">
             <span class="note-sm">(注) 業務に伴って行使するものとして付与される権限の範囲・程度</span>
-            <span class="radio">◎</span> 付与される権限なし    <span class="radio">○</span> 付与される権限あり
+            <span class="picked">◎ 付与される権限なし</span> ○ 付与される権限あり
           </td>
         </tr>
         <tr>
           <th class="lbl">派遣期間</th>
           <td colspan="3">
-            {{ period_str|default:'令和 8 年 月 日 ～ 令和 9 年 月 日' }}
-            ※派遣先が派遣受入期間の制限に抵触する日：{{ client.conflict_date|default:'令和 年 月 日' }}（延長されることがある）
-            ／ 組織（個人）単位の期間制限に抵触する最初の日：令和 年 月 日（延長されることはない）
-            <div class="note-sm">事業所単位の派遣可能期間の延長手続が適正に行われない場合、又は組織（個人）単位の抵触日以降に派遣を受け入れた場合は、法定要件に該当すると労働契約申込みみなし制度の対象となる。期間制限対象外の場合はその旨を記載する。</div>
+            <strong>{{ period_str|default:'令和 8 年 月 日 ～ 令和 9 年 月 日' }}</strong><br>
+            ※派遣先抵触日：{{ client.conflict_date|default:'令和 年 月 日' }}（延長あり）／ 組織（個人）単位抵触日：令和 年 月 日（延長なし）
+            <div class="note-sm">事業所単位の延長手続不備や組織（個人）単位の抵触日以降の受入れは、法定要件該当で労働契約申込みみなし制度の対象。</div>
           </td>
         </tr>
         <tr>
           <th class="lbl">雇用契約期間</th>
           <td colspan="3">
-            <span class="radio">○</span> 期間の定め無 ／
-            <span class="radio">◎</span> 期間の定め有  {{ period_str|default:'令和 8 年 月 日 ～ 令和 9 年 月 日' }}
+            ○ 期間の定め無 ／ <span class="picked">◎ 期間の定め有</span> {{ period_str|default:'令和 8 年 月 日 ～ 令和 9 年 月 日' }}
           </td>
         </tr>
         <tr>
           <th class="lbl">更新の有無</th>
-          <td colspan="3"><span class="radio">○</span> 無 <span class="radio">◎</span> 有  更新は業務量、勤務成績・態度、能力、経営状況等により判断する。更新上限は下欄参照。</td>
+          <td colspan="3">○ 無 <span class="picked">◎ 有</span> 更新は業務量・勤務成績・態度・能力・経営状況等により判断（更新上限は下欄参照）。</td>
         </tr>
         <tr>
           <th class="lbl">就業日</th>
@@ -294,107 +306,109 @@
         <tr>
           <th class="lbl">就業時間</th>
           <td class="bg-c" colspan="3">
-            8:00 ～ 17:00 休憩 12:00～13:00 ・実働 8 時間 00 分 ／
-            12:00 ～ 21:00 休憩 16:00～17:00 ・実働 8 時間 00 分
-            <span class="note-sm">（変更は契約の範囲内）</span>
+            8:00 ～ 17:00（休憩 12:00～13:00・実働 8h）／ 12:00 ～ 21:00（休憩 16:00～17:00・実働 8h）
+            <span class="note-sm">※変更は契約範囲内</span>
           </td>
         </tr>
         <tr>
           <th class="lbl">時間外労働</th>
-          <td colspan="3"><span class="radio">○</span> 無 <span class="radio">◎</span> 有 （1日 8 時間 ／ 1ヶ月 45 時間 ／ 1年 360 時間）</td>
+          <td colspan="3">○ 無 <span class="picked">◎ 有</span>（1日 8時間 ／ 1ヶ月 45時間 ／ 1年 360時間）</td>
         </tr>
         <tr>
           <th class="lbl">休日労働</th>
-          <td colspan="3"><span class="radio">○</span> 無 <span class="radio">◎</span> 有 （1ヶ月  回 ／ 1年  回）</td>
+          <td colspan="3">○ 無 <span class="picked">◎ 有</span>（1ヶ月  回 ／ 1年  回）</td>
         </tr>
         <tr>
           <th class="lbl">年次有給休暇</th>
-          <td colspan="3">継続勤務6ヵ月後より労働基準法に準じ付与する ※所定労働日数、所定労働時間により異なる</td>
+          <td colspan="3">継続勤務6ヵ月後より労働基準法に準じ付与（所定労働日数・時間により異なる）</td>
         </tr>
         <tr>
           <th class="lbl">安全及び衛生</th>
-          <td colspan="3">派遣先安全衛生規定による。 <span class="bg-c">具体的措置：<span class="inline-gap"></span></span></td>
+          <td colspan="3">派遣先安全衛生規定による。<span class="bg-c">具体的措置：<span class="inline-gap"></span></span></td>
         </tr>
         <tr>
           <th class="lbl">設備利用可否</th>
-          <td colspan="3">社員食堂 <span class="radio">◎</span> 可 <span class="radio">○</span> 否 ／ 休憩室 <span class="radio">○</span> 可 <span class="radio">○</span> 否 ／ ロッカー <span class="radio">○</span> 可 <span class="radio">○</span> 否</td>
+          <td colspan="3">社員食堂 <span class="picked">◎ 可</span>／○ 否 ｜ 休憩室 ○ 可／○ 否 ｜ ロッカー ○ 可／○ 否</td>
         </tr>
         <tr>
           <th class="lbl" rowspan="2">苦情の申出先</th>
-          <td colspan="2">派遣先 部署：   役職：   氏名：</td>
+          <td colspan="2">派遣先 部署： 役職： 氏名：</td>
           <td class="tel-cell">Tel {{ client.phone|default:'' }}</td>
         </tr>
         <tr>
-          <td colspan="2">派遣元 役職：   氏名：</td>
+          <td colspan="2">派遣元 役職： 氏名：</td>
           <td class="tel-cell bg-c">Tel 053-523-8100</td>
         </tr>
         <tr>
           <th class="lbl">苦情処理方法</th>
-          <td colspan="3">派遣先・派遣元の苦情窓口は直ちに各責任者へ連絡し、相互に遅滞なく通知・連携して誠意をもって迅速に処理し、結果を必ず本人に通知する。</td>
+          <td colspan="3">派遣先・派遣元の苦情窓口は直ちに責任者へ連絡し、連携して迅速に処理し、結果を本人に通知する。</td>
         </tr>
         <tr>
-          <th class="lbl">派遣契約解除・変更の場合の措置</th>
-          <td colspan="3">本人の責めによらない中途解除時は派遣先と連携し、他の派遣先等で新たな就業機会を確保する。困難な場合は休業等により雇用維持を図り、法定の休業手当を支払う。やむを得ず解雇する場合も労働契約法を遵守し、原則30日前の予告又は不足日数分の解雇予告手当を支払う。</td>
+          <th class="lbl">派遣契約解除・変更の措置</th>
+          <td colspan="3">本人事由によらない中途解除時は他の就業機会確保や休業手当を支給。解雇時は原則30日前予告又は予告手当を支給。</td>
         </tr>
         <tr>
           <th class="lbl">紛争防止措置</th>
-          <td colspan="3">派遣終了後に派遣先が本人を雇用する場合は、事前に派遣元へ雇用意思を示す。本人の職業選択の自由を妨げない。</td>
+          <td colspan="3">派遣終了後に派遣先が雇用する場合は事前に派遣元へ意思表示し、本人の職業選択の自由を妨げない。</td>
         </tr>
         <tr>
           <th class="lbl">退職に関する事項</th>
           <td colspan="3">
-            定年制：有（年齢・継続雇用制度：<span class="inline-gap"></span>）
-            <span class="bg-y">自己都合退職は原則30日前までに申し出る。退職の効力は民法その他の法令に従い、退職を理由とした賃金の遡及減額は行わない。</span>
-            解雇の事由及び手続（派遣社員就業規則による）
+            定年制：有（<span class="inline-gap"></span>） <span class="bg-y">自己都合退職は原則30日前申出・遡及減額なし。</span> 解雇事由・手続は就業規則による。
           </td>
         </tr>
         <tr>
-          <th class="lbl bg-y">協定対象派遣労働者であるか否か</th>
-          <td class="bg-y" colspan="3"><span class="radio">◎</span> 協定対象派遣労働者である <span class="radio">○</span> 協定対象派遣労働者ではない  協定有効期間終了日：令和 年 月 日</td>
+          <th class="lbl bg-y">協定対象派遣労働者</th>
+          <td class="bg-y" colspan="3"><span class="picked">◎ 該当する</span> ／ ○ 該当しない 協定有効期間終了日：令和 年 月 日</td>
         </tr>
 
         <!-- 賃金等 -->
         <tr>
           <th class="v-grp" rowspan="8">賃金等</th>
-          <th class="lbl" rowspan="3">被保険者資格取得届の提出の有無</th>
-          <td colspan="3">健康保険 <span class="radio">◎</span> 有 <span class="radio">○</span> 手続中 <span class="radio">○</span> 無 （理由：<span class="bg-c inline-gap" style="min-width:160px;"></span>）</td>
+          <th class="lbl" rowspan="3">被保険者資格取得届</th>
+          <td colspan="3">健康保険 <span class="picked">◎ 有</span>／○ 手続中／○ 無（理由：<span class="bg-c inline-gap" style="min-width:140px;"></span>）</td>
         </tr>
         <tr>
-          <td colspan="3">厚生年金 <span class="radio">◎</span> 有 <span class="radio">○</span> 手続中 <span class="radio">○</span> 無 （理由：<span class="bg-c inline-gap" style="min-width:160px;"></span>）</td>
+          <td colspan="3">厚生年金 <span class="picked">◎ 有</span>／○ 手続中／○ 無（理由：<span class="bg-c inline-gap" style="min-width:140px;"></span>）</td>
         </tr>
         <tr>
-          <td colspan="3">雇用保険 <span class="radio">○</span> 有 <span class="radio">○</span> 手続中 <span class="radio">○</span> 無 （理由：<span class="bg-c inline-gap" style="min-width:160px;"></span>）</td>
+          <td colspan="3">雇用保険 ○ 有／○ 手続中／○ 無（理由：<span class="bg-c inline-gap" style="min-width:140px;"></span>）</td>
         </tr>
         <tr>
           <th class="lbl">時間内勤務</th>
-          <td colspan="3"><span class="radio">◎</span> 時給 <strong id="baseWage">{{ base_wage }}</strong> 円 ／ <span class="radio">○</span> 日給   円 ／ <span class="radio">○</span> 月給   円</td>
+          <td colspan="3"><span class="picked">◎ 時給 <strong id="baseWage">{{ base_wage }}</strong> 円</span> ／ ○ 日給  円 ／ ○ 月給  円</td>
         </tr>
         <tr>
-          <th class="lbl">時間外・法定外休日勤務</th>
-          <td colspan="3"><strong id="otWage">{{ ot_rate }}</strong> 円／時 <span class="bg-c">法定時間外は25%以上（1日8時間・週40時間超等）、月60時間超は50%以上。法定内残業は契約による。</span></td>
+          <th class="lbl">時間外・法定外休日</th>
+          <td colspan="3"><strong><span id="otWage">{{ ot_rate }}</span> 円／時</strong> <span class="bg-c">法定外25%以上（月60時間超50%以上）。法定内残業は契約による。</span></td>
         </tr>
         <tr>
           <th class="lbl">法定休日勤務</th>
-          <td colspan="3"><strong id="holWage">{{ hol_rate }}</strong> 円／時 ＊法定休日勤務とは、1週1日もしくは4週4日の法定休日の勤務（時間給×1.35）</td>
+          <td colspan="3"><strong><span id="holWage">{{ hol_rate }}</span> 円／時</strong> ＊法定休日勤務（時給×1.35）</td>
         </tr>
         <tr>
           <th class="lbl">深夜手当</th>
-          <td colspan="3"><strong id="nightWage">{{ night_rate }}</strong> 円／時 ＊深夜勤務とは、22時～5時の勤務（時間給×0.25）</td>
+          <td colspan="3"><strong><span id="nightWage">{{ night_rate }}</span> 円／時</strong> ＊22時～5時勤務（時給×0.25）</td>
         </tr>
         <tr>
           <th class="lbl">交通費・昇給・支払条件</th>
           <td colspan="3">
-            <span class="bg-c">車：<span id="rateDisp">10</span>円/km × 往復 <span id="kmDist">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × 実働 <span id="daysDisp">21</span>日 ＝ <strong id="transTotal">0</strong> 円（要確認）</span>
+            <span class="bg-c">
+              車：<span id="rateDisp">10</span>円/km × 往復 <span id="kmDist">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × 実働 <span id="daysDisp">21</span>日
+              <span class="commute-sum">合計：<span id="transTotal">0</span> 円</span>
+            </span>
             <div class="commute-controls">
               <span>手入力：</span>
               <label>往復km <input id="kmInput" class="m-in" type="number" step="0.1" min="0" value="{{ emp.commute_km|default:commute_km|default:0 }}" oninput="syncManualCommute(false)"></label>
               <label>単価(円/km) <input id="rateInput" class="m-in" type="number" step="1" min="0" value="10" oninput="syncManualCommute(false)"></label>
               <label>実働日 <input id="workDays" class="m-in" type="number" step="1" min="0" value="21" oninput="syncManualCommute(false)"></label>
-              <label>交通費上書き(円) <input id="transOverride" class="m-in" type="number" step="1" min="0" placeholder="自動" oninput="syncManualCommute(true)"></label>
-              <button type="button" class="btn" style="padding:2px 6px;font-size:7.2px;" onclick="resetAutoCommute()">自動計算に戻す</button>
-            </div><br>
-            <span class="bg-y">昇給：<span class="radio">○</span> 無 <span class="radio">◎</span> 有 ／ 賞与：<span class="radio">◎</span> 無 <span class="radio">○</span> 有 ／ 退職手当：<span class="radio">◎</span> 無 <span class="radio">○</span> 有</span>
-            ／ 支払条件：締日 末日 ／ 支払日 翌月20日 <span class="bg-c">乙の指定口座に振込みとする</span>
+              <label>上書き(円) <input id="transOverride" class="m-in" type="number" step="1" min="0" placeholder="自動" oninput="syncManualCommute(true)"></label>
+              <button type="button" class="btn" style="padding:2px 6px;font-size:7.3px;" onclick="resetAutoCommute()">自動計算に戻す</button>
+            </div>
+            <div style="margin-top:3px;">
+              <span class="bg-y">昇給：○ 無／<span class="picked">◎ 有</span> 賞与：<span class="picked">◎ 無</span>／○ 有 退職手当：<span class="picked">◎ 無</span>／○ 有</span>
+              ／ 締日：末日 ／ 支払日：翌月20日 <span class="bg-c">指定口座振込</span>
+            </div>
           </td>
         </tr>
 
@@ -408,7 +422,7 @@
         <tr>
           <th class="lbl">所在地</th>
           <td class="bg-c" colspan="2">静岡県浜松市中央区曳馬1丁目6番20</td>
-          <td class="tel-cell">事業許可番号 派 22-301404</td>
+          <td class="tel-cell">許可番号 派 22-301404</td>
         </tr>
         <tr>
           <th class="lbl">派遣元責任者</th>
@@ -421,15 +435,15 @@
           <td class="tel-cell bg-c">Tel 053-523-8100</td>
         </tr>
         <tr>
-          <th class="lbl">労働者派遣に関する料金</th>
-          <td class="bg-y" colspan="3">派遣料金：日額   円（本人の料金又は派遣元事業所の平均額。平均額の場合は対象年度：令和8年度）</td>
+          <th class="lbl">労働者派遣料金</th>
+          <td class="bg-y" colspan="3">日額  円（本人料金又は事業所平均額／対象年度：令和8年度）</td>
         </tr>
         <tr>
-          <th class="lbl" colspan="4">紹介予定派遣に関する事項及び派遣可能期間の制限を受けない業務に係る労働者派遣に関する事項</th>
-          <td>該当なし（該当時は別記）</td>
+          <th class="lbl" colspan="4">紹介予定派遣・期間制限外業務に関する事項</th>
+          <td>該当なし</td>
         </tr>
       </table>
-      <div class="footer-note">契約日 令和  年  月  日</div>
+      <div class="footer-note">契約日 令和 年 月 日</div>
       <div class="sign-area">
         <div>
           〒430-0901 静岡県浜松市中央区曳馬1丁目6番20号<br>
@@ -479,11 +493,11 @@
           <th class="v-grp" rowspan="10">Condições</th>
           <th class="lbl">Atividades</th>
           <td class="bg-c" colspan="2">{{ client.job_description|default:'Produção, montagem, inspeção e correlatas' }}</td>
-          <td style="text-align:center;"><span class="radio">○</span> Decreto <span class="radio">◎</span> N/A</td>
+          <td style="text-align:center;">○ Decreto ◎ N/A</td>
         </tr>
         <tr>
           <th class="lbl">Grau de Responsabilidade</th>
-          <td colspan="3"><span class="radio">◎</span> Sem autoridade concedida  <span class="radio">○</span> Com autoridade concedida</td>
+          <td colspan="3">◎ Sem autoridade concedida ○ Com autoridade concedida</td>
         </tr>
         <tr>
           <th class="lbl">Período de Despacho</th>
@@ -494,17 +508,15 @@
         </tr>
         <tr>
           <th class="lbl">Contrato / Renovação</th>
-          <td colspan="3">
-            <span class="radio">◎</span> Prazo determinado ({{ period_str|default:'Reiwa 8 ~ Reiwa 9' }}) Renovação: <span class="radio">○</span> Não <span class="radio">◎</span> Sim (conforme volume e desempenho)
-          </td>
+          <td colspan="3">◎ Prazo determinado ({{ period_str|default:'Reiwa 8 ~ Reiwa 9' }}) Renovação: ○ Não ◎ Sim</td>
         </tr>
         <tr>
           <th class="lbl">Dias / Horários</th>
-          <td class="bg-c" colspan="3">Conforme calendário e escala do cliente.<br>08:00~17:00 (pausa 12:00~13:00 / 8h) ／ 12:00~21:00 (pausa 16:00~17:00 / 8h)</td>
+          <td class="bg-c" colspan="3">Conforme calendário e escala do cliente. 08:00~17:00 / 12:00~21:00</td>
         </tr>
         <tr>
           <th class="lbl">Horas Extras / Feriados</th>
-          <td colspan="3">Extra: <span class="radio">◎</span> Sim (8h/dia, 45h/mês, 360h/ano) ／ Feriado: <span class="radio">◎</span> Sim</td>
+          <td colspan="3">Extra: ◎ Sim (8h/dia, 45h/mês, 360h/ano) ／ Feriado: ◎ Sim</td>
         </tr>
         <tr>
           <th class="lbl">Férias / Segurança</th>
@@ -512,15 +524,15 @@
         </tr>
         <tr>
           <th class="lbl">Instalações</th>
-          <td colspan="3">Refeitório <span class="radio">◎</span> Sim <span class="radio">○</span> Não ／ Descanso <span class="radio">○</span> Sim <span class="radio">○</span> Não ／ Armário <span class="radio">○</span> Sim <span class="radio">○</span> Não</td>
+          <td colspan="3">Refeitório ◎ Sim／○ Não ｜ Descanso ○ Sim ｜ Armário ○ Sim</td>
         </tr>
         <tr>
           <th class="lbl">Queixas / Rescisão</th>
-          <td colspan="3">Canais: Cliente e Wadai Support (053-523-8100). <span class="bg-y">Aviso prévio: 30 dias; sem redução retroativa.</span></td>
+          <td colspan="3">Canais: Cliente e Wadai Support (053-523-8100). <span class="bg-y">Aviso prévio: 30 dias.</span></td>
         </tr>
         <tr>
           <th class="lbl bg-y">Acordo Art. 30-4</th>
-          <td class="bg-y" colspan="3"><span class="radio">◎</span> Trabalhador abrangido pelo acordo <span class="radio">○</span> Não abrangido</td>
+          <td class="bg-y" colspan="3">◎ Trabalhador abrangido pelo acordo ○ Não abrangido</td>
         </tr>
       </table>
     </div>
@@ -530,15 +542,15 @@
         <tr>
           <th class="v-grp" rowspan="4">Salário</th>
           <th class="lbl">Seguros Sociais</th>
-          <td colspan="3">Saúde <span class="radio">◎</span> Sim ／ Pensão <span class="radio">◎</span> Sim ／ Desemprego <span class="radio">○</span> Sim <span class="radio">○</span> Em trâmite</td>
+          <td colspan="3">Saúde ◎ Sim ／ Pensão ◎ Sim ／ Desemprego ○ Sim ／ ○ Em trâmite</td>
         </tr>
         <tr>
           <th class="lbl">Salário Base / Extras</th>
-          <td colspan="3"><span class="radio">◎</span> Hora <strong>{{ base_wage }}</strong> ¥ ／ Extra (25%/50%): <strong>{{ ot_rate }}</strong> ¥ ／ Feriado (1.35x): <strong>{{ hol_rate }}</strong> ¥ ／ Noturno (0.25x): <strong>{{ night_rate }}</strong> ¥</td>
+          <td colspan="3">◎ Hora <strong>{{ base_wage }}</strong> ¥ ／ Extra: <strong>{{ ot_rate }}</strong> ¥ ／ Feriado: <strong>{{ hol_rate }}</strong> ¥ ／ Noturno: <strong>{{ night_rate }}</strong> ¥</td>
         </tr>
         <tr>
           <th class="lbl">Transporte / Reajuste</th>
-          <td colspan="3"><span class="bg-c">Carro: 10¥/km × ida/volta <span id="kmDistPt">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × dias</span> ／ <span class="bg-y">Aumento: <span class="radio">◎</span> Sim ／ Bônus: <span class="radio">◎</span> Não ／ Rescisão: <span class="radio">◎</span> Não</span></td>
+          <td colspan="3"><span class="bg-c">Carro: 10¥/km × ida/volta <span id="kmDistPt">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × dias</span> ／ <span class="bg-y">Aumento: ◎ Sim ／ Bônus: ◎ Não ／ Rescisão: ◎ Não</span></td>
         </tr>
         <tr>
           <th class="lbl">Pagamento</th>
@@ -603,11 +615,11 @@
           <th class="v-grp" rowspan="10">Terms</th>
           <th class="lbl">Job Description</th>
           <td class="bg-c" colspan="2">{{ client.job_description|default:'Manufacturing, assembly, inspection, and related duties' }}</td>
-          <td style="text-align:center;"><span class="radio">○</span> Order <span class="radio">◎</span> N/A</td>
+          <td style="text-align:center;">○ Order ◎ N/A</td>
         </tr>
         <tr>
           <th class="lbl">Responsibility Level</th>
-          <td colspan="3"><span class="radio">◎</span> No authority granted  <span class="radio">○</span> Authority granted</td>
+          <td colspan="3">◎ No authority granted ○ Authority granted</td>
         </tr>
         <tr>
           <th class="lbl">Dispatch Period</th>
@@ -615,15 +627,15 @@
         </tr>
         <tr>
           <th class="lbl">Contract / Renewal</th>
-          <td colspan="3"><span class="radio">◎</span> Fixed term ({{ period_str|default:'Reiwa 8 ~ Reiwa 9' }}) Renewal: <span class="radio">○</span> No <span class="radio">◎</span> Yes (per workload &amp; performance)</td>
+          <td colspan="3">◎ Fixed term ({{ period_str|default:'Reiwa 8 ~ Reiwa 9' }}) Renewal: ○ No ◎ Yes</td>
         </tr>
         <tr>
           <th class="lbl">Days / Hours</th>
-          <td class="bg-c" colspan="3">Per client calendar &amp; shift table.<br>08:00-17:00 (break 12:00-13:00 / 8h) ／ 12:00-21:00 (break 16:00-17:00 / 8h)</td>
+          <td class="bg-c" colspan="3">Per client calendar &amp; shift table. 08:00-17:00 / 12:00-21:00</td>
         </tr>
         <tr>
           <th class="lbl">Overtime / Holiday</th>
-          <td colspan="3">OT: <span class="radio">◎</span> Yes (8h/day, 45h/mo, 360h/yr) ／ Holiday: <span class="radio">◎</span> Yes</td>
+          <td colspan="3">OT: ◎ Yes (8h/day, 45h/mo, 360h/yr) ／ Holiday: ◎ Yes</td>
         </tr>
         <tr>
           <th class="lbl">Leave / Safety</th>
@@ -631,15 +643,15 @@
         </tr>
         <tr>
           <th class="lbl">Facilities</th>
-          <td colspan="3">Cafeteria <span class="radio">◎</span> Yes <span class="radio">○</span> No ／ Break room <span class="radio">○</span> Yes <span class="radio">○</span> No ／ Locker <span class="radio">○</span> Yes <span class="radio">○</span> No</td>
+          <td colspan="3">Cafeteria ◎ Yes／○ No ｜ Break room ○ Yes ｜ Locker ○ Yes</td>
         </tr>
         <tr>
           <th class="lbl">Grievances / Termination</th>
-          <td colspan="3">Contacts: Client &amp; Wadai Support (053-523-8100). <span class="bg-y">Resignation: 30 days notice; no retroactive wage cut.</span></td>
+          <td colspan="3">Contacts: Client &amp; Wadai Support (053-523-8100). <span class="bg-y">Resignation: 30 days notice.</span></td>
         </tr>
         <tr>
           <th class="lbl bg-y">Art. 30-4 Agreement</th>
-          <td class="bg-y" colspan="3"><span class="radio">◎</span> Subject to labor-management agreement <span class="radio">○</span> Not subject</td>
+          <td class="bg-y" colspan="3">◎ Subject to agreement ○ Not subject</td>
         </tr>
       </table>
     </div>
@@ -649,15 +661,15 @@
         <tr>
           <th class="v-grp" rowspan="4">Wages</th>
           <th class="lbl">Social Insurance</th>
-          <td colspan="3">Health <span class="radio">◎</span> Yes ／ Pension <span class="radio">◎</span> Yes ／ Employment <span class="radio">○</span> Yes <span class="radio">○</span> Pending</td>
+          <td colspan="3">Health ◎ Yes ／ Pension ◎ Yes ／ Employment ○ Yes ／ ○ Pending</td>
         </tr>
         <tr>
           <th class="lbl">Base / Premiums</th>
-          <td colspan="3"><span class="radio">◎</span> Hourly <strong>{{ base_wage }}</strong> ¥ ／ OT (25%/50%): <strong>{{ ot_rate }}</strong> ¥ ／ Holiday (1.35x): <strong>{{ hol_rate }}</strong> ¥ ／ Night (0.25x): <strong>{{ night_rate }}</strong> ¥</td>
+          <td colspan="3">◎ Hourly <strong>{{ base_wage }}</strong> ¥ ／ OT: <strong>{{ ot_rate }}</strong> ¥ ／ Holiday: <strong>{{ hol_rate }}</strong> ¥ ／ Night: <strong>{{ night_rate }}</strong> ¥</td>
         </tr>
         <tr>
           <th class="lbl">Commute / Raise</th>
-          <td colspan="3"><span class="bg-c">Car: 10¥/km × round trip <span id="kmDistEn">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × days</span> ／ <span class="bg-y">Raise: <span class="radio">◎</span> Yes ／ Bonus: <span class="radio">◎</span> No ／ Severance: <span class="radio">◎</span> No</span></td>
+          <td colspan="3"><span class="bg-c">Car: 10¥/km × round trip <span id="kmDistEn">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × days</span> ／ <span class="bg-y">Raise: ◎ Yes ／ Bonus: ◎ No ／ Severance: ◎ No</span></td>
         </tr>
         <tr>
           <th class="lbl">Payday</th>
