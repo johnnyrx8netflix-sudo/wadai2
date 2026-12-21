@@ -241,6 +241,30 @@
     color: #0f172a;
     font-size: 14px;
   }
+  .weekday-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .weekday-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+  }
+  .weekday-chip input {
+    margin: 0;
+    accent-color: #2563eb;
+  }
   .time-range-row {
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr) 24px minmax(0, 1fr) auto;
@@ -699,7 +723,55 @@
 
         <div class="modal-pane" data-pane="shifts">
           <p class="pane-lead">部署ごとのシフト・休憩時間は「1. 部署一覧」の各部署フォームで管理されます。部署未設定の従業員は会社共通設定にフォールバックします。</p>
-          <div class="company-slot slot-items"></div>
+          <div class="shift-card" id="companyShiftPickerCard">
+            <div class="shift-card-head">
+              <span>会社共通：就業日・就業時間・休憩①〜③</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-secondary" id="companyWeekdayPresetBtn">月〜金を選択</button>
+                <button type="button" class="btn-secondary" id="companyTimePresetBtn">9:00-17:40 例を反映</button>
+              </div>
+            </div>
+            <div class="weekday-chips" id="companyWeekdayChips">
+              <label class="weekday-chip"><input type="checkbox" value="月">月</label>
+              <label class="weekday-chip"><input type="checkbox" value="火">火</label>
+              <label class="weekday-chip"><input type="checkbox" value="水">水</label>
+              <label class="weekday-chip"><input type="checkbox" value="木">木</label>
+              <label class="weekday-chip"><input type="checkbox" value="金">金</label>
+              <label class="weekday-chip"><input type="checkbox" value="土">土</label>
+              <label class="weekday-chip"><input type="checkbox" value="日">日</label>
+              <label class="weekday-chip"><input type="checkbox" value="祝">祝</label>
+            </div>
+            <div class="time-range-row">
+              <span class="time-range-label">就業時間</span>
+              <input type="time" class="time-input" id="company_work_start" step="60">
+              <span class="time-range-sep">〜</span>
+              <input type="time" class="time-input" id="company_work_end" step="60">
+              <button type="button" class="time-clear-btn" data-company-clear="work">クリア</button>
+            </div>
+            <div class="time-range-row">
+              <span class="time-range-label">休憩①</span>
+              <input type="time" class="time-input" id="company_break1_start" step="60">
+              <span class="time-range-sep">〜</span>
+              <input type="time" class="time-input" id="company_break1_end" step="60">
+              <button type="button" class="time-clear-btn" data-company-clear="break1">クリア</button>
+            </div>
+            <div class="time-range-row">
+              <span class="time-range-label">休憩②</span>
+              <input type="time" class="time-input" id="company_break2_start" step="60">
+              <span class="time-range-sep">〜</span>
+              <input type="time" class="time-input" id="company_break2_end" step="60">
+              <button type="button" class="time-clear-btn" data-company-clear="break2">クリア</button>
+            </div>
+            <div class="time-range-row">
+              <span class="time-range-label">休憩③</span>
+              <input type="time" class="time-input" id="company_break3_start" step="60">
+              <span class="time-range-sep">〜</span>
+              <input type="time" class="time-input" id="company_break3_end" step="60">
+              <button type="button" class="time-clear-btn" data-company-clear="break3">クリア</button>
+            </div>
+            <div class="shift-preview" id="companyShiftPreview">未設定</div>
+          </div>
+          <div class="company-slot slot-items" style="display:none;"></div>
         </div>
 
         <div class="modal-pane company-slot" data-pane="contract">
@@ -749,7 +821,7 @@
       if (t.indexOf("代表") !== -1) return slots.representative;
       if (t.indexOf("責任者") !== -1) return slots.manager;
       if (t.indexOf("指揮命令") !== -1) return slots.commander;
-      if (t.indexOf("シフト") !== -1 || t.indexOf("休憩") !== -1 || t.indexOf("勤務時間") !== -1) return slots.shifts;
+      if (t.indexOf("シフト") !== -1 || t.indexOf("休憩") !== -1 || t.indexOf("勤務時間") !== -1 || t.indexOf("就業日") !== -1) return slots.shifts;
       if (t.indexOf("契約") !== -1 || t.indexOf("請求") !== -1 || t.indexOf("単価") !== -1 || t.indexOf("締") !== -1 || t.indexOf("支払") !== -1) return slots.contract;
       return slots.company;
     }
@@ -957,6 +1029,102 @@
       });
     }
   });
+
+  // 会社共通（6. シフト・休憩）のタイムピッカー同期
+  var companyForm = document.getElementById("clientCompanyForm");
+  var companyShiftSlot = document.querySelector('[data-pane="shifts"] .company-slot');
+  var companyShiftField = companyShiftSlot ? companyShiftSlot.querySelector("input, textarea, select") : null;
+  var weekdayChecks = Array.prototype.slice.call(document.querySelectorAll('#companyWeekdayChips input[type="checkbox"]'));
+  var companyPreview = document.getElementById("companyShiftPreview");
+
+  function getRangeFromIds(sId, eId) {
+    var s = ((document.getElementById(sId) || {}).value || "").trim();
+    var e = ((document.getElementById(eId) || {}).value || "").trim();
+    return (s && e) ? (s + "-" + e) : "";
+  }
+
+  function syncCompanyShiftToField() {
+    var days = weekdayChecks.filter(function(cb) { return cb.checked; }).map(function(cb) { return cb.value; });
+    var w = getRangeFromIds("company_work_start", "company_work_end");
+    var b1 = getRangeFromIds("company_break1_start", "company_break1_end");
+    var b2 = getRangeFromIds("company_break2_start", "company_break2_end");
+    var b3 = getRangeFromIds("company_break3_start", "company_break3_end");
+
+    var parts = [];
+    if (days.length) parts.push("就業日: " + days.join("・"));
+    if (w) parts.push("就業: " + w);
+    if (b1) parts.push("休憩①: " + b1);
+    if (b2) parts.push("休憩②: " + b2);
+    if (b3) parts.push("休憩③: " + b3);
+
+    var summary = parts.join(" / ");
+    if (companyPreview) companyPreview.textContent = summary || "未設定";
+    if (companyShiftField) companyShiftField.value = summary;
+  }
+
+  function loadCompanyShiftFromField() {
+    if (!companyShiftField) return;
+    var raw = companyShiftField.value || "";
+    weekdayChecks.forEach(function(cb) {
+      cb.checked = raw.indexOf(cb.value) !== -1;
+    });
+    var ranges = extractRanges(raw);
+    function applyPair(pairText, sId, eId) {
+      var sEl = document.getElementById(sId);
+      var eEl = document.getElementById(eId);
+      if (!sEl || !eEl) return;
+      var m = (pairText || "").match(/(\d{1,2}[:：]\d{2})\s*[-〜~]\s*(\d{1,2}[:：]\d{2})/);
+      if (!m) { sEl.value = ""; eEl.value = ""; return; }
+      sEl.value = padHHMM(m[1]);
+      eEl.value = padHHMM(m[2]);
+    }
+    applyPair(ranges[0] || "", "company_work_start", "company_work_end");
+    applyPair(ranges[1] || "", "company_break1_start", "company_break1_end");
+    applyPair(ranges[2] || "", "company_break2_start", "company_break2_end");
+    applyPair(ranges[3] || "", "company_break3_start", "company_break3_end");
+    syncCompanyShiftToField();
+  }
+
+  weekdayChecks.forEach(function(cb) { cb.addEventListener("change", syncCompanyShiftToField); });
+  ["company_work_start", "company_work_end", "company_break1_start", "company_break1_end", "company_break2_start", "company_break2_end", "company_break3_start", "company_break3_end"].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) { el.addEventListener("change", syncCompanyShiftToField); el.addEventListener("input", syncCompanyShiftToField); }
+  });
+  document.querySelectorAll("[data-company-clear]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var k = btn.getAttribute("data-company-clear");
+      var sEl = document.getElementById("company_" + k + "_start");
+      var eEl = document.getElementById("company_" + k + "_end");
+      if (sEl) sEl.value = "";
+      if (eEl) eEl.value = "";
+      syncCompanyShiftToField();
+    });
+  });
+  var wdPreset = document.getElementById("companyWeekdayPresetBtn");
+  if (wdPreset) {
+    wdPreset.addEventListener("click", function() {
+      weekdayChecks.forEach(function(cb) { cb.checked = ["月", "火", "水", "木", "金"].indexOf(cb.value) !== -1; });
+      syncCompanyShiftToField();
+    });
+  }
+  var tmPreset = document.getElementById("companyTimePresetBtn");
+  if (tmPreset) {
+    tmPreset.addEventListener("click", function() {
+      document.getElementById("company_work_start").value = "09:00";
+      document.getElementById("company_work_end").value = "17:40";
+      document.getElementById("company_break1_start").value = "10:30";
+      document.getElementById("company_break1_end").value = "10:40";
+      document.getElementById("company_break2_start").value = "12:00";
+      document.getElementById("company_break2_end").value = "12:35";
+      document.getElementById("company_break3_start").value = "15:00";
+      document.getElementById("company_break3_end").value = "15:10";
+      syncCompanyShiftToField();
+    });
+  }
+  if (companyForm) {
+    companyForm.addEventListener("submit", syncCompanyShiftToField);
+  }
+  loadCompanyShiftFromField();
 
   var deptPanel = document.getElementById("deptEditorPanel");
   var deptForm = document.getElementById("deptEditorForm");
