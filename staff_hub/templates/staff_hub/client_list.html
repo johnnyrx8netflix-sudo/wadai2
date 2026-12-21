@@ -1,6 +1,14 @@
 {% extends "staff_hub/_base_hub.html" %}
 {% block content %}
 <style id="wadaiClientListUnifiedStyle">
+  :root {
+    accent-color: #0f172a;
+  }
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: #0f172a;
+    cursor: pointer;
+  }
   .page-header {
     display: flex;
     justify-content: space-between;
@@ -21,8 +29,8 @@
     gap: 6px;
     padding: 9px 16px;
     border-radius: 8px;
-    border: 1px solid #2563eb;
-    background: #2563eb;
+    border: 1px solid #0f172a;
+    background: #0f172a;
     color: #fff;
     font-size: 13.5px;
     font-weight: 700;
@@ -73,7 +81,7 @@
     padding: 0;
     font: inherit;
     font-weight: 700;
-    color: #1d4ed8;
+    color: #0f172a;
     cursor: pointer;
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -83,8 +91,8 @@
     align-items: center;
     padding: 2px 8px;
     border-radius: 999px;
-    background: #eff6ff;
-    color: #1d4ed8;
+    background: #f1f5f9;
+    color: #0f172a;
     font-size: 12px;
     font-weight: 700;
   }
@@ -149,8 +157,8 @@
     white-space: nowrap;
   }
   .modal-tab-btn.is-active {
-    color: #1d4ed8;
-    border-bottom-color: #1d4ed8;
+    color: #0f172a;
+    border-bottom-color: #0f172a;
   }
   .modal-body {
     padding: 20px 22px;
@@ -250,20 +258,21 @@
   .weekday-chip {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     padding: 5px 10px;
     border-radius: 999px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid #94a3b8;
     background: #f8fafc;
-    color: #334155;
+    color: #0f172a;
     font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
     user-select: none;
   }
-  .weekday-chip input {
+  .weekday-chip input[type="radio"],
+  .weekday-chip input[type="checkbox"] {
     margin: 0;
-    accent-color: #2563eb;
+    accent-color: #0f172a;
   }
   .time-range-row {
     display: grid;
@@ -353,8 +362,8 @@
   #clientCompanyForm .company-slot select:focus,
   #clientCompanyForm .company-slot textarea:focus {
     outline: none !important;
-    border-color: #2563eb !important;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+    border-color: #0f172a !important;
+    box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.12) !important;
   }
   #clientCompanyForm .company-slot .helptext,
   #clientCompanyForm .company-slot ul.errorlist {
@@ -380,7 +389,7 @@
   .dept-editor-panel {
     margin-top: 14px;
     padding: 16px;
-    border: 1px solid #bfdbfe;
+    border: 1px solid #cbd5e1;
     border-radius: 12px;
     background: #f8fafc;
   }
@@ -405,7 +414,7 @@
 {% if messages %}
 <div style="margin-bottom:14px;">
   {% for m in messages %}
-    <div style="padding:10px 14px;border-radius:8px;background:#eff6ff;color:#1e3a8a;margin-bottom:6px;">{{ m }}</div>
+    <div style="padding:10px 14px;border-radius:8px;background:#f1f5f9;color:#0f172a;margin-bottom:6px;">{{ m }}</div>
   {% endfor %}
 </div>
 {% endif %}
@@ -801,6 +810,11 @@
   var cancelBtn = document.getElementById("cancelClientModalBtn");
   var newClientBtn = document.getElementById("openNewClientBtn");
 
+  // フォーム内の radio / checkbox をすべて黒色（#0f172a）に統一
+  document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(function(inp) {
+    inp.style.accentColor = "#0f172a";
+  });
+
   var src = document.getElementById("rawCompanyFormSource");
   if (src) {
     var items = Array.prototype.slice.call(src.querySelectorAll("p"));
@@ -827,6 +841,9 @@
     }
 
     items.forEach(function(p) {
+      p.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(function(inp) {
+        inp.style.accentColor = "#0f172a";
+      });
       var lbl = p.querySelector("label");
       var text = (lbl ? lbl.textContent : "") + " " + (p.textContent || "");
       var target = pickSlot(text) || slots.company;
@@ -1030,7 +1047,6 @@
     }
   });
 
-  // 会社共通（6. シフト・休憩）のタイムピッカー同期
   var companyForm = document.getElementById("clientCompanyForm");
   var companyShiftSlot = document.querySelector('[data-pane="shifts"] .company-slot');
   var companyShiftField = companyShiftSlot ? companyShiftSlot.querySelector("input, textarea, select") : null;
