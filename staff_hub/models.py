@@ -22,7 +22,7 @@ class ClientCompany(models.Model):
     class Meta:
         ordering = ["name"]
 
-    # --- ???????????????? ---
+    # --- 派遣先契約・明示書項目 ---
     representative_name = models.CharField("派遣先代表者", max_length=120, blank=True, default="")
     client_manager_dept = models.CharField("派遣先責任者 部署・役職", max_length=120, blank=True, default="")
     client_manager_name = models.CharField("派遣先責任者 氏名", max_length=120, blank=True, default="")
@@ -107,6 +107,13 @@ class Employee(models.Model):
     bank_account_holder = models.CharField("口座名義人", max_length=120, blank=True, default="")
     nationality = models.CharField("国籍", max_length=80, blank=True, default="日本")
     hourly_wage = models.PositiveIntegerField("時給", null=True, blank=True)
+    commute_km = models.DecimalField(
+        "通勤距離（往復km）",
+        max_digits=6,
+        decimal_places=1,
+        null=True,
+        blank=True,
+    )
     residence_name_romaji = models.CharField("氏名（ローマ字）", max_length=150, blank=True, default="")
     residence_card_no = models.CharField("在留カード番号", max_length=50, blank=True, default="")
     residence_status = models.CharField("在留資格", max_length=100, blank=True, default="")
@@ -117,11 +124,18 @@ class Employee(models.Model):
     jibaiseki_expiry = models.DateField("自賠責満了日", null=True, blank=True)
     voluntary_insurance_info = models.CharField("任意保険", max_length=150, blank=True, default="")
     voluntary_insurance_expiry = models.DateField("任意保険満了日", null=True, blank=True)
+
     class Meta:
         ordering = ["employee_no", "id"]
 
     def __str__(self):
         return f"{self.name} ({self.employee_no})"
+
+    @property
+    def commute_daily_allowance(self) -> int:
+        if self.commute_km is None:
+            return 0
+        return int((Decimal(str(self.commute_km)) * Decimal("10")).quantize(Decimal("1")))
 
     def statutory_total_days(self, ref_date: date | None = None) -> Decimal:
         # 労働基準法の法定付与日数（週5日・週30時間以上基準）と時効2年（当年度＋前年度最大2年分保持）を反映した付与日数
@@ -185,7 +199,7 @@ class DocumentFile(models.Model):
     doc_kind = models.CharField("書類種別", max_length=20, choices=DOC_KIND_CHOICES)
     upload = models.FileField("ファイル", upload_to="docs/%Y/%m/")
     expire_date = models.DateField("有効期限", null=True, blank=True)
-    updated_at = models.DateTimeField("更新日時", auto_now=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         ordering = ["doc_kind"]
@@ -202,13 +216,13 @@ class LeaveApplication(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
-
     APPROVAL_CHOICES = [
         ("pending", "未承認"),
         ("approved", "承認済み"),
     ]
     status = models.CharField("承認状況", max_length=20, choices=APPROVAL_CHOICES, default="pending")
     approved_at = models.DateTimeField("承認日時", null=True, blank=True)
+
 
 class AdvanceApplication(models.Model):
     AMOUNT_CHOICES = [(v, f"{v:,}円") for v in range(5000, 205000, 5000)]
@@ -222,13 +236,13 @@ class AdvanceApplication(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
-
     APPROVAL_CHOICES = [
         ("pending", "未承認"),
         ("approved", "承認済み"),
     ]
     status = models.CharField("承認状況", max_length=20, choices=APPROVAL_CHOICES, default="pending")
     approved_at = models.DateTimeField("承認日時", null=True, blank=True)
+
 
 class AdminPin(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="admin_pin")

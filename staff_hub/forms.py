@@ -45,6 +45,7 @@ class EmployeeForm(forms.ModelForm):
             "birth_date": forms.DateInput(attrs={"type": "date"}),
             "shakai_hoken_date": forms.DateInput(attrs={"type": "date"}),
             "koyo_hoken_date": forms.DateInput(attrs={"type": "date"}),
+            "commute_km": forms.NumberInput(attrs={"step": "0.1", "min": "0", "placeholder": "例: 12.5"}),
             "my_number": forms.PasswordInput(render_value=True, attrs={"autocomplete": "off"}),
         }
 
@@ -89,6 +90,7 @@ class LeaveApplicationForm(forms.ModelForm):
             return Decimal("0.5")
         return Decimal(val)
 
+
 class AdvanceApplicationForm(forms.ModelForm):
     class Meta:
         model = AdvanceApplication
@@ -108,13 +110,13 @@ class AdvanceApplicationForm(forms.ModelForm):
             raise forms.ValidationError("\u5f53\u65e5\u4ee5\u524d\u306e\u65e5\u4ed8\u306f\u7533\u8acb\u3067\u304d\u307e\u305b\u3093\u3002")
         if pay_date.day != 10 and not is_non_working_day(shift_forward_to_business_day(date(pay_date.year, pay_date.month, 10))):
             pass
-        # \u6bce\u670810\u65e5\u30d9\u30fc\u30b9\uff08\u571f\u65e5\u795d\u306f\u524d\u5012\u3057\uff09\u306e\u55b6\u696d\u65e5\u3068\u4e00\u7136\u3059\u308b\u304b\u78ba\u8a8d
         expected_tenth = shift_forward_to_business_day(date(pay_date.year, pay_date.month, 10))
         if is_non_working_day(pay_date) or pay_date != expected_tenth:
             raise forms.ValidationError(
                 "\u524d\u6255\u3044\u5e0c\u671b\u65e5\u306f\u6bce\u670810\u65e5\uff08\u571f\u65e5\u30fb\u795d\u65e5\u306f\u524d\u5012\u3057\uff09\u306e\u55b6\u696d\u65e5\u3092\u6307\u5b9a\u3057\u3066\u304f\u3060\u3055\u3044\u3002"
             )
         return pay_date
+
 
 class PinInputForm(forms.Form):
     pin = forms.CharField(

@@ -120,7 +120,6 @@ tbody tr.wadai-applied-row > td {
 {% extends "staff_hub/_base_hub.html" %}
 {% block content %}
 <style id="wadaiNaturalOverlayStyle">
-  /* ベース背景を明るいライトグレーに戻し、オーバーレイも自然な濃さに調整 */
   body,
   .shell,
   .layout,
@@ -155,7 +154,6 @@ tbody tr.wadai-applied-row > td {
 </style>
 
 <style id="wadaiSameAsLeaveAdvance">
-  /* 背景を暗くぼかし、白いカードを中央に浮かせる（有給・前払いと同じ雰囲気） */
   .emp-overlay {
     position: fixed;
     inset: 0;
@@ -270,6 +268,10 @@ tbody tr.wadai-applied-row > td {
     color: #cbd5e1;
     font-weight: 400;
   }
+  .field-hint {
+    font-size: 12px;
+    color: #475569;
+  }
   .sub-box {
     margin-top: 4px;
     padding: 14px;
@@ -366,7 +368,7 @@ tbody tr.wadai-applied-row > td {
     {% csrf_token %}
 
     <div class="form-stack">
-            <!-- 入社日 -->
+      <!-- 入社日 -->
       <div class="form-row-item">
         <label class="form-label" for="id_hire_date">入社日<span class="req-mark">*</span></label>
         <input class="form-control-base" type="date" id="id_hire_date" name="hire_date" value="{{ form.hire_date.value|date:'Y-m-d'|default:form.hire_date.value|default:'' }}" required>
@@ -489,6 +491,15 @@ tbody tr.wadai-applied-row > td {
       <div class="form-row-item">
         <label class="form-label" for="id_hourly_wage">時給</label>
         <input class="form-control-base" type="number" id="id_hourly_wage" name="hourly_wage" min="0" step="1" placeholder="例：1300">
+        {% if form.hourly_wage.errors %}<div class="field-err">{{ form.hourly_wage.errors|striptags }}</div>{% endif %}
+      </div>
+
+      <!-- 12. 通勤距離（往復km） -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_commute_km">通勤距離（往復km）</label>
+        <input class="form-control-base" type="number" id="id_commute_km" name="commute_km" min="0" step="0.1" value="{{ form.commute_km.value|default:'' }}" placeholder="例：12.5">
+        <div class="field-hint" id="commuteAllowanceHint">10円/km換算：日額 0 円（明示書の交通費計算に反映されます）</div>
+        {% if form.commute_km.errors %}<div class="field-err">{{ form.commute_km.errors|striptags }}</div>{% endif %}
       </div>
     </div>
 
@@ -605,16 +616,31 @@ tbody tr.wadai-applied-row > td {
     }
   }
 
+  function syncCommuteHint() {
+    var kmEl = document.getElementById("id_commute_km");
+    var hintEl = document.getElementById("commuteAllowanceHint");
+    if (!kmEl || !hintEl) return;
+    var km = parseFloat(kmEl.value);
+    var daily = Number.isFinite(km) && km > 0 ? Math.round(km * 10) : 0;
+    hintEl.textContent = "10円/km換算：日額 " + daily.toLocaleString() + " 円（明示書の交通費計算に反映されます）";
+  }
+
   document.addEventListener("DOMContentLoaded", function() {
     var clientSel = document.getElementById("id_client_company");
     if (clientSel && clientSel.tagName === "SELECT") {
       clientSel.classList.add("form-select-base");
     }
     syncPanels();
+    syncCommuteHint();
     var cEl = document.getElementById("id_commute_method");
     var nEl = document.getElementById("id_nationality");
+    var kmEl = document.getElementById("id_commute_km");
     if (cEl) cEl.addEventListener("change", syncPanels);
     if (nEl) nEl.addEventListener("change", syncPanels);
+    if (kmEl) {
+      kmEl.addEventListener("input", syncCommuteHint);
+      kmEl.addEventListener("change", syncCommuteHint);
+    }
   });
 })();
 </script>
@@ -666,11 +692,11 @@ tbody tr.wadai-applied-row > td {
 <script id="wadaiEmpPrefillScript">
 (function() {
   var empData = {
-    "hire_date": "{{ form.hire_date.value|date:'Y-m-d'|date:'Y-m-d'|default:''|escapejs }}",
+    "hire_date": "{{ form.hire_date.value|date:'Y-m-d'|default:''|escapejs }}",
     "employee_no": "{{ form.employee_no.value|default:''|escapejs }}",
     "name": "{{ form.name.value|default:''|escapejs }}",
     "furigana": "{{ form.furigana.value|default:''|escapejs }}",
-    "birth_date": "{{ form.birth_date.value|date:'Y-m-d'|date:'Y-m-d'|default:''|escapejs }}",
+    "birth_date": "{{ form.birth_date.value|date:'Y-m-d'|default:''|escapejs }}",
     "phone": "{{ form.phone.value|default:''|escapejs }}",
     "email": "{{ form.email.value|default:''|escapejs }}",
     "commute_method": "{{ form.commute_method.value|default:''|escapejs }}",
@@ -684,16 +710,17 @@ tbody tr.wadai-applied-row > td {
     "address": "{{ form.address.value|default:''|escapejs }}",
     "client_company": "{{ form.client_company.value|default:''|escapejs }}",
     "hourly_wage": "{{ form.hourly_wage.value|default:''|escapejs }}",
+    "commute_km": "{{ form.commute_km.value|default:''|escapejs }}",
     "residence_name_romaji": "{{ form.residence_name_romaji.value|default:''|escapejs }}",
     "residence_card_no": "{{ form.residence_card_no.value|default:''|escapejs }}",
     "residence_status": "{{ form.residence_status.value|default:''|escapejs }}",
-    "residence_expiry": "{{ form.residence_expiry.value|date:'Y-m-d'|date:'Y-m-d'|default:''|escapejs }}",
+    "residence_expiry": "{{ form.residence_expiry.value|date:'Y-m-d'|default:''|escapejs }}",
     "shaken_no": "{{ form.shaken_no.value|default:''|escapejs }}",
-    "shaken_expiry": "{{ form.shaken_expiry.value|date:'Y-m-d'|date:'Y-m-d'|default:''|escapejs }}",
+    "shaken_expiry": "{{ form.shaken_expiry.value|date:'Y-m-d'|default:''|escapejs }}",
     "jibaiseki_info": "{{ form.jibaiseki_info.value|default:''|escapejs }}",
-    "jibaiseki_expiry": "{{ form.jibaiseki_expiry.value|date:'Y-m-d'|date:'Y-m-d'|default:''|escapejs }}",
+    "jibaiseki_expiry": "{{ form.jibaiseki_expiry.value|date:'Y-m-d'|default:''|escapejs }}",
     "voluntary_insurance_info": "{{ form.voluntary_insurance_info.value|default:''|escapejs }}",
-    "voluntary_insurance_expiry": "{{ form.voluntary_insurance_expiry.value|date:'Y-m-d'|date:'Y-m-d'|default:''|escapejs }}"
+    "voluntary_insurance_expiry": "{{ form.voluntary_insurance_expiry.value|date:'Y-m-d'|default:''|escapejs }}"
   };
 
   function applyPrefill() {
@@ -949,138 +976,4 @@ button.burger img.wadai-all-logo-img,
     pointer-events: auto !important;
   }
 }
-</style>
-
-<style id="wadaiMobileLayoutFixStyle">
-@media (max-width: 820px) {
-  html, body { max-width: 100vw !important; overflow-x: hidden !important; }
-  .main-col, .main-content, .content, .container, .page-wrap, main {
-    margin-left: 0 !important;
-    padding-left: 12px !important;
-    padding-right: 12px !important;
-    width: 100% !important;
-    max-width: 100vw !important;
-    box-sizing: border-box !important;
-    transform: none !important;
-  }
-  aside.sidebar, #sidebar.sidebar, .sidebar {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    height: 100dvh !important;
-    width: min(82vw, 300px) !important;
-    max-width: 300px !important;
-    z-index: 1000 !important;
-    transform: translateX(-100%) !important;
-    transition: transform .2s ease !important;
-  }
-  aside.sidebar.open, aside.sidebar.is-open, aside.sidebar.show,
-  #sidebar.sidebar.open, #sidebar.sidebar.is-open, #sidebar.sidebar.show,
-  .sidebar.open, .sidebar.is-open, .sidebar.show {
-    transform: translateX(0) !important;
-    display: flex !important;
-    flex-direction: column !important;
-  }
-  .table-wrap, .table-responsive, [class*="table"] {
-    max-width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
-  }
-  table { width: 100% !important; max-width: 100% !important; }
-}
-</style>
-<style id="wadaiTableCellFixStyle">
-@media (max-width: 820px) {
-  .main-col, .main-content, .content, .container, .page-wrap, .layout, main {
-    margin-left: 0 !important;
-    padding-left: 12px !important;
-    padding-right: 12px !important;
-    width: 100% !important;
-    max-width: 100vw !important;
-    box-sizing: border-box !important;
-  }
-  .card, .panel, .box, .table-card, .section-card {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    box-sizing: border-box !important;
-    overflow: hidden;
-  }
-  .table-wrap, .table-responsive, .table-scroll, .card > div:has(table) {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
-  table {
-    width: max-content !important;
-    min-width: 100% !important;
-    border-collapse: collapse !important;
-  }
-  table th, table td {
-    white-space: nowrap !important;
-    word-break: normal !important;
-    overflow-wrap: normal !important;
-    padding-left: 10px !important;
-    padding-right: 10px !important;
-  }
-}
-</style>
-<script id="wadaiTopbarPageTitleScript">
-(function() {
-  function resolvePageName() {
-    var path = window.location.pathname || '';
-    var map = [
-      ['/hub/employees/', '従業員一覧'],
-      ['/hub/leaves/', '有給申請一覧'],
-      ['/hub/advances/', '前払い申請一覧'],
-      ['/hub/shakai-hoken/', '社会保険申請'],
-      ['/hub/koyo-hoken/', '雇用保険申請'],
-      ['/hub/clients/', '派遣先追加・編集'],
-      ['/hub/pin/', '暗証番号設定']
-    ];
-    for (var i = 0; i < map.length; i++) {
-      if (path.indexOf(map[i][0]) !== -1) return map[i][1];
-    }
-    var h1 = document.querySelector('h1');
-    if (h1 && h1.textContent.trim()) return h1.textContent.trim();
-    var rawTitle = (document.title || '').split('|')[0].split('-')[0].trim();
-    return rawTitle || '管理画面';
-  }
-  function applyTopbarTitle() {
-    var titleText = resolvePageName();
-    var existing = document.getElementById('wadaiTopPageBar');
-    if (!existing) {
-      var bar = document.createElement('div');
-      bar.id = 'wadaiTopPageBar';
-      bar.className = 'wadai-top-page-bar';
-      var span = document.createElement('span');
-      span.id = 'wadaiTopPageTitleText';
-      span.className = 'wadai-top-page-title';
-      span.textContent = titleText;
-      bar.appendChild(span);
-      var target = document.querySelector('.main-col, .main-content, .content, main') || document.body;
-      if (target && target.firstChild) {
-        target.insertBefore(bar, target.firstChild);
-      } else if (target) {
-        target.appendChild(bar);
-      }
-    } else {
-      var label = document.getElementById('wadaiTopPageTitleText');
-      if (label) label.textContent = titleText;
-    }
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyTopbarTitle);
-  } else {
-    applyTopbarTitle();
-  }
-})();
-</script>
-
-<style id="wadaiCleanTopBand">
-.wadai-top-page-bar, .wadai-top-bar, .top-page-bar, .page-subbar, .sub-topbar { display: none !important; }
-.main-col > .topbar + div:empty, .main-col > .topbar + section:empty { display: none !important; }
 </style>
