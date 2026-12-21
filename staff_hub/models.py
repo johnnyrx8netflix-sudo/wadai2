@@ -7,6 +7,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
 
+from staff_hub.services.conflict_date import resolve_personal_conflict_date
+
 
 def validate_advance_amount(value):
     if value is None or value < 5000 or value > 200000 or value % 5000 != 0:
@@ -57,6 +59,8 @@ class ClientCompany(models.Model):
     hourly_rate = models.CharField("派遣基本単価（時間単価等）", max_length=100, blank=True, default="")
     overtime_rate_rule = models.CharField("割増・交通費等の条件", max_length=200, blank=True, default="")
     billing_terms = models.CharField("締日・支払条件", max_length=150, blank=True, default="")
+    closing_day = models.CharField("締日", max_length=30, blank=True, default="末日")
+    payment_day = models.CharField("支払日", max_length=30, blank=True, default="翌月20日")
     contract_notes = models.TextField("契約特記事項・備考", blank=True, default="")
 
     def __str__(self):
@@ -87,6 +91,8 @@ class ClientDepartment(models.Model):
 
     conflict_date = models.CharField("事業所単位 抵触日", max_length=100, blank=True, default="")
     personal_conflict_date = models.CharField("個人単位 抵触日", max_length=100, blank=True, default="")
+    contract_start_date = models.DateField("個別契約期間（開始日）", null=True, blank=True)
+    contract_end_date = models.DateField("個別契約期間（終了日）", null=True, blank=True)
 
     shift_1_time = models.CharField("① 1直 就業時間", max_length=100, blank=True, default="")
     shift_2_time = models.CharField("② 2直 就業時間", max_length=100, blank=True, default="")
@@ -138,6 +144,10 @@ class Employee(models.Model):
         related_name="employees",
         verbose_name="配属部署・職種",
     )
+    personal_conflict_date = models.DateField("個人単位 抵触日", null=True, blank=True)
+    is_indefinite_employment = models.BooleanField("無期雇用派遣（抵触日対象外）", default=False)
+    is_age_60_plus = models.BooleanField("60歳以上（抵触日対象外）", default=False)
+    is_exempt_work = models.BooleanField("政令業務等（抵触日対象外）", default=False)
 
     birth_date = models.DateField("生年月日", null=True, blank=True)
     phone = models.CharField("電話番号", max_length=50, blank=True)
@@ -191,6 +201,87 @@ class Employee(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.employee_no})"
+
+    def save(self, *args, **kwargs):
+        prev_client_id = None
+        prev_dept_id = None
+        prev_dept_name = ""
+        is_create = self.pk is None
+
+        if not is_create:
+            prev = (
+                Employee.objects.filter(pk=self.pk)
+                .select_related("client_department")
+                .values("client_company_id", "client_department_id", "client_department__name")
+                .first()
+            )
+            if prev:
+                prev_client_id = prev["client_company_id"]
+                prev_dept_id = prev["client_department_id"]
+                prev_dept_name = prev["client_department__name"] or ""
+
+        new_client_id = self.client_company_id
+        new_dept_id = self.client_department_id
+        new_dept_name = self.client_department.name if self.client_department_id and self.client_department else ""
+
+        start_ref = (
+            self.client_department.contract_start_date
+            if (self.client_department_id and self.client_department and self.client_department.contract_start_date)
+            else self.hire_date
+        )
+
+        should_record_history = False
+        reason = "初回算定"
+
+        if is_create:
+            if new_client_id is not None or self.personal_conflict_date is None:
+                computed_date, reason = resolve_personal_conflict_date(
+                    start_date=start_ref,
+                    current_conflict_date=self.personal_conflict_date,
+                    previous_client_id=None,
+                    new_client_id=new_client_id,
+                    previous_org_unit="",
+                    new_org_unit=new_dept_name,
+                    is_indefinite_employment=self.is_indefinite_employment,
+                    is_age_60_plus=self.is_age_60_plus,
+                    is_exempt_work=self.is_exempt_work,
+                )
+                if self.personal_conflict_date is None or new_client_id is not None:
+                    self.personal_conflict_date = computed_date
+                should_record_history = new_client_id is not None
+        elif (prev_client_id, prev_dept_id) != (new_client_id, new_dept_id):
+            computed_date, reason = resolve_personal_conflict_date(
+                start_date=start_ref,
+                current_conflict_date=self.personal_conflict_date,
+                previous_client_id=prev_client_id,
+                new_client_id=new_client_id,
+                previous_org_unit=prev_dept_name,
+                new_org_unit=new_dept_name,
+                is_indefinite_employment=self.is_indefinite_employment,
+                is_age_60_plus=self.is_age_60_plus,
+                is_exempt_work=self.is_exempt_work,
+            )
+            self.personal_conflict_date = computed_date
+            should_record_history = True
+
+        super().save(*args, **kwargs)
+
+        if should_record_history:
+            end_ref = (
+                self.client_department.contract_end_date
+                if (self.client_department_id and self.client_department)
+                else None
+            )
+            EmployeeAssignmentHistory.objects.create(
+                employee=self,
+                client=self.client_company,
+                department=self.client_department,
+                org_unit=new_dept_name,
+                contract_start_date=start_ref,
+                contract_end_date=end_ref,
+                personal_conflict_date=self.personal_conflict_date,
+                reset_reason=reason,
+            )
 
     @property
     def commute_daily_allowance(self) -> int:
@@ -247,6 +338,44 @@ class Employee(models.Model):
         used = max(Decimal("0.0"), self.leave_used or Decimal("0.0"))
         rem = self.statutory_total_days() - used
         return max(Decimal("0.0"), rem).quantize(Decimal("0.1"))
+
+
+class EmployeeAssignmentHistory(models.Model):
+    employee = models.ForeignKey(
+        Employee,
+        on_delete=models.CASCADE,
+        related_name="assignment_histories",
+        verbose_name="従業員",
+    )
+    client = models.ForeignKey(
+        ClientCompany,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name="派遣先会社",
+    )
+    department = models.ForeignKey(
+        ClientDepartment,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name="配属部署",
+    )
+    org_unit = models.CharField("組織単位", max_length=150, blank=True, default="")
+    contract_start_date = models.DateField("個別契約開始日", null=True, blank=True)
+    contract_end_date = models.DateField("個別契約終了日", null=True, blank=True)
+    personal_conflict_date = models.DateField("個人単位 抵触日", null=True, blank=True)
+    reset_reason = models.CharField("判定理由", max_length=60, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = "配属・抵触日履歴"
+        verbose_name_plural = "配属・抵触日履歴"
+
+    def __str__(self):
+        client_name = self.client.name if self.client else "未配属"
+        return f"{self.employee.name} - {client_name} ({self.reset_reason})"
 
 
 class DocumentFile(models.Model):

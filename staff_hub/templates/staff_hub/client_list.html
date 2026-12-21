@@ -341,6 +341,7 @@
   #clientCompanyForm .company-slot input[type="tel"],
   #clientCompanyForm .company-slot input[type="url"],
   #clientCompanyForm .company-slot input[type="number"],
+  #clientCompanyForm .company-slot input[type="date"],
   #clientCompanyForm .company-slot select,
   #clientCompanyForm .company-slot textarea {
     width: 100% !important;
@@ -513,6 +514,12 @@
               <div class="dept-card-meta">
                 {% if dept.name and dept.job_description %}職種・業務：{{ dept.job_description }} / {% endif %}
                 指揮命令者：{{ dept.commander_name|default:"未設定" }}
+                {% if dept.contract_start_date or dept.contract_end_date %}
+                  / 個別契約：{{ dept.contract_start_date|default:"" }} 〜 {{ dept.contract_end_date|default:"" }}
+                {% endif %}
+                {% if dept.conflict_date %}
+                  / 抵触日：{{ dept.conflict_date }}
+                {% endif %}
               </div>
             </div>
             <button
@@ -525,6 +532,10 @@
               data-workplace-address="{{ dept.workplace_address|default:''|escape }}"
               data-client-manager-name="{{ dept.client_manager_name|default:''|escape }}"
               data-commander-name="{{ dept.commander_name|default:''|escape }}"
+              data-contract-start-date="{{ dept.contract_start_date|date:'Y-m-d'|default:'' }}"
+              data-contract-end-date="{{ dept.contract_end_date|date:'Y-m-d'|default:'' }}"
+              data-conflict-date="{{ dept.conflict_date|default:''|escape }}"
+              data-personal-conflict-date="{{ dept.personal_conflict_date|default:''|escape }}"
               data-shift-1-time="{{ dept.shift_1_time|default:''|escape }}"
               data-shift-2-time="{{ dept.shift_2_time|default:''|escape }}"
               data-shift-3-time="{{ dept.shift_3_time|default:''|escape }}"
@@ -574,6 +585,22 @@
               <div class="field-group">
                 <label for="dept_commander_name">指揮命令者</label>
                 <input type="text" id="dept_commander_name" name="commander_name">
+              </div>
+              <div class="field-group">
+                <label for="dept_contract_start_date">個別契約期間（開始日）</label>
+                <input type="date" id="dept_contract_start_date" name="contract_start_date">
+              </div>
+              <div class="field-group">
+                <label for="dept_contract_end_date">個別契約期間（終了日）</label>
+                <input type="date" id="dept_contract_end_date" name="contract_end_date">
+              </div>
+              <div class="field-group">
+                <label for="dept_conflict_date">事業所単位 抵触日</label>
+                <input type="text" id="dept_conflict_date" name="conflict_date" placeholder="例：2029-11-30">
+              </div>
+              <div class="field-group">
+                <label for="dept_personal_conflict_date">個人単位 抵触日（参考）</label>
+                <input type="text" id="dept_personal_conflict_date" name="personal_conflict_date" placeholder="例：2029-11-30">
               </div>
             </div>
 
@@ -810,7 +837,6 @@
   var cancelBtn = document.getElementById("cancelClientModalBtn");
   var newClientBtn = document.getElementById("openNewClientBtn");
 
-  // フォーム内の radio / checkbox をすべて黒色（#0f172a）に統一
   document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(function(inp) {
     inp.style.accentColor = "#0f172a";
   });
@@ -836,7 +862,7 @@
       if (t.indexOf("責任者") !== -1) return slots.manager;
       if (t.indexOf("指揮命令") !== -1) return slots.commander;
       if (t.indexOf("シフト") !== -1 || t.indexOf("休憩") !== -1 || t.indexOf("勤務時間") !== -1 || t.indexOf("就業日") !== -1) return slots.shifts;
-      if (t.indexOf("契約") !== -1 || t.indexOf("請求") !== -1 || t.indexOf("単価") !== -1 || t.indexOf("締") !== -1 || t.indexOf("支払") !== -1) return slots.contract;
+      if (t.indexOf("契約") !== -1 || t.indexOf("請求") !== -1 || t.indexOf("単価") !== -1 || t.indexOf("締") !== -1 || t.indexOf("支払") !== -1 || t.indexOf("抵触") !== -1) return slots.contract;
       return slots.company;
     }
 
@@ -887,15 +913,6 @@
       panes.forEach(function(p) { p.classList.toggle("is-active", p.getAttribute("data-pane") === target); });
     });
   });
-
-  var initialDeptTab = document.querySelector('.modal-tab-btn[data-tab="departments"]');
-  var initialDeptPane = document.querySelector('.modal-pane[data-pane="departments"]');
-  if (initialDeptTab && initialDeptPane) {
-    tabs.forEach(function(t) { t.classList.remove("is-active"); });
-    panes.forEach(function(p) { p.classList.remove("is-active"); });
-    initialDeptTab.classList.add("is-active");
-    initialDeptPane.classList.add("is-active");
-  }
 
   var shiftCards = Array.prototype.slice.call(document.querySelectorAll(".shift-card[data-shift-group]"));
 
@@ -968,17 +985,12 @@
       if (bNoon) bNoon.value = getCardRange(cardByGroup["1"], "break2");
       if (bEvening) bEvening.value = getCardRange(cardByGroup["1"], "break3");
     }
-    if (cardByGroup["2"] && s2) {
-      s2.value = getCardRange(cardByGroup["2"], "work");
-    }
-    if (cardByGroup["3"] && s3) {
-      s3.value = getCardRange(cardByGroup["3"], "work");
-    }
+    if (cardByGroup["2"] && s2) s2.value = getCardRange(cardByGroup["2"], "work");
+    if (cardByGroup["3"] && s3) s3.value = getCardRange(cardByGroup["3"], "work");
   }
 
   function extractRanges(text) {
-    var matches = (text || "").match(/\d{1,2}[:：]\d{2}\s*[-〜~]\s*\d{1,2}[:：]\d{2}/g);
-    return matches || [];
+    return (text || "").match(/\d{1,2}[:：]\d{2}\s*[-〜~]\s*\d{1,2}[:：]\d{2}/g) || [];
   }
 
   function loadHiddenIntoShiftCards() {
@@ -1177,6 +1189,10 @@
     document.getElementById("dept_workplace_address").value = btn.getAttribute("data-workplace-address") || "";
     document.getElementById("dept_client_manager_name").value = btn.getAttribute("data-client-manager-name") || "";
     document.getElementById("dept_commander_name").value = btn.getAttribute("data-commander-name") || "";
+    document.getElementById("dept_contract_start_date").value = btn.getAttribute("data-contract-start-date") || "";
+    document.getElementById("dept_contract_end_date").value = btn.getAttribute("data-contract-end-date") || "";
+    document.getElementById("dept_conflict_date").value = btn.getAttribute("data-conflict-date") || "";
+    document.getElementById("dept_personal_conflict_date").value = btn.getAttribute("data-personal-conflict-date") || "";
     document.getElementById("dept_shift_1_time").value = btn.getAttribute("data-shift-1-time") || "";
     document.getElementById("dept_shift_2_time").value = btn.getAttribute("data-shift-2-time") || "";
     document.getElementById("dept_shift_3_time").value = btn.getAttribute("data-shift-3-time") || "";

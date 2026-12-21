@@ -33,6 +33,11 @@ try:
 except ImportError:
     ClientDepartment = None
 
+try:
+    from .models import EmployeeAssignmentHistory
+except ImportError:
+    EmployeeAssignmentHistory = None
+
 
 def is_owner_admin(user):
     return user.is_authenticated and user.is_superuser
@@ -49,6 +54,24 @@ def _resolve_dept(emp):
     if ClientDepartment is not None and hasattr(emp, "client_department"):
         return emp.client_department
     return None
+
+
+def _parse_date_or_none(raw):
+    val = (raw or "").strip()
+    if not val:
+        return None
+    try:
+        return date.fromisoformat(val)
+    except ValueError:
+        return None
+
+
+def _format_period(start_date, end_date):
+    s = start_date.isoformat() if hasattr(start_date, "isoformat") else str(start_date or "").strip()
+    e = end_date.isoformat() if hasattr(end_date, "isoformat") else str(end_date or "").strip()
+    if s or e:
+        return f"{s} \u301c {e}".strip(" \u301c")
+    return ""
 
 
 @login_required
@@ -155,12 +178,18 @@ def employee_detail(request, pk):
         if getattr(item, "pay_date", None)
     ]
     booked_advance_dates_json = json.dumps(_booked_advance_dates)
+    histories = (
+        emp.assignment_histories.select_related("client", "department")[:20]
+        if EmployeeAssignmentHistory is not None and hasattr(emp, "assignment_histories")
+        else []
+    )
     return render(
         request,
         "staff_hub/employee_detail.html",
         {
             "emp": emp,
             "dept": _resolve_dept(emp),
+            "histories": histories,
             "total_leave_days": emp.statutory_total_days(),
             "remaining_leave_days": emp.remaining_leave_days,
             "doc_form": doc_form,
@@ -292,6 +321,10 @@ def client_department_create(request, client_pk):
         workplace_address=(request.POST.get("workplace_address") or "").strip(),
         client_manager_name=(request.POST.get("client_manager_name") or "").strip(),
         commander_name=(request.POST.get("commander_name") or "").strip(),
+        conflict_date=(request.POST.get("conflict_date") or "").strip(),
+        personal_conflict_date=(request.POST.get("personal_conflict_date") or "").strip(),
+        contract_start_date=_parse_date_or_none(request.POST.get("contract_start_date")),
+        contract_end_date=_parse_date_or_none(request.POST.get("contract_end_date")),
         shift_1_time=(request.POST.get("shift_1_time") or "").strip(),
         shift_2_time=(request.POST.get("shift_2_time") or "").strip(),
         shift_3_time=(request.POST.get("shift_3_time") or "").strip(),
@@ -324,6 +357,14 @@ def client_department_update(request, client_pk, dept_pk):
     dept.workplace_address = (request.POST.get("workplace_address") or "").strip()
     dept.client_manager_name = (request.POST.get("client_manager_name") or "").strip()
     dept.commander_name = (request.POST.get("commander_name") or "").strip()
+    if "conflict_date" in request.POST:
+        dept.conflict_date = (request.POST.get("conflict_date") or "").strip()
+    if "personal_conflict_date" in request.POST:
+        dept.personal_conflict_date = (request.POST.get("personal_conflict_date") or "").strip()
+    if "contract_start_date" in request.POST:
+        dept.contract_start_date = _parse_date_or_none(request.POST.get("contract_start_date"))
+    if "contract_end_date" in request.POST:
+        dept.contract_end_date = _parse_date_or_none(request.POST.get("contract_end_date"))
     dept.shift_1_time = (request.POST.get("shift_1_time") or "").strip()
     dept.shift_2_time = (request.POST.get("shift_2_time") or "").strip()
     dept.shift_3_time = (request.POST.get("shift_3_time") or "").strip()
@@ -548,30 +589,43 @@ def employee_working_conditions(request, pk):
     start_date_str = request.session.get(f"start_date_{emp.pk}", "")
     end_date_str = request.session.get(f"end_date_{emp.pk}", "")
 
-    if start_date_str or end_date_str:
-        period_str = f"{start_date_str} \u301c {end_date_str}".strip(" \u301c")
-    else:
-        period_str = ""
+    period_str = _format_period(start_date_str, end_date_str)
+    dept_period_str = ""
+    if dept is not None:
+        dept_period_str = _format_period(
+            getattr(dept, "contract_start_date", None),
+            getattr(dept, "contract_end_date", None),
+        )
 
     contract_type_label = "新規入社" if contract_type == "new" else "契約の更新"
 
     commute_km = getattr(emp, "commute_km", None) or getattr(client, "commute_km", None) or 10
+    commute_total = int((Decimal(str(commute_km)) * Decimal("10") * Decimal("21")).quantize(Decimal("1")))
     base_wage = int(getattr(emp, "hourly_wage", 0) or 1500)
     ot_rate = round(base_wage * 1.25)
     hol_rate = round(base_wage * 1.35)
-    night_rate = round(base_wage * 1.25)
+    night_rate = round(base_wage * 0.25)
+
+    histories = (
+        emp.assignment_histories.select_related("client", "department")[:20]
+        if EmployeeAssignmentHistory is not None and hasattr(emp, "assignment_histories")
+        else []
+    )
 
     ctx = {
         "emp": emp,
         "client": client,
         "dept": dept,
+        "histories": histories,
         "contract_type": contract_type,
         "contract_type_label": contract_type_label,
         "hire_date_str": hire_date_str,
         "start_date_str": start_date_str,
         "end_date_str": end_date_str,
         "period_str": period_str,
+        "dept_period_str": dept_period_str,
         "commute_km": commute_km,
+        "commute_total": commute_total,
         "base_wage": base_wage,
         "ot_rate": ot_rate,
         "hol_rate": hol_rate,
