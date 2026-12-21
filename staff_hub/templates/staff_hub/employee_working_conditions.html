@@ -190,7 +190,62 @@
         print-color-adjust: exact;
       }
     }
-  </style>
+  
+/* A4_SINGLE_PAGE_FIT */
+@page { size: A4 portrait; margin: 3mm; }
+.section-ja .sheet {
+  padding: 3.5mm 4.5mm !important;
+  margin-bottom: 8px !important;
+}
+.section-ja .doc-title {
+  font-size: 13px !important;
+  margin: 0 0 3px !important;
+}
+.section-ja .top-bar {
+  font-size: 7.4px !important;
+  padding: 2px 6px !important;
+}
+.section-ja table.form th,
+.section-ja table.form td {
+  font-size: 6.85px !important;
+  line-height: 1.14 !important;
+  padding: 1.3px 3px !important;
+}
+.section-ja .note-sm {
+  font-size: 6.1px !important;
+  line-height: 1.1 !important;
+}
+.section-ja .commute-controls {
+  margin-top: 2px !important;
+  padding: 2px 4px !important;
+  gap: 4px !important;
+  font-size: 6.5px !important;
+}
+.section-ja .commute-controls input.m-in {
+  width: 46px !important;
+  font-size: 6.7px !important;
+  padding: 0 3px !important;
+}
+.section-ja .sign-area {
+  margin-top: 4px !important;
+  padding: 3px 6px !important;
+  font-size: 7.2px !important;
+}
+.section-ja .footer-note {
+  font-size: 6.8px !important;
+  margin-bottom: 1px !important;
+}
+@media print {
+  .section-ja .sheet {
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: scale(0.95);
+    transform-origin: top center;
+  }
+}
+
+</style>
 </head>
 <body class="lang-ja">
   <div class="toolbar">
