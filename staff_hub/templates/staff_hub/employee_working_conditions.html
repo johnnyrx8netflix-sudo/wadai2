@@ -18,20 +18,20 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 14px 10px 32px;
+      padding: 12px 8px 28px;
       background: #e2e8f0;
       color: var(--ink);
       font-family: "Yu Gothic UI", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
       font-size: 9px;
-      line-height: 1.3;
+      line-height: 1.28;
     }
     .toolbar {
       max-width: 210mm;
-      margin: 0 auto 12px;
+      margin: 0 auto 10px;
       background: #fff;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -59,20 +59,21 @@
     .sheet {
       width: 210mm;
       max-width: 100%;
-      margin: 0 auto 14px;
+      margin: 0 auto 12px;
       background: #fff;
-      padding: 5mm 6mm;
+      padding: 4.5mm 5mm;
       border: 1px solid #cbd5e1;
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.1);
+      overflow: hidden;
     }
     .page-break { page-break-before: always; break-before: page; }
 
     .doc-title {
       text-align: center;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       text-decoration: underline;
-      margin: 0 0 6px;
+      margin: 0 0 5px;
       letter-spacing: 0.08em;
     }
     .top-bar {
@@ -81,8 +82,8 @@
       align-items: center;
       border: 1.2px solid var(--line);
       border-bottom: none;
-      padding: 3.5px 8px;
-      font-size: 9px;
+      padding: 3px 7px;
+      font-size: 8.8px;
       background: #fff;
     }
     table.form {
@@ -92,35 +93,35 @@
     }
     table.form th, table.form td {
       border: 1px solid var(--line);
-      padding: 2.8px 5px;
+      padding: 2.3px 4.5px;
       vertical-align: middle;
-      font-size: 8.3px;
-      line-height: 1.28;
+      font-size: 8.1px;
+      line-height: 1.24;
+      overflow-wrap: anywhere;
       word-break: break-word;
     }
     table.form th.v-grp {
-      width: 24px;
+      width: 22px;
       text-align: center;
       font-weight: 800;
-      font-size: 9px;
+      font-size: 8.8px;
       background: var(--bg-soft);
       padding: 2px;
       writing-mode: vertical-rl;
-      letter-spacing: 0.28em;
+      letter-spacing: 0.25em;
     }
     table.form th.lbl {
-      width: 19%;
+      width: 18%;
       background: var(--bg-soft);
       font-weight: 700;
       text-align: left;
     }
     .bg-y { background: var(--bg-yellow) !important; }
     .bg-c { background: var(--bg-cyan) !important; }
-    .note-sm { font-size: 7.4px; color: #334155; }
-    .radio { font-weight: 800; }
+    .note-sm { font-size: 7.2px; color: #334155; }
     .picked { font-weight: 900; text-decoration: underline; }
-    .inline-gap { display: inline-block; min-width: 56px; border-bottom: 1px solid #334155; }
-    .tel-cell { width: 18%; text-align: left; white-space: nowrap; }
+    .inline-gap { display: inline-block; min-width: 52px; border-bottom: 1px solid #334155; }
+    .tel-cell { width: 19%; text-align: left; white-space: nowrap; }
     .commute-sum {
       display: inline-block;
       margin-left: 4px;
@@ -129,17 +130,17 @@
       background: #ffffff;
       border: 1px solid #0284c7;
       color: #0f172a;
-      font-size: 8.8px;
+      font-size: 8.6px;
       font-weight: 800;
     }
     .sign-area {
       display: grid;
       grid-template-columns: 1.35fr 1fr;
       gap: 10px;
-      margin-top: 8px;
-      padding: 7px 10px;
+      margin-top: 6px;
+      padding: 6px 9px;
       border: 1.2px solid var(--line);
-      font-size: 8.9px;
+      font-size: 8.6px;
       background: #fff;
     }
     .sign-right {
@@ -147,48 +148,28 @@
       align-items: center;
       justify-content: space-between;
       border-left: 1px dashed #64748b;
-      padding-left: 12px;
-      font-size: 10px;
+      padding-left: 10px;
+      font-size: 9.6px;
     }
     .stamp {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 19px;
-      height: 19px;
+      width: 18px;
+      height: 18px;
       border: 1.2px solid var(--line);
       border-radius: 50%;
-      font-size: 8px;
+      font-size: 7.8px;
       margin-left: 6px;
     }
     .footer-note {
       text-align: right;
-      font-size: 8px;
-      margin: 4px 0 2px;
+      font-size: 7.8px;
+      margin: 3px 0 2px;
     }
 
-    /* COMMUTE_MANUAL_INPUT */
-    .commute-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      margin-top: 4px;
-      padding: 4px 6px;
-      background: #f8fafc;
-      border: 1px dashed #64748b;
-      border-radius: 4px;
-      font-size: 7.7px;
-    }
-    .commute-controls input.m-in {
-      width: 58px;
-      border: 1px solid #475569;
-      border-radius: 3px;
-      padding: 1px 4px;
-      font-size: 7.9px;
-      text-align: right;
-      background: #fff;
-    }
+    /* 手入力枠は撤去 */
+    .commute-controls { display: none !important; }
 
     body.lang-ja .section-pt, body.lang-ja .section-en { display: none !important; }
     body.lang-pt .section-ja, body.lang-pt .section-en { display: none !important; }
@@ -196,16 +177,22 @@
 
     @page { size: A4 portrait; margin: 3mm; }
     @media print {
-      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      html, body {
+        width: 204mm !important;
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+      }
       .toolbar, .commute-controls { display: none !important; }
       .section-ja .sheet {
-        width: 100% !important;
-        max-width: 100% !important;
+        width: 204mm !important;
+        max-width: 204mm !important;
         padding: 0 !important;
         margin: 0 !important;
         border: none !important;
         box-shadow: none !important;
-        zoom: 1;
+        zoom: 0.76;
       }
       .section-ja .page-break {
         page-break-before: auto !important;
@@ -366,13 +353,13 @@
         <tr>
           <th class="v-grp" rowspan="8">賃金等</th>
           <th class="lbl" rowspan="3">被保険者資格取得届</th>
-          <td colspan="3">健康保険 <span class="picked">◎ 有</span>／○ 手続中／○ 無（理由：<span class="bg-c inline-gap" style="min-width:140px;"></span>）</td>
+          <td colspan="3">健康保険 <span class="picked">◎ 有</span>／○ 手続中／○ 無（理由：<span class="bg-c inline-gap" style="min-width:120px;"></span>）</td>
         </tr>
         <tr>
-          <td colspan="3">厚生年金 <span class="picked">◎ 有</span>／○ 手続中／○ 無（理由：<span class="bg-c inline-gap" style="min-width:140px;"></span>）</td>
+          <td colspan="3">厚生年金 <span class="picked">◎ 有</span>／○ 手続中／○ 無（理由：<span class="bg-c inline-gap" style="min-width:120px;"></span>）</td>
         </tr>
         <tr>
-          <td colspan="3">雇用保険 ○ 有／○ 手続中／○ 無（理由：<span class="bg-c inline-gap" style="min-width:140px;"></span>）</td>
+          <td colspan="3">雇用保険 ○ 有／○ 手続中／○ 無（理由：<span class="bg-c inline-gap" style="min-width:120px;"></span>）</td>
         </tr>
         <tr>
           <th class="lbl">時間内勤務</th>
@@ -397,14 +384,10 @@
               車：<span id="rateDisp">10</span>円/km × 往復 <span id="kmDist">{{ emp.commute_km|default:commute_km|default:0 }}</span>km × 実働 <span id="daysDisp">21</span>日
               <span class="commute-sum">合計：<span id="transTotal">0</span> 円</span>
             </span>
-            <div class="commute-controls">
-              <span>手入力：</span>
-              <label>往復km <input id="kmInput" class="m-in" type="number" step="0.1" min="0" value="{{ emp.commute_km|default:commute_km|default:0 }}" oninput="syncManualCommute(false)"></label>
-              <label>単価(円/km) <input id="rateInput" class="m-in" type="number" step="1" min="0" value="10" oninput="syncManualCommute(false)"></label>
-              <label>実働日 <input id="workDays" class="m-in" type="number" step="1" min="0" value="21" oninput="syncManualCommute(false)"></label>
-              <label>上書き(円) <input id="transOverride" class="m-in" type="number" step="1" min="0" placeholder="自動" oninput="syncManualCommute(true)"></label>
-              <button type="button" class="btn" style="padding:2px 6px;font-size:7.3px;" onclick="resetAutoCommute()">自動計算に戻す</button>
-            </div>
+            <input id="kmInput" type="hidden" value="{{ emp.commute_km|default:commute_km|default:0 }}">
+            <input id="rateInput" type="hidden" value="10">
+            <input id="workDays" type="hidden" value="21">
+            <input id="transOverride" type="hidden" value="">
             <div style="margin-top:3px;">
               <span class="bg-y">昇給：○ 無／<span class="picked">◎ 有</span> 賞与：<span class="picked">◎ 無</span>／○ 有 退職手当：<span class="picked">◎ 無</span>／○ 有</span>
               ／ 締日：末日 ／ 支払日：翌月20日 <span class="bg-c">指定口座振込</span>
