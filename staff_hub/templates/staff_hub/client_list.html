@@ -30,17 +30,17 @@
     gap: 6px;
     padding: 9px 16px;
     border-radius: 8px;
-    border: 1px solid #1d4ed8;
-    background: #2563eb;
-    color: #fff;
+    border: 1px solid #1d4ed8 !important;
+    background: #2563eb !important;
+    color: #fff !important;
     font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
     text-decoration: none;
   }
   .btn-primary:hover {
-    background: #1d4ed8;
-    border-color: #1e40af;
+    background: #1d4ed8 !important;
+    border-color: #1e40af !important;
   }
   .btn-secondary {
     display: inline-flex;
@@ -813,7 +813,7 @@
               <span class="time-range-label">休憩②</span>
               <input type="time" class="time-input" id="company_break2_start" step="60">
               <span class="time-range-sep">〜</span>
-                <input type="time" class="time-input" id="company_break2_end" step="60">
+              <input type="time" class="time-input" id="company_break2_end" step="60">
               <button type="button" class="time-clear-btn" data-company-clear="break2">クリア</button>
             </div>
             <div class="time-range-row">
@@ -937,37 +937,104 @@
     lbl.textContent = "事業所単位の抵触日";
   });
 
-  // 郵便番号 → 住所自動入力（zipcloud）
+  // 郵便番号 → 住所自動入力（zipcloud / 新規派遣先・編集両対応）
   (function() {
     var form = document.getElementById("clientCompanyForm");
     if (!form) return;
-    var zipInput = form.querySelector('input[name*="postal"], input[name*="zip"], #id_postal_code');
-    var addrInput = form.querySelector('input[name="address"], textarea[name="address"], #id_address');
+
+    function findZipInput() {
+      return (
+        form.querySelector('input[name*="postal"], input[name*="zip"], input[name*="postcode"]') ||
+        form.querySelector('input[id*="postal"], input[id*="zip"], input[id*="postcode"]') ||
+        Array.prototype.slice.call(form.querySelectorAll("label")).reduce(function(found, el) {
+          if (found) return found;
+          if (/郵便|〒/.test(el.textContent || "")) {
+            var forId = el.getAttribute("for");
+            if (forId) return form.querySelector("#" + CSS.escape(forId));
+            return el.parentElement ? el.parentElement.querySelector("input") : null;
+          }
+          return null;
+        }, null)
+      );
+    }
+
+    function findAddressInput() {
+      return (
+        form.querySelector('input[name="address"], textarea[name="address"]') ||
+        form.querySelector('input[name*="address"], textarea[name*="address"]') ||
+        form.querySelector('input[id*="address"], textarea[id*="address"]') ||
+        Array.prototype.slice.call(form.querySelectorAll("label")).reduce(function(found, el) {
+          if (found) return found;
+          if (/住所|所在地/.test(el.textContent || "")) {
+            var forId = el.getAttribute("for");
+            if (forId) return form.querySelector("#" + CSS.escape(forId));
+            return el.parentElement ? el.parentElement.querySelector("input, textarea") : null;
+          }
+          return null;
+        }, null)
+      );
+    }
+
+    var zipInput = findZipInput();
+    var addrInput = findAddressInput();
     if (!zipInput || !addrInput) return;
 
-    async function lookupZip() {
+    var statusEl = document.createElement("div");
+    statusEl.style.cssText = "font-size:12px;color:#475569;margin-top:4px;";
+    zipInput.insertAdjacentElement("afterend", statusEl);
+
+    var searchBtn = document.createElement("button");
+    searchBtn.type = "button";
+    searchBtn.textContent = "住所検索";
+    searchBtn.className = "btn-secondary";
+    searchBtn.style.cssText = "margin-top:6px;padding:6px 10px;font-size:12px;width:fit-content;";
+    statusEl.insertAdjacentElement("afterend", searchBtn);
+
+    var lastFetchedZip = "";
+
+    async function lookupZip(force) {
       var zip = (zipInput.value || "").replace(/[^0-9]/g, "");
-      if (zip.length !== 7) return;
+      if (zip.length !== 7) {
+        statusEl.textContent = zip.length > 0 ? "郵便番号は7桁で入力してください。" : "";
+        return;
+      }
+      if (!force && zip === lastFetchedZip) return;
+
+      statusEl.textContent = "住所を検索中...";
       try {
         var res = await fetch("https://zipcloud.ibsnet.co.jp/api/search?zipcode=" + encodeURIComponent(zip));
         var data = await res.json();
-        if (data.status !== 200 || !data.results || !data.results.length) return;
+        if (data.status !== 200 || !data.results || !data.results.length) {
+          statusEl.textContent = data.message || "該当する住所が見つかりませんでした。";
+          return;
+        }
         var r = data.results[0];
         var baseAddr = (r.address1 || "") + (r.address2 || "") + (r.address3 || "");
         var cur = (addrInput.value || "").trim();
+
         if (!cur || cur.indexOf(r.address1 || "") === 0) {
           addrInput.value = baseAddr;
-        } else {
+        } else if (cur.indexOf(baseAddr) === -1) {
           addrInput.value = baseAddr + cur;
         }
+        addrInput.dispatchEvent(new Event("input", { bubbles: true }));
         addrInput.dispatchEvent(new Event("change", { bubbles: true }));
-      } catch (e) {}
+        lastFetchedZip = zip;
+        statusEl.textContent = data.results.length > 1
+          ? "候補が複数あります（1件目を反映）。番地・建物名を確認してください。"
+          : "住所を自動入力しました。";
+      } catch (e) {
+        statusEl.textContent = "住所検索に失敗しました。手入力してください。";
+      }
     }
 
+    searchBtn.addEventListener("click", function() { lookupZip(true); });
     zipInput.addEventListener("input", function() {
-      if ((zipInput.value || "").replace(/[^0-9]/g, "").length === 7) lookupZip();
+      var zip = (zipInput.value || "").replace(/[^0-9]/g, "");
+      if (zip.length === 7) lookupZip(false);
     });
-    zipInput.addEventListener("change", lookupZip);
+    zipInput.addEventListener("change", function() { lookupZip(true); });
+    zipInput.addEventListener("blur", function() { lookupZip(true); });
   })();
 
   initCalendars(document);
