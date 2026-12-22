@@ -642,3 +642,45 @@ def employee_working_conditions(request, pk):
         "night_rate": night_rate,
     }
     return render(request, "staff_hub/employee_working_conditions.html", ctx)
+def _build_contract_context(request, emp):
+    client = getattr(emp, "client_company", None)
+    dept = getattr(emp, "department", None) or getattr(emp, "client_department", None)
+
+    hire_date_str = request.POST.get("hire_date") or ""
+    start_date_str = request.POST.get("start_date") or ""
+    end_date_str = request.POST.get("end_date") or ""
+    contract_type = request.POST.get("contract_type") or "new"
+
+    if start_date_str and end_date_str:
+        period_str = f"{start_date_str} ～ {end_date_str}"
+    elif start_date_str:
+        period_str = f"{start_date_str} ～"
+    else:
+        period_str = ""
+
+    base_wage = int(getattr(emp, "hourly_wage", 0) or 0)
+    ot_rate = round(base_wage * 1.25) if base_wage else 0
+    hol_rate = round(base_wage * 1.35) if base_wage else 0
+    night_rate = round(base_wage * 0.25) if base_wage else 0
+    commute_km = getattr(emp, "commute_km", 0) or 0
+
+    return {
+        "emp": emp,
+        "client": client,
+        "dept": dept,
+        "contract_type": contract_type,
+        "hire_date_str": hire_date_str,
+        "period_str": period_str,
+        "dept_period_str": period_str,
+        "base_wage": base_wage,
+        "ot_rate": ot_rate,
+        "hol_rate": hol_rate,
+        "night_rate": night_rate,
+        "commute_km": commute_km,
+    }
+
+
+def employee_dispatch_contract(request, pk):
+    emp = get_object_or_404(Employee, pk=pk)
+    ctx = _build_contract_context(request, emp)
+    return render(request, "staff_hub/employee_dispatch_contract.html", ctx)
