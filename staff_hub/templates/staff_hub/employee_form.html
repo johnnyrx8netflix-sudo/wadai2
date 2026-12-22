@@ -792,14 +792,26 @@ tbody tr.wadai-applied-row > td {
     return d.slice(0, 3) + "-" + d.slice(3);
   }
 
+  function findField(ids, names) {
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el) return el;
+    }
+    for (var j = 0; j < names.length; j++) {
+      var nEl = document.querySelector('[name="' + names[j] + '"]');
+      if (nEl) return nEl;
+    }
+    return null;
+  }
+
   var lastSearchedZip = "";
   var zipTimer = null;
 
   function lookupAddressByZip(zip7, force) {
-    var addrEl = document.getElementById("id_address");
+    var addrEl = findField(["id_address", "address"], ["address"]);
     var hintEl = document.getElementById("postalLookupHint");
     if (!addrEl || zip7.length !== 7) return;
-    if (!force && zip7 === lastSearchedZip) return;
+    if (!force && zip7 === lastSearchedZip && (addrEl.value || "").trim() !== "") return;
     lastSearchedZip = zip7;
 
     if (hintEl) hintEl.textContent = "住所を検索中...";
@@ -823,54 +835,67 @@ tbody tr.wadai-applied-row > td {
         if (hintEl) hintEl.textContent = "住所を自動入力しました（番地・建物名を追加してください）。";
       })
       .catch(function() {
-        if (hintEl) hintEl.textContent = "自動検索に失敗しました。住所を手入力してください。";
+        if (hintEl) hintEl.textContent = "自動検索に失敗しました（通信/CSPを確認してください）。";
       });
   }
 
-  function bindAutoFields() {
-    var phoneEl = document.getElementById("id_phone");
-    var postalEl = document.getElementById("id_postal_code");
+  function syncAllOnce(fromBlur) {
+    var phoneEl = findField(["id_phone", "phone"], ["phone", "mobile", "tel"]);
+    var postalEl = findField(["id_postal_code", "postal_code", "zip_code"], ["postal_code", "zip_code", "zip"]);
+    var addrEl = findField(["id_address", "address"], ["address"]);
 
-    if (phoneEl && !phoneEl.dataset.wadaiPhoneBound) {
-      phoneEl.dataset.wadaiPhoneBound = "1";
-      var syncPhone = function() {
-        var formatted = formatPhone(phoneEl.value);
-        if (phoneEl.value !== formatted) phoneEl.value = formatted;
-      };
-      phoneEl.addEventListener("input", syncPhone);
-      phoneEl.addEventListener("change", syncPhone);
-      phoneEl.addEventListener("blur", syncPhone);
-      if (phoneEl.value) syncPhone();
+    if (phoneEl) {
+      var pFmt = formatPhone(phoneEl.value);
+      if (phoneEl.value !== pFmt) phoneEl.value = pFmt;
+      if (!phoneEl.dataset.wadaiPhoneBound) {
+        phoneEl.dataset.wadaiPhoneBound = "1";
+        ["input", "change", "blur", "paste"].forEach(function(ev) {
+          phoneEl.addEventListener(ev, function() {
+            setTimeout(function() {
+              var v = formatPhone(phoneEl.value);
+              if (phoneEl.value !== v) phoneEl.value = v;
+            }, 0);
+          });
+        });
+      }
     }
 
-    if (postalEl && !postalEl.dataset.wadaiPostalBound) {
-      postalEl.dataset.wadaiPostalBound = "1";
-      var syncPostal = function(fromBlur) {
-        var formatted = formatPostal(postalEl.value);
-        if (postalEl.value !== formatted) postalEl.value = formatted;
-        var digits = toHalfDigits(formatted);
-        clearTimeout(zipTimer);
-        if (digits.length === 7) {
-          if (fromBlur) {
-            lookupAddressByZip(digits, false);
-          } else {
-            zipTimer = setTimeout(function() { lookupAddressByZip(digits, false); }, 250);
-          }
-        }
-      };
-      postalEl.addEventListener("input", function() { syncPostal(false); });
-      postalEl.addEventListener("change", function() { syncPostal(true); });
-      postalEl.addEventListener("blur", function() { syncPostal(true); });
-      if (postalEl.value) syncPostal(false);
+    if (postalEl) {
+      var zFmt = formatPostal(postalEl.value);
+      if (postalEl.value !== zFmt) postalEl.value = zFmt;
+      var digits = toHalfDigits(zFmt);
+      if (digits.length === 7 && (!(addrEl && addrEl.value) || fromBlur)) {
+        lookupAddressByZip(digits, false);
+      }
+      if (!postalEl.dataset.wadaiPostalBound) {
+        postalEl.dataset.wadaiPostalBound = "1";
+        ["input", "change", "blur", "paste"].forEach(function(ev) {
+          postalEl.addEventListener(ev, function(e) {
+            var isBlur = e.type === "blur" || e.type === "change";
+            setTimeout(function() {
+              var v = formatPostal(postalEl.value);
+              if (postalEl.value !== v) postalEl.value = v;
+              var d = toHalfDigits(v);
+              clearTimeout(zipTimer);
+              if (d.length === 7) {
+                if (isBlur) lookupAddressByZip(d, false);
+                else zipTimer = setTimeout(function() { lookupAddressByZip(d, false); }, 200);
+              }
+            }, 0);
+          });
+        });
+      }
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bindAutoFields);
-  } else {
-    bindAutoFields();
-  }
-  setTimeout(bindAutoFields, 300);
+  syncAllOnce(false);
+  var ticks = 0;
+  var timer = setInterval(function() {
+    syncAllOnce(false);
+    ticks++;
+    if (ticks >= 15) clearInterval(timer);
+  }, 250);
+  window.addEventListener("pageshow", function() { syncAllOnce(false); });
 })();
 </script>
 
