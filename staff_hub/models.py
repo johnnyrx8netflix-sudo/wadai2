@@ -5,7 +5,6 @@ from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.utils import timezone
 
 from staff_hub.services.conflict_date import resolve_personal_conflict_date
 
@@ -16,52 +15,42 @@ def validate_advance_amount(value):
 
 
 class ClientCompany(models.Model):
-    name = models.CharField("派遣先会社名", max_length=200)
-    address = models.CharField("所在地", max_length=255, blank=True)
-    contact_name = models.CharField("担当者", max_length=100, blank=True)
-    phone = models.CharField("電話番号", max_length=50, blank=True)
-    memo = models.TextField("メモ", blank=True)
+    # 1. 派遣先事業所
+    name = models.CharField("派遣先事業所 名称", max_length=200)
+    postal_code = models.CharField("郵便番号", max_length=10, blank=True, default="")
+    address = models.CharField("派遣先事業所 所在地", max_length=255, blank=True, default="")
+    phone = models.CharField("派遣先事業所 電話", max_length=50, blank=True, default="")
+
+    # 15. 支払い方法 / 計算単位
+    payment_terms = models.CharField("支払い方法", max_length=255, blank=True, default="")
+    billing_unit_minutes = models.PositiveSmallIntegerField("計算単位（分）", default=30)
+
+    # 16. 派遣先責任者（会社共通フォールバック）
+    client_manager_dept = models.CharField("派遣先責任者 部署", max_length=120, blank=True, default="")
+    client_manager_role = models.CharField("派遣先責任者 役職", max_length=120, blank=True, default="")
+    client_manager_name = models.CharField("派遣先責任者 氏名", max_length=120, blank=True, default="")
+    client_manager_tel = models.CharField("派遣先責任者 電話", max_length=50, blank=True, default="")
+
+    # 17. 派遣元責任者
+    recruiter_manager_dept = models.CharField("派遣元責任者 部署", max_length=120, blank=True, default="")
+    recruiter_manager_role = models.CharField("派遣元責任者 役職", max_length=120, blank=True, default="")
+    recruiter_manager_name = models.CharField("派遣元責任者 氏名", max_length=120, blank=True, default="")
+    recruiter_manager_tel = models.CharField("派遣元責任者 電話", max_length=50, blank=True, default="")
+
+    # 苦情の申出先
+    complaint_client_dept = models.CharField("苦情申出先（派遣先）部署", max_length=120, blank=True, default="")
+    complaint_client_role = models.CharField("苦情申出先（派遣先）役職", max_length=120, blank=True, default="")
+    complaint_client_name = models.CharField("苦情申出先（派遣先）氏名", max_length=120, blank=True, default="")
+    complaint_client_tel = models.CharField("苦情申出先（派遣先）Tel", max_length=50, blank=True, default="")
+
+    complaint_agency_role = models.CharField("苦情申出先（派遣元）役職", max_length=120, blank=True, default="")
+    complaint_agency_name = models.CharField("苦情申出先（派遣元）氏名", max_length=120, blank=True, default="")
+    complaint_agency_tel = models.CharField("苦情申出先（派遣元）Tel", max_length=50, blank=True, default="053-523-8100")
 
     class Meta:
         ordering = ["name"]
-
-    # --- 派遣先契約・明示書項目 ---
-    representative_name = models.CharField("派遣先代表者", max_length=120, blank=True, default="")
-    client_manager_dept = models.CharField("派遣先責任者 部署・役職", max_length=120, blank=True, default="")
-    client_manager_name = models.CharField("派遣先責任者 氏名", max_length=120, blank=True, default="")
-    client_manager_tel = models.CharField("派遣先責任者 連絡先", max_length=50, blank=True, default="")
-
-    commander_dept = models.CharField("指揮命令者 部署・役職", max_length=120, blank=True, default="")
-    commander_name = models.CharField("指揮命令者 氏名", max_length=120, blank=True, default="")
-    commander_tel = models.CharField("指揮命令者 連絡先", max_length=50, blank=True, default="")
-
-    complaint_client_contact = models.CharField("苦情申出先（派遣先）", max_length=200, blank=True, default="")
-    complaint_agency_contact = models.CharField("苦情申出先（派遣元）", max_length=200, blank=True, default="")
-
-    workplace_name = models.CharField("就業場所（事業所・工場名）", max_length=150, blank=True, default="")
-    workplace_address = models.CharField("就業場所 所在地", max_length=255, blank=True, default="")
-    conflict_date = models.CharField("抵触日（事業所単位・個人単位）", max_length=100, blank=True, default="")
-
-    job_description = models.TextField("業務内容", blank=True, default="")
-    contract_start_date = models.CharField("契約期間（開始日）", max_length=50, blank=True, default="")
-    contract_end_date = models.CharField("契約期間（終了日）", max_length=50, blank=True, default="")
-    work_days_hours = models.CharField("就業日・就業時間・休憩", max_length=200, blank=True, default="")
-    shift_1_time = models.CharField("① 1直 就業時間", max_length=100, blank=True, default="")
-    shift_2_time = models.CharField("② 2直 就業時間", max_length=100, blank=True, default="")
-    shift_3_time = models.CharField("③ 3直 就業時間", max_length=100, blank=True, default="")
-    break_morning = models.CharField("休憩（朝）", max_length=100, blank=True, default="")
-    break_noon = models.CharField("休憩（昼）", max_length=100, blank=True, default="")
-    break_evening = models.CharField("休憩（夕）", max_length=100, blank=True, default="")
-    overtime_rule = models.CharField("時間外・休日労働の定め", max_length=200, blank=True, default="")
-    safety_measures = models.TextField("安全・衛生に関する事項", blank=True, default="")
-    welfare_facilities = models.CharField("福利厚生・便宜供与（食堂・更衣室等）", max_length=200, blank=True, default="")
-
-    hourly_rate = models.CharField("派遣基本単価（時間単価等）", max_length=100, blank=True, default="")
-    overtime_rate_rule = models.CharField("割増・交通費等の条件", max_length=200, blank=True, default="")
-    billing_terms = models.CharField("締日・支払条件", max_length=150, blank=True, default="")
-    closing_day = models.CharField("締日", max_length=30, blank=True, default="末日")
-    payment_day = models.CharField("支払日", max_length=30, blank=True, default="翌月20日")
-    contract_notes = models.TextField("契約特記事項・備考", blank=True, default="")
+        verbose_name = "派遣先会社"
+        verbose_name_plural = "派遣先会社"
 
     def __str__(self):
         return self.name
@@ -74,32 +63,56 @@ class ClientDepartment(models.Model):
         related_name="departments",
         verbose_name="派遣先会社",
     )
-    name = models.CharField("部署・ライン名", max_length=150)
-    workplace_name = models.CharField("就業場所名称（工場・棟）", max_length=200, blank=True, default="")
-    workplace_address = models.CharField("就業場所所在地", max_length=255, blank=True, default="")
-    phone = models.CharField("部署・現場電話番号", max_length=50, blank=True, default="")
-    job_description = models.TextField("職種・業務内容", blank=True, default="")
 
-    client_manager_dept = models.CharField("派遣先責任者 部署・役職", max_length=120, blank=True, default="")
-    client_manager_name = models.CharField("派遣先責任者 氏名", max_length=120, blank=True, default="")
-    client_manager_tel = models.CharField("派遣先責任者 連絡先", max_length=50, blank=True, default="")
-    commander_dept = models.CharField("指揮命令者 部署・役職", max_length=120, blank=True, default="")
+    # 2. 就業場所
+    name = models.CharField("部署", max_length=150)
+    workplace_name = models.CharField("就業場所 名称", max_length=200, blank=True, default="")
+    workplace_address = models.CharField("就業場所 所在地", max_length=255, blank=True, default="")
+    phone = models.CharField("就業場所 電話", max_length=50, blank=True, default="")
+
+    # 6. 業務内容 / 8. 組織単位
+    job_description = models.TextField("業務内容", blank=True, default="")
+    org_unit_name = models.CharField("組織単位", max_length=150, blank=True, default="")
+    org_unit_head_role = models.CharField("組織の長（役職）", max_length=120, blank=True, default="")
+
+    # 9. 指揮命令者
+    commander_dept = models.CharField("指揮命令者 部署", max_length=120, blank=True, default="")
+    commander_role = models.CharField("指揮命令者 役職", max_length=120, blank=True, default="")
     commander_name = models.CharField("指揮命令者 氏名", max_length=120, blank=True, default="")
-    commander_tel = models.CharField("指揮命令者 連絡先", max_length=50, blank=True, default="")
-    complaint_contact = models.CharField("苦情申出先（派遣先）", max_length=200, blank=True, default="")
-    complaint_phone = models.CharField("苦情申出先 電話", max_length=50, blank=True, default="")
+    commander_tel = models.CharField("指揮命令者 電話", max_length=50, blank=True, default="")
 
-    conflict_date = models.CharField("事業所単位 抵触日", max_length=100, blank=True, default="")
-    personal_conflict_date = models.CharField("個人単位 抵触日", max_length=100, blank=True, default="")
-    contract_start_date = models.DateField("個別契約期間（開始日）", null=True, blank=True)
-    contract_end_date = models.DateField("個別契約期間（終了日）", null=True, blank=True)
+    # 10. 派遣期間
+    contract_start_date = models.DateField("派遣期間（開始日）", null=True, blank=True)
+    contract_end_date = models.DateField("派遣期間（終了日）", null=True, blank=True)
 
-    shift_1_time = models.CharField("① 1直 就業時間", max_length=100, blank=True, default="")
-    shift_2_time = models.CharField("② 2直 就業時間", max_length=100, blank=True, default="")
-    shift_3_time = models.CharField("③ 3直 就業時間", max_length=100, blank=True, default="")
-    break_morning = models.CharField("休憩（朝）", max_length=100, blank=True, default="")
-    break_noon = models.CharField("休憩（昼）", max_length=100, blank=True, default="")
-    break_evening = models.CharField("休憩（夕）", max_length=100, blank=True, default="")
+    # 12. 就業時間及び休憩時間（1直〜3直）
+    shift_1_time = models.CharField("1直 就業時間", max_length=100, blank=True, default="")
+    shift_1_actual_hours = models.CharField("1直 実働時間", max_length=50, blank=True, default="")
+    shift_1_break_hours = models.CharField("1直 休憩時間", max_length=50, blank=True, default="")
+    shift_1_break_bands = models.CharField("1直 休憩時間帯", max_length=255, blank=True, default="")
+
+    shift_2_time = models.CharField("2直 就業時間", max_length=100, blank=True, default="")
+    shift_2_actual_hours = models.CharField("2直 実働時間", max_length=50, blank=True, default="")
+    shift_2_break_hours = models.CharField("2直 休憩時間", max_length=50, blank=True, default="")
+    shift_2_break_bands = models.CharField("2直 休憩時間帯", max_length=255, blank=True, default="")
+
+    shift_3_time = models.CharField("3直 就業時間", max_length=100, blank=True, default="")
+    shift_3_actual_hours = models.CharField("3直 実働時間", max_length=50, blank=True, default="")
+    shift_3_break_hours = models.CharField("3直 休憩時間", max_length=50, blank=True, default="")
+    shift_3_break_bands = models.CharField("3直 休憩時間帯", max_length=255, blank=True, default="")
+
+    # 13. 就業日外労働及び就業時間外労働
+    overtime_enabled = models.BooleanField("時間外労働 有", default=True)
+    overtime_limit_text = models.CharField("時間外労働 上限", max_length=255, blank=True, default="")
+    holiday_work_enabled = models.BooleanField("休日労働 有", default=True)
+    holiday_work_limit_text = models.CharField("休日労働 上限", max_length=255, blank=True, default="")
+
+    # 14. 派遣料金（円/時間）
+    rate_normal = models.PositiveIntegerField("通常勤務 単価", null=True, blank=True)
+    rate_night = models.PositiveIntegerField("深夜割増 単価", null=True, blank=True)
+    rate_overtime = models.PositiveIntegerField("時間外・法定外休日 単価", null=True, blank=True)
+    rate_over_60h = models.PositiveIntegerField("時間外（月60時間超） 単価", null=True, blank=True)
+    rate_holiday = models.PositiveIntegerField("法定休日 単価", null=True, blank=True)
 
     is_active = models.BooleanField("有効", default=True)
     sort_order = models.PositiveIntegerField("表示順", default=0)
@@ -290,7 +303,6 @@ class Employee(models.Model):
         return int((Decimal(str(self.commute_km)) * Decimal("10")).quantize(Decimal("1")))
 
     def statutory_total_days(self, ref_date: date | None = None) -> Decimal:
-        # 労働基準法の法定付与日数（週5日・週30時間以上基準）と時効2年（当年度＋前年度最大2年分保持）を反映した付与日数
         today = ref_date or date.today()
         if today < self.hire_date:
             return Decimal("0.0")
