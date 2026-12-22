@@ -48,6 +48,53 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
     a.emp-link{color:var(--primary);font-weight:600;text-decoration:none}
   </style>
 
+<style id="wadaiListCardShadow">
+  .card,
+  .card * {
+    --wadai-shadow: 12px 16px 32px rgba(15, 23, 42, 0.24), 0 4px 14px rgba(15, 23, 42, 0.14);
+  }
+  .card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 12px 16px 32px rgba(15, 23, 42, 0.24), 0 4px 14px rgba(15, 23, 42, 0.14) !important;
+  }
+</style>
+
+<style id="wadaiGlobalListUnifiedStyle">
+  .card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    box-shadow: 12px 16px 32px rgba(15, 23, 42, 0.22), 0 4px 14px rgba(15, 23, 42, 0.12) !important;
+  }
+  .card table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .card thead th {
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+  }
+  .card tbody td {
+    padding: 12px 14px;
+    font-size: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+  .card tbody tr:hover {
+    background: #f8fafc;
+  }
+  .card tbody tr:last-child td {
+    border-bottom: none;
+  }
+</style>
+
 <style id="wadaiGlobalCalAndDepth">
   body { background: var(--bg, #f1f5f9) !important; color: var(--text); }
   .shell,
@@ -458,55 +505,9 @@ html, body, .shell, .layout, .main-col, .main-content, .content, main {
     <div class="container">
       <div class="page-head">
         <div>
-          
-      {% block content %}<style id="wadaiListCardShadow">
-  .card,
-  .card * {
-    --wadai-shadow: 12px 16px 32px rgba(15, 23, 42, 0.24), 0 4px 14px rgba(15, 23, 42, 0.14);
-  }
-  .card {
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 14px !important;
-    box-shadow: 12px 16px 32px rgba(15, 23, 42, 0.24), 0 4px 14px rgba(15, 23, 42, 0.14) !important;
-  }
-</style>
-
-<style id="wadaiGlobalListUnifiedStyle">
-  .card {
-    background: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 14px !important;
-    box-shadow: 12px 16px 32px rgba(15, 23, 42, 0.22), 0 4px 14px rgba(15, 23, 42, 0.12) !important;
-  }
-  .card table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  .card thead th {
-    padding: 11px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    color: #475569;
-    background: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
-    text-align: left;
-  }
-  .card tbody td {
-    padding: 12px 14px;
-    font-size: 14px;
-    border-bottom: 1px solid #f1f5f9;
-    vertical-align: middle;
-  }
-  .card tbody tr:hover {
-    background: #f8fafc;
-  }
-  .card tbody tr:last-child td {
-    border-bottom: none;
-  }
-</style>
-
-{% endblock %}
+          {% block content %}{% endblock %}
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -802,11 +803,6 @@ html, body, .shell, .layout, .main-col, .main-content, .content, main {
 </style>
 <style>
 /* HIDE_BACK_BUTTON */
-button,
-a,
-[role="button"] {
-  /* text check handled via script below */
-}
 .back-btn,
 .btn-back,
 .nav-back,
@@ -902,7 +898,6 @@ button.burger,
 .menu-btn,
 .mobile-menu-btn,
 [data-burger],
-[aria-label*="????"],
 [aria-label*="menu" i] {
   display: inline-flex !important;
   align-items: center !important;
@@ -923,7 +918,6 @@ button.burger img.wadai-all-logo-img,
 .menu-btn img.wadai-all-logo-img,
 .mobile-menu-btn img.wadai-all-logo-img,
 [data-burger] img.wadai-all-logo-img,
-[aria-label*="????"] img.wadai-all-logo-img,
 [aria-label*="menu" i] img.wadai-all-logo-img {
   width: 100% !important;
   height: 100% !important;
@@ -1053,4 +1047,3 @@ button.burger img.wadai-all-logo-img,
 </style>
 </body>
 </html>
-
