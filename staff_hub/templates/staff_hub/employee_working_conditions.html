@@ -226,7 +226,9 @@
       <button type="button" class="btn active" id="tabJa" onclick="switchLang('ja')">日本語版</button>
       <button type="button" class="btn" id="tabPt" onclick="switchLang('pt')">Português</button>
       <button type="button" class="btn" id="tabEn" onclick="switchLang('en')">English</button>
-      <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">復帰</a>
+      {% if emp and emp.pk %}
+        <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">復帰</a>
+      {% endif %}
       <button type="button" class="btn btn-primary" onclick="window.print()">印刷 / PDF</button>
     </div>
   </div>
@@ -243,31 +245,56 @@
         <tr>
           <th class="v-grp" rowspan="5">派遣先</th>
           <th class="lbl" rowspan="2">就業場所（名称・所在地）</th>
-          <td class="bg-c" colspan="2">{% firstof dept.workplace_address client.workplace_address client.address '静岡県浜松市中央区大瀬町2550番地' %}</td>
-          <td class="tel-cell bg-c">Tel {{ client.phone|default:'053-433-2611' }}</td>
+          <td class="bg-c" colspan="2">
+            {% if dept and dept.workplace_address %}{{ dept.workplace_address }}
+            {% elif client and client.workplace_address %}{{ client.workplace_address }}
+            {% elif client and client.address %}{{ client.address }}
+            {% else %}静岡県浜松市中央区大瀬町2550番地{% endif %}
+          </td>
+          <td class="tel-cell bg-c">Tel {% if client and client.phone %}{{ client.phone }}{% else %}053-433-2611{% endif %}</td>
         </tr>
         <tr>
-          <td class="bg-c" colspan="3"><strong>{{ client.name|default:'中部加工株式会社' }}</strong> {% firstof dept.workplace_name client.workplace_name '' %}{% if dept and dept.name %} / {{ dept.name }}{% endif %}</td>
+          <td class="bg-c" colspan="3">
+            <strong>{% if client and client.name %}{{ client.name }}{% else %}中部加工株式会社{% endif %}</strong>
+            {% if dept and dept.workplace_name %}{{ dept.workplace_name }}{% elif client and client.workplace_name %}{{ client.workplace_name }}{% endif %}
+            {% if dept and dept.name %} / {{ dept.name }}{% endif %}
+          </td>
         </tr>
         <tr>
           <th class="lbl">組織単位</th>
-          <td colspan="3">組織単位：{% firstof dept.name client.client_manager_dept '' %} 役職：{{ client.client_manager_title|default:'' }} 氏名：</td>
+          <td colspan="3">
+            組織単位：{% if dept and dept.name %}{{ dept.name }}{% elif client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %}
+            役職：{% if client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %}
+            氏名：
+          </td>
         </tr>
         <tr>
           <th class="lbl">派遣先責任者</th>
-          <td colspan="2">部署：{{ client.client_manager_dept|default:'' }} 役職：{{ client.client_manager_title|default:'' }} 氏名：{% firstof dept.client_manager_name client.client_manager_name client.contact_name '' %}</td>
-          <td class="tel-cell bg-c">Tel {{ client.phone|default:'053-433-2611' }}</td>
+          <td colspan="2">
+            部署：{% if client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %}
+            役職：{% if client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %}
+            氏名：{% if dept and dept.client_manager_name %}{{ dept.client_manager_name }}{% elif client and client.client_manager_name %}{{ client.client_manager_name }}{% elif client and client.contact_name %}{{ client.contact_name }}{% endif %}
+          </td>
+          <td class="tel-cell bg-c">Tel {% if client and client.phone %}{{ client.phone }}{% else %}053-433-2611{% endif %}</td>
         </tr>
         <tr>
           <th class="lbl">指揮命令者</th>
-          <td colspan="2">部署：{{ client.commander_dept|default:'' }} 役職：{{ client.commander_title|default:'' }} 氏名：{% firstof dept.commander_name client.commander_name client.representative_name '' %}</td>
-          <td class="tel-cell bg-c">Tel {{ client.phone|default:'053-433-2611' }}</td>
+          <td colspan="2">
+            部署：{% if client and client.commander_dept %}{{ client.commander_dept }}{% endif %}
+            役職：{% if client and client.commander_title %}{{ client.commander_title }}{% endif %}
+            氏名：{% if dept and dept.commander_name %}{{ dept.commander_name }}{% elif client and client.commander_name %}{{ client.commander_name }}{% elif client and client.representative_name %}{{ client.representative_name }}{% endif %}
+          </td>
+          <td class="tel-cell bg-c">Tel {% if client and client.phone %}{{ client.phone }}{% else %}053-433-2611{% endif %}</td>
         </tr>
 
         <tr>
           <th class="v-grp" rowspan="19">就業条件</th>
           <th class="lbl">業務内容</th>
-          <td class="bg-c" colspan="2">{% firstof dept.job_description client.job_description '製造・組立・検査及び付帯作業' %}</td>
+          <td class="bg-c" colspan="2">
+            {% if dept and dept.job_description %}{{ dept.job_description }}
+            {% elif client and client.job_description %}{{ client.job_description }}
+            {% else %}製造・組立・検査及び付帯作業{% endif %}
+          </td>
           <td style="text-align:center;">
             <span class="choice-group" data-choice-group="seirei">
               <button type="button" class="choice-btn{% if emp and emp.is_exempt_work %} is-selected{% endif %}" data-label="政令 号" aria-pressed="{% if emp and emp.is_exempt_work %}true{% else %}false{% endif %}">{% if emp and emp.is_exempt_work %}●{% else %}○{% endif %} 政令 号</button>
@@ -288,13 +315,22 @@
         <tr>
           <th class="lbl">派遣期間</th>
           <td colspan="3">
-            <strong>{% firstof dept_period_str period_str '令和 8 年 月 日 ～ 令和 9 年 月 日' %}</strong><br>
-            ※派遣先抵触日：{% firstof dept.conflict_date client.conflict_date '令和 年 月 日' %}（延長あり）／
+            <strong>
+              {% if dept_period_str %}{{ dept_period_str }}
+              {% elif period_str %}{{ period_str }}
+              {% else %}令和 8 年 月 日 ～ 令和 9 年 月 日{% endif %}
+            </strong><br>
+            ※派遣先抵触日：
+            {% if dept and dept.conflict_date %}{{ dept.conflict_date }}
+            {% elif client and client.conflict_date %}{{ client.conflict_date }}
+            {% else %}令和 年 月 日{% endif %}（延長あり）／
             組織（個人）単位抵触日：
             {% if emp and emp.is_indefinite_employment or emp and emp.is_age_60_plus or emp and emp.is_exempt_work %}
               ● 対象外（無期・60歳以上・政令業務）
             {% else %}
-              {% firstof emp.personal_conflict_date dept.personal_conflict_date '令和 年 月 日' %}（延長なし）
+              {% if emp and emp.personal_conflict_date %}{{ emp.personal_conflict_date }}
+              {% elif dept and dept.personal_conflict_date %}{{ dept.personal_conflict_date }}
+              {% else %}令和 年 月 日{% endif %}（延長なし）
             {% endif %}
             <div class="note-sm">事業所単位の延長手続不備や組織（個人）単位の抵触日以降の受入れは、法定要件該当で労働契約申込みみなし制度の対象。</div>
           </td>
@@ -306,7 +342,7 @@
               <button type="button" class="choice-btn{% if emp and emp.is_indefinite_employment %} is-selected{% endif %}" data-label="期間の定め無" aria-pressed="{% if emp and emp.is_indefinite_employment %}true{% else %}false{% endif %}">{% if emp and emp.is_indefinite_employment %}●{% else %}○{% endif %} 期間の定め無</button> ／
               <button type="button" class="choice-btn{% if not emp or not emp.is_indefinite_employment %} is-selected{% endif %}" data-label="期間の定め有" aria-pressed="{% if not emp or not emp.is_indefinite_employment %}true{% else %}false{% endif %}">{% if not emp or not emp.is_indefinite_employment %}●{% else %}○{% endif %} 期間の定め有</button>
             </span>
-            {{ period_str|default:'令和 8 年 月 日 ～ 令和 9 年 月 日' }}
+            {% if period_str %}{{ period_str }}{% else %}令和 8 年 月 日 ～ 令和 9 年 月 日{% endif %}
           </td>
         </tr>
         <tr>
@@ -321,32 +357,27 @@
         </tr>
         <tr>
           <th class="lbl">就業日</th>
-          <td class="bg-c" colspan="3">{{ client.work_days_note|default:'別添の派遣先カレンダー及びシフト表による（休日を含む）。' }}</td>
+          <td class="bg-c" colspan="3">{% if client and client.work_days_note %}{{ client.work_days_note }}{% else %}別添の派遣先カレンダー及びシフト表による（休日を含む）。{% endif %}</td>
         </tr>
         <tr>
           <th class="lbl">就業時間</th>
           <td class="bg-c" colspan="3">
             <div>
-              {% firstof dept.shift_1_time client.shift_1_time as s1 %}
-              {% firstof dept.shift_2_time client.shift_2_time as s2 %}
-              {% firstof dept.shift_3_time client.shift_3_time as s3 %}
-              {% if s1 %}① {{ s1 }}{% endif %}
-              {% if s2 %} ／ ② {{ s2 }}{% endif %}
-              {% if s3 %} ／ ③ {{ s3 }}{% endif %}
-              {% if not s1 and not s2 and not s3 %}
-                {{ client.work_schedule|default:'8:00 ～ 17:00（実働8h）／ 12:00 ～ 21:00（実働8h）' }}
+              {% if dept and dept.shift_1_time %}{% with s1=dept.shift_1_time %}{% endwith %}{% endif %}
+              {% if dept and dept.shift_1_time %}① {{ dept.shift_1_time }}{% elif client and client.shift_1_time %}① {{ client.shift_1_time }}{% endif %}
+              {% if dept and dept.shift_2_time %} ／ ② {{ dept.shift_2_time }}{% elif client and client.shift_2_time %} ／ ② {{ client.shift_2_time }}{% endif %}
+              {% if dept and dept.shift_3_time %} ／ ③ {{ dept.shift_3_time }}{% elif client and client.shift_3_time %} ／ ③ {{ client.shift_3_time }}{% endif %}
+              {% if not dept.shift_1_time and not client.shift_1_time and not dept.shift_2_time and not client.shift_2_time and not dept.shift_3_time and not client.shift_3_time %}
+                {% if client and client.work_schedule %}{{ client.work_schedule }}{% else %}8:00 ～ 17:00（実働8h）／ 12:00 ～ 21:00（実働8h）{% endif %}
               {% endif %}
             </div>
             <div class="note-sm">
               休憩：
-              {% firstof dept.break_morning client.break_morning as bm %}
-              {% firstof dept.break_noon client.break_noon as bn %}
-              {% firstof dept.break_evening client.break_evening as be %}
-              {% if bm %}朝 {{ bm }}{% endif %}
-              {% if bn %} ／ 昼 {{ bn }}{% endif %}
-              {% if be %} ／ 夕 {{ be }}{% endif %}
-              {% if not bm and not bn and not be %}
-                {{ client.break_schedule|default:'12:00～13:00 ／ 16:00～17:00' }}
+              {% if dept and dept.break_morning %}朝 {{ dept.break_morning }}{% elif client and client.break_morning %}朝 {{ client.break_morning }}{% endif %}
+              {% if dept and dept.break_noon %} ／ 昼 {{ dept.break_noon }}{% elif client and client.break_noon %} ／ 昼 {{ client.break_noon }}{% endif %}
+              {% if dept and dept.break_evening %} ／ 夕 {{ dept.break_evening }}{% elif client and client.break_evening %} ／ 夕 {{ client.break_evening }}{% endif %}
+              {% if not dept.break_morning and not client.break_morning and not dept.break_noon and not client.break_noon and not dept.break_evening and not client.break_evening %}
+                {% if client and client.break_schedule %}{{ client.break_schedule }}{% else %}12:00～13:00 ／ 16:00～17:00{% endif %}
               {% endif %}
               ※変更は契約範囲内
             </div>
@@ -359,7 +390,7 @@
               <button type="button" class="choice-btn" data-label="無" aria-pressed="false">○ 無</button>
               <button type="button" class="choice-btn is-selected" data-label="有" aria-pressed="true">● 有</button>
             </span>
-            （{{ client.overtime_limit_note|default:'1日 8時間 ／ 1ヶ月 45時間 ／ 1年 360時間' }}）
+            （{% if client and client.overtime_limit_note %}{{ client.overtime_limit_note }}{% else %}1日 8時間 ／ 1ヶ月 45時間 ／ 1年 360時間{% endif %}）
           </td>
         </tr>
         <tr>
@@ -402,8 +433,8 @@
         </tr>
         <tr>
           <th class="lbl" rowspan="2">苦情の申出先</th>
-          <td colspan="2">派遣先 部署： 役職： 氏名：{{ client.complaint_contact|default:'' }}</td>
-          <td class="tel-cell">Tel {% firstof client.complaint_phone client.phone '' %}</td>
+          <td colspan="2">派遣先 部署： 役職： 氏名：{% if client and client.complaint_contact %}{{ client.complaint_contact }}{% endif %}</td>
+          <td class="tel-cell">Tel {% if client and client.complaint_phone %}{{ client.complaint_phone }}{% elif client and client.phone %}{{ client.phone }}{% endif %}</td>
         </tr>
         <tr>
           <td colspan="2">派遣元 役職： 氏名：</td>
@@ -468,11 +499,13 @@
         <tr>
           <th class="lbl">交通費・昇給・支払条件</th>
           <td colspan="3">
+            {% with km_val=emp.commute_km|default:commute_km|default:0 %}
             <span class="bg-c">
-              車：<span id="rateDisp">10</span>円/km × 往復 <span id="kmDist">{% firstof emp.commute_km commute_km 0 %}</span>km × 実働 <span id="daysDisp">21</span>日
+              車：<span id="rateDisp">10</span>円/km × 往復 <span id="kmDist">{{ km_val }}</span>km × 実働 <span id="daysDisp">21</span>日
               <span class="commute-sum">合計：<span id="transTotal">0</span> 円</span>
             </span>
-            <input id="kmInput" type="hidden" value="{% firstof emp.commute_km commute_km 0 %}">
+            <input id="kmInput" type="hidden" value="{{ km_val }}">
+            {% endwith %}
             <input id="rateInput" type="hidden" value="10">
             <input id="workDays" type="hidden" value="21">
             <input id="transOverride" type="hidden" value="">
@@ -482,7 +515,9 @@
                 賞与：● 無／○ 有 
                 退職手当：● 無／○ 有
               </span>
-              ／ 締日：{{ client.closing_day|default:'末日' }} ／ 支払日：{{ client.payment_day|default:'翌月20日' }} <span class="bg-c">指定口座振込</span>
+              ／ 締日：{% if client and client.closing_day %}{{ client.closing_day }}{% else %}末日{% endif %}
+              ／ 支払日：{% if client and client.payment_day %}{{ client.payment_day }}{% else %}翌月20日{% endif %}
+              <span class="bg-c">指定口座振込</span>
             </div>
           </td>
         </tr>
@@ -510,7 +545,7 @@
         </tr>
         <tr>
           <th class="lbl">労働者派遣料金</th>
-          <td class="bg-y" colspan="3">{{ client.dispatch_fee_note|default:'日額  円（本人料金又は事業所平均額／対象年度：令和8年度）' }}</td>
+          <td class="bg-y" colspan="3">{% if client and client.dispatch_fee_note %}{{ client.dispatch_fee_note }}{% else %}日額  円（本人料金又は事業所平均額／対象年度：令和8年度）{% endif %}</td>
         </tr>
         <tr>
           <th class="lbl" colspan="4">紹介予定派遣・期間制限外業務に関する事項</th>
@@ -543,30 +578,38 @@
         <tr>
           <th class="v-grp" rowspan="5">Cliente</th>
           <th class="lbl" rowspan="2">Local (Nome / Endereço)</th>
-          <td class="bg-c" colspan="2">{% firstof dept.workplace_address client.workplace_address client.address '2550 Ose-cho, Chuo-ku, Hamamatsu, Shizuoka' %}</td>
-          <td class="tel-cell bg-c">Tel {{ client.phone|default:'053-433-2611' }}</td>
+          <td class="bg-c" colspan="2">
+            {% if dept and dept.workplace_address %}{{ dept.workplace_address }}
+            {% elif client and client.workplace_address %}{{ client.workplace_address }}
+            {% elif client and client.address %}{{ client.address }}
+            {% else %}2550 Ose-cho, Chuo-ku, Hamamatsu, Shizuoka{% endif %}
+          </td>
+          <td class="tel-cell bg-c">Tel {% if client and client.phone %}{{ client.phone }}{% else %}053-433-2611{% endif %}</td>
         </tr>
         <tr>
-          <td class="bg-c" colspan="3"><strong>{{ client.name|default:'Chubu Kako Co., Ltd.' }}</strong>{% if dept and dept.name %} / {{ dept.name }}{% endif %}</td>
+          <td class="bg-c" colspan="3">
+            <strong>{% if client and client.name %}{{ client.name }}{% else %}Chubu Kako Co., Ltd.{% endif %}</strong>
+            {% if dept and dept.name %} / {{ dept.name }}{% endif %}
+          </td>
         </tr>
         <tr>
           <th class="lbl">Unidade Organizacional</th>
-          <td colspan="3">Unidade: {% firstof dept.name client.client_manager_dept '' %} Cargo: {{ client.client_manager_title|default:'' }} Nome:</td>
+          <td colspan="3">Unidade: {% if dept and dept.name %}{{ dept.name }}{% elif client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %} Cargo: {% if client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %} Nome:</td>
         </tr>
         <tr>
           <th class="lbl">Responsável (Cliente)</th>
-          <td colspan="2">Setor: {{ client.client_manager_dept|default:'' }} Cargo: {{ client.client_manager_title|default:'' }} Nome: {% firstof dept.client_manager_name client.client_manager_name client.contact_name '' %}</td>
-          <td class="tel-cell bg-c">Tel {{ client.phone|default:'053-433-2611' }}</td>
+          <td colspan="2">Setor: {% if client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %} Cargo: {% if client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %} Nome: {% if dept and dept.client_manager_name %}{{ dept.client_manager_name }}{% elif client and client.client_manager_name %}{{ client.client_manager_name }}{% elif client and client.contact_name %}{{ client.contact_name }}{% endif %}</td>
+          <td class="tel-cell bg-c">Tel {% if client and client.phone %}{{ client.phone }}{% else %}053-433-2611{% endif %}</td>
         </tr>
         <tr>
           <th class="lbl">Supervisor / Comandante</th>
-          <td colspan="2">Setor: {{ client.commander_dept|default:'' }} Cargo: {{ client.commander_title|default:'' }} Nome: {% firstof dept.commander_name client.commander_name client.representative_name '' %}</td>
-          <td class="tel-cell bg-c">Tel {{ client.phone|default:'053-433-2611' }}</td>
+          <td colspan="2">Setor: {% if client and client.commander_dept %}{{ client.commander_dept }}{% endif %} Cargo: {% if client and client.commander_title %}{{ client.commander_title }}{% endif %} Nome: {% if dept and dept.commander_name %}{{ dept.commander_name }}{% elif client and client.commander_name %}{{ client.commander_name }}{% elif client and client.representative_name %}{{ client.representative_name }}{% endif %}</td>
+          <td class="tel-cell bg-c">Tel {% if client and client.phone %}{{ client.phone }}{% else %}053-433-2611{% endif %}</td>
         </tr>
         <tr>
           <th class="v-grp" rowspan="10">Condições</th>
           <th class="lbl">Atividades</th>
-          <td class="bg-c" colspan="2">{% firstof dept.job_description client.job_description 'Produção, montagem, inspeção e correlatas' %}</td>
+          <td class="bg-c" colspan="2">{% if dept and dept.job_description %}{{ dept.job_description }}{% elif client and client.job_description %}{{ client.job_description }}{% else %}Produção, montagem, inspeção e correlatas{% endif %}</td>
           <td style="text-align:center;">○ Decreto ● N/A</td>
         </tr>
         <tr>
@@ -576,21 +619,22 @@
         <tr>
           <th class="lbl">Período de Despacho</th>
           <td colspan="3">
-            {% firstof dept_period_str period_str 'Reiwa 8 __/__ ~ Reiwa 9 __/__' %}<br>
-            Data limite (estabelecimento): {% firstof dept.conflict_date client.conflict_date '__/__/____' %} / Unidade: {% firstof emp.personal_conflict_date dept.personal_conflict_date '__/__/____' %}
+            {% if dept_period_str %}{{ dept_period_str }}{% elif period_str %}{{ period_str }}{% else %}Reiwa 8 __/__ ~ Reiwa 9 __/__{% endif %}<br>
+            Data limite (estabelecimento): {% if dept and dept.conflict_date %}{{ dept.conflict_date }}{% elif client and client.conflict_date %}{{ client.conflict_date }}{% else %}__/__/____{% endif %}
+            / Unidade: {% if emp and emp.personal_conflict_date %}{{ emp.personal_conflict_date }}{% elif dept and dept.personal_conflict_date %}{{ dept.personal_conflict_date }}{% else %}__/__/____{% endif %}
           </td>
         </tr>
         <tr>
           <th class="lbl">Contrato / Renovação</th>
-          <td colspan="3">● Prazo determinado ({{ period_str|default:'Reiwa 8 ~ Reiwa 9' }}) Renovação: ○ Não ● Sim</td>
+          <td colspan="3">● Prazo determinado ({% if period_str %}{{ period_str }}{% else %}Reiwa 8 ~ Reiwa 9{% endif %}) Renovação: ○ Não ● Sim</td>
         </tr>
         <tr>
           <th class="lbl">Dias / Horários</th>
-          <td class="bg-c" colspan="3">{{ client.work_days_note|default:'Conforme calendário e escala do cliente.' }} {% firstof dept.shift_1_time client.shift_1_time '08:00~17:00' %}</td>
+          <td class="bg-c" colspan="3">{% if client and client.work_days_note %}{{ client.work_days_note }}{% else %}Conforme calendário e escala do cliente.{% endif %} {% if dept and dept.shift_1_time %}{{ dept.shift_1_time }}{% elif client and client.shift_1_time %}{{ client.shift_1_time }}{% else %}08:00~17:00{% endif %}</td>
         </tr>
         <tr>
           <th class="lbl">Horas Extras / Feriados</th>
-          <td colspan="3">Extra: ● Sim ({{ client.overtime_limit_note|default:'8h/dia, 45h/mês, 360h/ano' }}) ／ Feriado: ● Sim</td>
+          <td colspan="3">Extra: ● Sim ({% if client and client.overtime_limit_note %}{{ client.overtime_limit_note }}{% else %}8h/dia, 45h/mês, 360h/ano{% endif %}) ／ Feriado: ● Sim</td>
         </tr>
         <tr>
           <th class="lbl">Férias / Segurança</th>
@@ -624,11 +668,11 @@
         </tr>
         <tr>
           <th class="lbl">Transporte / Reajuste</th>
-          <td colspan="3"><span class="bg-c">Carro: 10¥/km × ida/volta <span id="kmDistPt">{% firstof emp.commute_km commute_km 0 %}</span>km × dias</span> ／ <span class="bg-y">Aumento: ● Sim ／ Bônus: ● Não ／ Rescisão: ● Não</span></td>
+          <td colspan="3"><span class="bg-c">Carro: 10¥/km × ida/volta <span id="kmDistPt">{% if emp and emp.commute_km %}{{ emp.commute_km }}{% elif commute_km %}{{ commute_km }}{% else %}0{% endif %}</span>km × dias</span> ／ <span class="bg-y">Aumento: ● Sim ／ Bônus: ● Não ／ Rescisão: ● Não</span></td>
         </tr>
         <tr>
           <th class="lbl">Pagamento</th>
-          <td colspan="3">Fechamento: {{ client.closing_day|default:'fim do mês' }} ／ Pagamento: {{ client.payment_day|default:'dia 20' }} (depósito bancário)</td>
+          <td colspan="3">Fechamento: {% if client and client.closing_day %}{{ client.closing_day }}{% else %}fim do mês{% endif %} ／ Pagamento: {% if client and client.payment_day %}{{ client.payment_day }}{% else %}dia 20{% endif %} (depósito bancário)</td>
         </tr>
         <tr>
           <th class="v-grp" rowspan="3">Agência</th>
@@ -643,7 +687,7 @@
         </tr>
         <tr>
           <th class="lbl">Taxa de Despacho</th>
-          <td class="bg-y" colspan="3">{{ client.dispatch_fee_note|default:'Média diária / relatório anual (Reiwa 8)' }}</td>
+          <td class="bg-y" colspan="3">{% if client and client.dispatch_fee_note %}{{ client.dispatch_fee_note }}{% else %}Média diária / relatório anual (Reiwa 8){% endif %}</td>
         </tr>
       </table>
       <div class="sign-area">
@@ -665,30 +709,38 @@
         <tr>
           <th class="v-grp" rowspan="5">Client</th>
           <th class="lbl" rowspan="2">Workplace (Name / Address)</th>
-          <td class="bg-c" colspan="2">{% firstof dept.workplace_address client.workplace_address client.address '2550 Ose-cho, Chuo-ku, Hamamatsu, Shizuoka' %}</td>
-          <td class="tel-cell bg-c">Tel {{ client.phone|default:'053-433-2611' }}</td>
+          <td class="bg-c" colspan="2">
+            {% if dept and dept.workplace_address %}{{ dept.workplace_address }}
+            {% elif client and client.workplace_address %}{{ client.workplace_address }}
+            {% elif client and client.address %}{{ client.address }}
+            {% else %}2550 Ose-cho, Chuo-ku, Hamamatsu, Shizuoka{% endif %}
+          </td>
+          <td class="tel-cell bg-c">Tel {% if client and client.phone %}{{ client.phone }}{% else %}053-433-2611{% endif %}</td>
         </tr>
         <tr>
-          <td class="bg-c" colspan="3"><strong>{{ client.name|default:'Chubu Kako Co., Ltd.' }}</strong>{% if dept and dept.name %} / {{ dept.name }}{% endif %}</td>
+          <td class="bg-c" colspan="3">
+            <strong>{% if client and client.name %}{{ client.name }}{% else %}Chubu Kako Co., Ltd.{% endif %}</strong>
+            {% if dept and dept.name %} / {{ dept.name }}{% endif %}
+          </td>
         </tr>
         <tr>
           <th class="lbl">Organizational Unit</th>
-          <td colspan="3">Unit: {% firstof dept.name client.client_manager_dept '' %} Title: {{ client.client_manager_title|default:'' }} Name:</td>
+          <td colspan="3">Unit: {% if dept and dept.name %}{{ dept.name }}{% elif client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %} Title: {% if client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %} Name:</td>
         </tr>
         <tr>
           <th class="lbl">Client Manager</th>
-          <td colspan="2">Dept: {{ client.client_manager_dept|default:'' }} Title: {{ client.client_manager_title|default:'' }} Name: {% firstof dept.client_manager_name client.client_manager_name client.contact_name '' %}</td>
-          <td class="tel-cell bg-c">Tel {{ client.phone|default:'053-433-2611' }}</td>
+          <td colspan="2">Dept: {% if client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %} Title: {% if client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %} Name: {% if dept and dept.client_manager_name %}{{ dept.client_manager_name }}{% elif client and client.client_manager_name %}{{ client.client_manager_name }}{% elif client and client.contact_name %}{{ client.contact_name }}{% endif %}</td>
+          <td class="tel-cell bg-c">Tel {% if client and client.phone %}{{ client.phone }}{% else %}053-433-2611{% endif %}</td>
         </tr>
         <tr>
           <th class="lbl">Supervisor</th>
-          <td colspan="2">Dept: {{ client.commander_dept|default:'' }} Title: {{ client.commander_title|default:'' }} Name: {% firstof dept.commander_name client.commander_name client.representative_name '' %}</td>
-          <td class="tel-cell bg-c">Tel {{ client.phone|default:'053-433-2611' }}</td>
+          <td colspan="2">Dept: {% if client and client.commander_dept %}{{ client.commander_dept }}{% endif %} Title: {% if client and client.commander_title %}{{ client.commander_title }}{% endif %} Name: {% if dept and dept.commander_name %}{{ dept.commander_name }}{% elif client and client.commander_name %}{{ client.commander_name }}{% elif client and client.representative_name %}{{ client.representative_name }}{% endif %}</td>
+          <td class="tel-cell bg-c">Tel {% if client and client.phone %}{{ client.phone }}{% else %}053-433-2611{% endif %}</td>
         </tr>
         <tr>
           <th class="v-grp" rowspan="10">Terms</th>
           <th class="lbl">Job Description</th>
-          <td class="bg-c" colspan="2">{% firstof dept.job_description client.job_description 'Manufacturing, assembly, inspection, and related duties' %}</td>
+          <td class="bg-c" colspan="2">{% if dept and dept.job_description %}{{ dept.job_description }}{% elif client and client.job_description %}{{ client.job_description }}{% else %}Manufacturing, assembly, inspection, and related duties{% endif %}</td>
           <td style="text-align:center;">○ Order ● N/A</td>
         </tr>
         <tr>
@@ -697,15 +749,15 @@
         </tr>
         <tr>
           <th class="lbl">Dispatch Period</th>
-          <td colspan="3">{% firstof dept_period_str period_str 'Reiwa 8 __/__ ~ Reiwa 9 __/__' %} ／ Conflict date: {% firstof dept.conflict_date client.conflict_date '__/__/____' %}</td>
+          <td colspan="3">{% if dept_period_str %}{{ dept_period_str }}{% elif period_str %}{{ period_str }}{% else %}Reiwa 8 __/__ ~ Reiwa 9 __/__{% endif %} ／ Conflict date: {% if dept and dept.conflict_date %}{{ dept.conflict_date }}{% elif client and client.conflict_date %}{{ client.conflict_date }}{% else %}__/__/____{% endif %}</td>
         </tr>
         <tr>
           <th class="lbl">Schedule / Overtime</th>
-          <td class="bg-c" colspan="3">{{ client.work_days_note|default:'Per client calendar/shift.' }} {% firstof dept.shift_1_time client.shift_1_time '08:00~17:00' %} ／ OT: ● Yes</td>
+          <td class="bg-c" colspan="3">{% if client and client.work_days_note %}{{ client.work_days_note }}{% else %}Per client calendar/shift.{% endif %} {% if dept and dept.shift_1_time %}{{ dept.shift_1_time }}{% elif client and client.shift_1_time %}{{ client.shift_1_time }}{% else %}08:00~17:00{% endif %} ／ OT: ● Yes</td>
         </tr>
         <tr>
           <th class="lbl">Wages / Closing</th>
-          <td colspan="3">Base: ¥{{ base_wage|default:0 }} ／ Closing: {{ client.closing_day|default:'Month-end' }} ／ Payday: {{ client.payment_day|default:'20th next month' }}</td>
+          <td colspan="3">Base: ¥{{ base_wage|default:0 }} ／ Closing: {% if client and client.closing_day %}{{ client.closing_day }}{% else %}Month-end{% endif %} ／ Payday: {% if client and client.payment_day %}{{ client.payment_day }}{% else %}20th next month{% endif %}</td>
         </tr>
         <tr>
           <th class="lbl">Bonus / Severance</th>
@@ -755,4 +807,3 @@
   </script>
 </body>
 </html>
-```[cite: 1]
