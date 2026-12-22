@@ -612,11 +612,11 @@
               </div>
               <div class="field-group">
                 <label for="dept_conflict_date">事業所単位 抵触日</label>
-                <input type="text" id="dept_conflict_date" name="conflict_date" placeholder="例：2029-11-30">
+                <input type="date" id="dept_conflict_date" name="conflict_date" placeholder="例：2029-11-30">
               </div>
               <div class="field-group">
                 <label for="dept_personal_conflict_date">個人単位 抵触日（参考）</label>
-                <input type="text" id="dept_personal_conflict_date" name="personal_conflict_date" placeholder="例：2029-11-30">
+                <input type="date" id="dept_personal_conflict_date" name="personal_conflict_date" placeholder="例：2029-11-30">
               </div>
             </div>
 
@@ -857,7 +857,9 @@
 
   function initCalendars(root) {
     if (typeof flatpickr !== "function") return;
-    (root || document).querySelectorAll('input[type="date"]').forEach(function(el) {
+    (root || document).querySelectorAll(
+      'input[type="date"], input[name="conflict_date"], #dept_conflict_date, #dept_personal_conflict_date'
+    ).forEach(function(el) {
       if (el._flatpickr) return;
       flatpickr(el, {
         locale: "ja",
@@ -921,6 +923,10 @@
     });
     src.remove();
   }
+
+  document.querySelectorAll('#clientCompanyForm label[for*="conflict_date"]').forEach(function(lbl) {
+    lbl.textContent = "事業所単位の抵触日";
+  });
 
   initCalendars(document);
 
@@ -1229,6 +1235,8 @@
     deptForm.reset();
     setCalendarValue("dept_contract_start_date", "");
     setCalendarValue("dept_contract_end_date", "");
+    setCalendarValue("dept_conflict_date", "");
+    setCalendarValue("dept_personal_conflict_date", "");
     loadHiddenIntoShiftCards();
     if (deptTitle) deptTitle.textContent = "新規部署を追加";
     if (deptSubmitBtn) deptSubmitBtn.textContent = "部署を保存";
@@ -1255,8 +1263,8 @@
     document.getElementById("dept_commander_name").value = btn.getAttribute("data-commander-name") || "";
     setCalendarValue("dept_contract_start_date", btn.getAttribute("data-contract-start-date") || "");
     setCalendarValue("dept_contract_end_date", btn.getAttribute("data-contract-end-date") || "");
-    document.getElementById("dept_conflict_date").value = btn.getAttribute("data-conflict-date") || "";
-    document.getElementById("dept_personal_conflict_date").value = btn.getAttribute("data-personal-conflict-date") || "";
+    setCalendarValue("dept_conflict_date", btn.getAttribute("data-conflict-date") || "");
+    setCalendarValue("dept_personal_conflict_date", btn.getAttribute("data-personal-conflict-date") || "");
     document.getElementById("dept_shift_1_time").value = btn.getAttribute("data-shift-1-time") || "";
     document.getElementById("dept_shift_2_time").value = btn.getAttribute("data-shift-2-time") || "";
     document.getElementById("dept_shift_3_time").value = btn.getAttribute("data-shift-3-time") || "";
@@ -1300,4 +1308,4 @@
   loadHiddenIntoShiftCards();
 })();
 </script>
-{% endblock %}[cite: 6]
+{% endblock %}

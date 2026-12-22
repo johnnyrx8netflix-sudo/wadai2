@@ -56,6 +56,7 @@ class ClientCompanyForm(forms.ModelForm):
             "contract_notes",
         ]
         widgets = {
+            "conflict_date": _date_widget(placeholder="例: 2029-11-30"),
             "contract_start_date": _date_widget(),
             "contract_end_date": _date_widget(),
         }
