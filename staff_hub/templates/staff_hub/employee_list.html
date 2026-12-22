@@ -4,7 +4,7 @@
 {% block title %}従業員一覧 | WADAI SUPPORT{% endblock %}
 {% block page_heading %}従業員一覧{% endblock %}
 
-{% block extra_css %}
+{% block content %}
 <style>
   .container {
     width: 100%;
@@ -93,10 +93,8 @@
     .stat-lbl { font-size: 11px; }
   }
 </style>
-{% endblock %}
 
-{% block content %}
-<main class="container">
+<div class="container">
   {% if messages %}
   <section class="panel">
     {% for m in messages %}<div>{{ m }}</div>{% endfor %}
@@ -154,54 +152,59 @@
       </table>
     </div>
   </section>
-</main>
-{% endblock %}
+</div>
 
-{% block extra_js %}
 <script>
-var cur = "all";
-function setStatusFilter(mode) {
-  cur = (cur === mode && mode !== "all") ? "all" : mode;
-  document.querySelectorAll(".stat-box").forEach(function(box) {
-    box.classList.toggle("active", box.dataset.filter === cur);
-  });
-  applyFilters();
-}
-function applyFilters() {
-  var q = (document.getElementById("q")?.value || "").toLowerCase().trim();
-  var visibleCount = 0;
-  document.querySelectorAll("tbody tr[data-search]").forEach(function(row) {
-    var status = row.dataset.status || "";
-    var matchStatus = true;
-    if (cur === "active") {
-      matchStatus = status.indexOf("退社") === -1 && status.indexOf("休") === -1;
-    } else if (cur === "leave") {
-      matchStatus = status.indexOf("休") !== -1 || status.indexOf("産") !== -1 || status.indexOf("育") !== -1;
-    } else if (cur === "quit") {
-      matchStatus = status.indexOf("退社") !== -1;
-    }
-    var matchQuery = !q || (row.dataset.search || "").indexOf(q) !== -1;
-    var ok = matchStatus && matchQuery;
-    row.style.display = ok ? "" : "none";
-    if (ok) visibleCount++;
-  });
-  var cntEl = document.getElementById("cnt");
-  if (cntEl) cntEl.textContent = visibleCount;
-}
-document.addEventListener("DOMContentLoaded", function() {
-  var active = 0, leave = 0, quit = 0;
-  document.querySelectorAll("tbody tr[data-status]").forEach(function(row) {
-    var status = row.dataset.status || "";
-    if (status.indexOf("退社") !== -1) quit++;
-    else if (status.indexOf("休") !== -1 || status.indexOf("産") !== -1 || status.indexOf("育") !== -1) leave++;
-    else active++;
-  });
-  var elA = document.getElementById("cntActive");
-  var elL = document.getElementById("cntLeave");
-  var elQ = document.getElementById("cntQuit");
-  if (elA) elA.textContent = active;
-  if (elL) elL.textContent = leave;
-  if (elQ) elQ.textContent = quit;
-});
+(function() {
+  var cur = "all";
+  window.setStatusFilter = function(mode) {
+    cur = (cur === mode && mode !== "all") ? "all" : mode;
+    document.querySelectorAll(".stat-box").forEach(function(box) {
+      box.classList.toggle("active", box.dataset.filter === cur);
+    });
+    window.applyFilters();
+  };
+  window.applyFilters = function() {
+    var q = (document.getElementById("q")?.value || "").toLowerCase().trim();
+    var visibleCount = 0;
+    document.querySelectorAll("tbody tr[data-search]").forEach(function(row) {
+      var status = row.dataset.status || "";
+      var matchStatus = true;
+      if (cur === "active") {
+        matchStatus = status.indexOf("退社") === -1 && status.indexOf("休") === -1;
+      } else if (cur === "leave") {
+        matchStatus = status.indexOf("休") !== -1 || status.indexOf("産") !== -1 || status.indexOf("育") !== -1;
+      } else if (cur === "quit") {
+        matchStatus = status.indexOf("退社") !== -1;
+      }
+      var matchQuery = !q || (row.dataset.search || "").indexOf(q) !== -1;
+      var ok = matchStatus && matchQuery;
+      row.style.display = ok ? "" : "none";
+      if (ok) visibleCount++;
+    });
+    var cntEl = document.getElementById("cnt");
+    if (cntEl) cntEl.textContent = visibleCount;
+  };
+  function updateCounts() {
+    var active = 0, leave = 0, quit = 0;
+    document.querySelectorAll("tbody tr[data-status]").forEach(function(row) {
+      var status = row.dataset.status || "";
+      if (status.indexOf("退社") !== -1) quit++;
+      else if (status.indexOf("休") !== -1 || status.indexOf("産") !== -1 || status.indexOf("育") !== -1) leave++;
+      else active++;
+    });
+    var elA = document.getElementById("cntActive");
+    var elL = document.getElementById("cntLeave");
+    var elQ = document.getElementById("cntQuit");
+    if (elA) elA.textContent = active;
+    if (elL) elL.textContent = leave;
+    if (elQ) elQ.textContent = quit;
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", updateCounts);
+  } else {
+    updateCounts();
+  }
+})();
 </script>
 {% endblock %}
