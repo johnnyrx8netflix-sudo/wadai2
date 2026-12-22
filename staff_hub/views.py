@@ -67,6 +67,12 @@ def _parse_date_or_none(raw):
         return None
 
 
+def _parse_bool(raw, default=False):
+    if raw is None:
+        return default
+    return str(raw).strip().lower() in ("1", "true", "yes", "on")
+
+
 def _format_period(start_date, end_date):
     s = start_date.isoformat() if hasattr(start_date, "isoformat") else str(start_date or "").strip()
     e = end_date.isoformat() if hasattr(end_date, "isoformat") else str(end_date or "").strip()
@@ -642,6 +648,8 @@ def employee_working_conditions(request, pk):
         "night_rate": night_rate,
     }
     return render(request, "staff_hub/employee_working_conditions.html", ctx)
+
+
 def _build_contract_context(request, emp):
     client = getattr(emp, "client_company", None)
     dept = getattr(emp, "department", None) or getattr(emp, "client_department", None)
@@ -652,9 +660,9 @@ def _build_contract_context(request, emp):
     contract_type = request.POST.get("contract_type") or "new"
 
     if start_date_str and end_date_str:
-        period_str = f"{start_date_str} ～ {end_date_str}"
+        period_str = f"{start_date_str} \u301c {end_date_str}"
     elif start_date_str:
-        period_str = f"{start_date_str} ～"
+        period_str = f"{start_date_str} \u301c"
     else:
         period_str = ""
 
@@ -684,3 +692,176 @@ def employee_dispatch_contract(request, pk):
     emp = get_object_or_404(Employee, pk=pk)
     ctx = _build_contract_context(request, emp)
     return render(request, "staff_hub/employee_dispatch_contract.html", ctx)
+
+
+@login_required
+def client_contract_batch(request, client_pk):
+    client = get_object_or_404(ClientCompany, pk=client_pk)
+    today = date.today()
+    warning_days = 30
+
+    departments = (
+        list(ClientDepartment.objects.filter(client=client).order_by("sort_order", "id"))
+        if ClientDepartment is not None
+        else []
+    )
+    dept_map = {d.pk: d for d in departments}
+
+    employees = list(
+        _employee_queryset()
+        .filter(client_company=client)
+        .exclude(status="retired")
+        .order_by("employee_no", "id")
+    )
+
+    rows = []
+    expiring_count = 0
+    expired_count = 0
+    for emp in employees:
+        dept = _resolve_dept(emp) or (departments[0] if departments else None)
+        end_dt = getattr(dept, "contract_end_date", None) if dept else None
+        status_code = "none"
+        status_label = "期限未設定"
+        days_left = None
+        if end_dt:
+            days_left = (end_dt - today).days
+            if days_left < 0:
+                status_code = "expired"
+                status_label = f"期限切れ（{abs(days_left)}日超過）"
+                expired_count += 1
+            elif days_left <= warning_days:
+                status_code = "soon"
+                status_label = f"あと{days_left}日"
+                expiring_count += 1
+            else:
+                status_code = "ok"
+                status_label = f"あと{days_left}日"
+        rows.append(
+            {
+                "emp": emp,
+                "dept": dept,
+                "end_date": end_dt,
+                "days_left": days_left,
+                "status_code": status_code,
+                "status_label": status_label,
+                "default_checked": status_code in ("expired", "soon"),
+            }
+        )
+
+    if request.method == "POST":
+        selected_ids = [int(x) for x in request.POST.getlist("employee_ids") if x.isdigit()]
+        if not selected_ids:
+            messages.error(request, "契約書を発行する従業員を1名以上選択してください。")
+            return redirect("staff_hub:client_contract_batch", client_pk=client.pk)
+
+        contract_type = (
+            request.POST.get("contract_type")
+            if request.POST.get("contract_type") in ("new", "renewal")
+            else "renewal"
+        )
+        start_date = _parse_date_or_none(request.POST.get("start_date"))
+        end_date = _parse_date_or_none(request.POST.get("end_date"))
+        issue_date = _parse_date_or_none(request.POST.get("issue_date")) or today
+        save_history = _parse_bool(request.POST.get("save_history"), default=True)
+        update_dept_dates = _parse_bool(request.POST.get("update_dept_dates"), default=False)
+
+        period_str = _format_period(start_date, end_date)
+        selected_emps = [e for e in employees if e.pk in set(selected_ids)]
+
+        if update_dept_dates and (start_date or end_date) and ClientDepartment is not None:
+            target_dept_ids = {
+                getattr(_resolve_dept(e), "pk", None)
+                for e in selected_emps
+                if getattr(_resolve_dept(e), "pk", None)
+            }
+            for d_id in target_dept_ids:
+                d_obj = dept_map.get(d_id)
+                if d_obj:
+                    update_fields = []
+                    if start_date:
+                        d_obj.contract_start_date = start_date
+                        update_fields.append("contract_start_date")
+                    if end_date:
+                        d_obj.contract_end_date = end_date
+                        update_fields.append("contract_end_date")
+                    if update_fields:
+                        d_obj.save(update_fields=update_fields)
+
+        saved_count = 0
+        skipped_count = 0
+        contracts = []
+
+        for emp in selected_emps:
+            dept = _resolve_dept(emp) or (departments[0] if departments else None)
+
+            if save_history and EmployeeAssignmentHistory is not None and start_date and end_date:
+                exists = EmployeeAssignmentHistory.objects.filter(
+                    employee=emp,
+                    client=client,
+                    department=dept,
+                    start_date=start_date,
+                    end_date=end_date,
+                ).exists()
+                if exists:
+                    skipped_count += 1
+                else:
+                    create_kwargs = {
+                        "employee": emp,
+                        "client": client,
+                        "department": dept,
+                        "start_date": start_date,
+                        "end_date": end_date,
+                    }
+                    model_fields = {f.name for f in EmployeeAssignmentHistory._meta.fields}
+                    if "contract_type" in model_fields:
+                        create_kwargs["contract_type"] = contract_type
+                    EmployeeAssignmentHistory.objects.create(**create_kwargs)
+                    saved_count += 1
+
+            post_backup = request.POST
+            mutable_post = request.POST.copy()
+            mutable_post["contract_type"] = contract_type
+            mutable_post["hire_date"] = issue_date.isoformat()
+            if start_date:
+                mutable_post["start_date"] = start_date.isoformat()
+            if end_date:
+                mutable_post["end_date"] = end_date.isoformat()
+            request.POST = mutable_post
+            try:
+                item_ctx = _build_contract_context(request, emp)
+            finally:
+                request.POST = post_backup
+
+            item_ctx["dept"] = dept
+            item_ctx["period_str"] = period_str or item_ctx.get("period_str", "")
+            contracts.append(item_ctx)
+
+        return render(
+            request,
+            "staff_hub/employee_dispatch_contract_batch.html",
+            {
+                "client": client,
+                "contracts": contracts,
+                "contract_type": contract_type,
+                "issue_date_str": issue_date.isoformat(),
+                "period_str": period_str,
+                "saved_count": saved_count,
+                "skipped_count": skipped_count,
+            },
+        )
+
+    return render(
+        request,
+        "staff_hub/client_contract_batch.html",
+        {
+            "client": client,
+            "departments": departments,
+            "rows": rows,
+            "today": today,
+            "warning_days": warning_days,
+            "expiring_count": expiring_count,
+            "expired_count": expired_count,
+            "default_start_date": today.isoformat(),
+            "has_history_model": EmployeeAssignmentHistory is not None,
+        },
+    )

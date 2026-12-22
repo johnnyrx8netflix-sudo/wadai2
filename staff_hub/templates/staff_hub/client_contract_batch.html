@@ -1,0 +1,129 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>一括契約書発行 - {{ client.name }}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; background: #f8fafc; color: #0f172a; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    input[type="date"], select { width: 100%; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; text-align: left; font-size: 13px; }
+    th { background: #f1f5f9; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-expired { background: #fee2e2; color: #991b1b; }
+    .badge-soon { background: #fef3c7; color: #92400e; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-none { background: #e2e8f0; color: #475569; }
+    .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+    .btn { padding: 10px 16px; border-radius: 8px; border: 1px solid #1d4ed8; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .btn-sub { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+    .checks { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 style="margin:0; font-size:20px;">一括契約書発行：{{ client.name }}</h1>
+        <div style="font-size:13px; color:#475569; margin-top:4px;">
+          期限切れ：{{ expired_count }}名 ／ 30日以内：{{ expiring_count }}名
+        </div>
+      </div>
+      <a class="btn btn-sub" href="{% url 'staff_hub:client_list' %}">派遣先一覧へ戻る</a>
+    </div>
+    {% if messages %}
+      {% for m in messages %}
+        <div class="card" style="border-color:#fca5a5; background:#fef2f2; color:#991b1b;">{{ m }}</div>
+      {% endfor %}
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="card">
+        <div class="grid">
+          <div>
+            <label for="contract_type">契約区分</label>
+            <select id="contract_type" name="contract_type">
+              <option value="renewal" selected>契約更新</option>
+              <option value="new">新規契約</option>
+            </select>
+          </div>
+          <div>
+            <label for="start_date">新しい契約開始日</label>
+            <input id="start_date" type="date" name="start_date" value="{{ default_start_date }}" required>
+          </div>
+          <div>
+            <label for="end_date">新しい契約終了日</label>
+            <input id="end_date" type="date" name="end_date" required>
+          </div>
+          <div>
+            <label for="issue_date">作成日</label>
+            <input id="issue_date" type="date" name="issue_date" value="{{ default_start_date }}">
+          </div>
+        </div>
+        <div class="checks">
+          <label style="margin:0; font-weight:600;">
+            <input type="checkbox" name="save_history" value="1" {% if has_history_model %}checked{% else %}disabled{% endif %}>
+            配属履歴（EmployeeAssignmentHistory）に保存する（重複は自動スキップ）
+          </label>
+          <label style="margin:0; font-weight:600;">
+            <input type="checkbox" name="update_dept_dates" value="1">
+            対象部署の契約期間も更新する
+          </label>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong>対象従業員（レ点で選択）</strong>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn btn-sub" style="padding:6px 10px; font-size:12px;" onclick="toggleAll(true)">全選択</button>
+            <button type="button" class="btn btn-sub" style="padding:6px 10px; font-size:12px;" onclick="toggleAll(false)">全解除</button>
+            <button type="button" class="btn btn-sub" style="padding:6px 10px; font-size:12px;" onclick="selectUrgent()">期限切れ・30日以内のみ</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px;">選択</th>
+              <th>社員番号</th>
+              <th>氏名</th>
+              <th>部署</th>
+              <th>現契約終了日</th>
+              <th>期限アラート</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <td>
+                  <input class="emp-check" data-urgent="{% if row.status_code == 'expired' or row.status_code == 'soon' %}1{% else %}0{% endif %}"
+                         type="checkbox" name="employee_ids" value="{{ row.emp.pk }}" {% if row.default_checked %}checked{% endif %}>
+                </td>
+                <td>{{ row.emp.employee_no|default:"-" }}</td>
+                <td><strong>{{ row.emp.name }}</strong></td>
+                <td>{{ row.dept.name|default:"未設定" }}</td>
+                <td>{{ row.end_date|default:"未設定" }}</td>
+                <td><span class="badge badge-{{ row.status_code }}">{{ row.status_label }}</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">この派遣先に紐づく在籍従業員がいません。</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div class="actions">
+          <button type="submit" class="btn">選択した従業員の契約書をまとめて発行（A4印刷）</button>
+        </div>
+      </div>
+    </form>
+  </div>
+  <script>
+    function toggleAll(checked) { document.querySelectorAll(".emp-check").forEach(el => { el.checked = checked; }); }
+    function selectUrgent() { document.querySelectorAll(".emp-check").forEach(el => { el.checked = el.dataset.urgent === "1"; }); }
+  </script>
+</body>
+</html>

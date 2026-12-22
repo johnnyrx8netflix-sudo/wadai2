@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>労働者派遣個別契約書（一括） - {{ client.name }}</title>
+  <style>
+    @page { size: A4 portrait; margin: 12mm; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif; font-size: 10.5px; line-height: 1.45; color: #0f172a; background: #f1f5f9; }
+    .toolbar { max-width: 820px; margin: 14px auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .notice { font-size: 12px; color: #334155; }
+    .btn-group { display: flex; gap: 8px; }
+    .btn { padding: 8px 14px; border-radius: 6px; border: 1px solid #1d4ed8; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .btn-sub { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+    .sheet { max-width: 820px; margin: 0 auto 24px; background: #fff; padding: 22px 26px; border: 1px solid #cbd5e1; break-after: page; page-break-after: always; }
+    .sheet:last-child { break-after: auto; page-break-after: auto; }
+    h1 { margin: 0 0 14px; text-align: center; font-size: 18px; letter-spacing: 0.12em; border-bottom: 2px solid #0f172a; padding-bottom: 8px; }
+    .meta-row { display: flex; justify-content: space-between; font-size: 9.5px; color: #475569; margin-bottom: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+    th, td { border: 1px solid #334155; padding: 6px 8px; vertical-align: top; }
+    th { width: 24%; background: #f8fafc; text-align: left; font-weight: 700; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .party-box { border: 1px solid #334155; padding: 8px 10px; }
+    .party-title { font-weight: 800; border-bottom: 1px solid #cbd5e1; padding-bottom: 3px; margin-bottom: 6px; }
+    .articles { font-size: 9.5px; color: #1e293b; margin: 10px 0 14px; padding-left: 16px; }
+    .articles li { margin-bottom: 4px; }
+    .sign-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+    .sign-box { border: 1px solid #334155; padding: 10px 12px; min-height: 92px; }
+    .seal { float: right; width: 54px; height: 54px; border: 1px dashed #64748b; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #64748b; }
+    @media print { body { background: #fff; } .toolbar { display: none; } .sheet { border: none; margin: 0; padding: 0; max-width: none; } }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="notice">出力：{{ contracts|length }}名 ／ 履歴保存：{{ saved_count }}件（重複スキップ：{{ skipped_count }}件）</div>
+    <div class="btn-group">
+      <a class="btn btn-sub" href="{% url 'staff_hub:client_contract_batch' client.pk %}">選択画面へ戻る</a>
+      <button type="button" class="btn" onclick="window.print()">一括印刷 / PDF保存</button>
+    </div>
+  </div>
+  {% for item in contracts %}
+    {% with emp=item.emp dept=item.dept %}
+    <div class="sheet">
+      <h1>労働者派遣個別契約書</h1>
+      <div class="meta-row">
+        <span>区分：{% if item.contract_type == "renewal" %}契約更新{% else %}新規契約{% endif %}</span>
+        <span>作成日：{{ item.issue_date_str|default:item.hire_date_str|default:"年 月 日" }}</span>
+      </div>
+      <div class="two-col">
+        <div class="party-box">
+          <div class="party-title">派遣先（甲）</div>
+          <div><strong>{{ client.name|default:"（派遣先会社名）" }}</strong></div>
+          <div>所在地：{{ dept.workplace_address|default:client.address|default:"未設定" }}</div>
+          <div>部署：{{ dept.name|default:"未設定" }}</div>
+          <div>組織単位：{{ dept.org_unit_name|default:"未設定" }}{% if dept.org_unit_head_role %}（{{ dept.org_unit_head_role }}）{% endif %}</div>
+          <div>派遣先責任者：{{ dept.client_manager_name|default:client.client_manager_name|default:"未設定" }}</div>
+          <div>指揮命令者：{{ dept.commander_name|default:client.commander_name|default:"未設定" }}</div>
+        </div>
+        <div class="party-box">
+          <div class="party-title">派遣元（乙）</div>
+          <div><strong>{{ item.company_name|default:client.complaint_agency_name|default:"WADAI SUPPORT" }}</strong></div>
+          <div>派遣元責任者：{{ client.recruiter_manager_name|default:item.recruiter_manager_name|default:"未設定" }}</div>
+          <div>連絡先：{{ client.recruiter_manager_tel|default:item.company_phone|default:"未設定" }}</div>
+        </div>
+      </div>
+      <table>
+        <tr><th>1. 業務内容</th><td>{{ dept.job_description|default:"未設定" }}</td></tr>
+        <tr><th>2. 就業場所</th><td>{{ dept.workplace_name|default:client.name|default:"未設定" }}（{{ dept.workplace_address|default:client.address|default:"未設定" }}）</td></tr>
+        <tr><th>3. 派遣期間</th><td>{{ item.period_str|default:"未設定" }}</td></tr>
+        <tr><th>4. 就業時間・休憩</th><td>1直：{{ dept.shift_1_time|default:"未設定" }}{% if dept.shift_1_break_hours %} / 休憩 {{ dept.shift_1_break_hours }}{% endif %}{% if dept.shift_1_break_bands %}（{{ dept.shift_1_break_bands }}）{% endif %}</td></tr>
+        <tr><th>5. 時間外・休日労働</th><td>時間外：{% if dept.overtime_enabled != False %}有{% else %}無{% endif %}（{{ dept.overtime_limit_text|default:"36協定の範囲内" }}）</td></tr>
+        <tr><th>6. 派遣料金（税別）</th><td>通常：{% if dept.rate_normal %}{{ dept.rate_normal }}円/時{% elif item.base_wage %}{{ item.base_wage }}円/時{% else %}未設定{% endif %}（計算単位：{{ client.billing_unit_minutes|default:30 }}分）</td></tr>
+        <tr><th>7. 派遣労働者の特定</th><td>氏名：{{ emp.name|default:"未設定" }} ／ 雇用形態：{% if emp.is_indefinite_employment %}無期雇用派遣労働者{% else %}有期雇用派遣労働者{% endif %}</td></tr>
+        <tr><th>8. 苦情処理申出先</th><td>派遣先：{{ client.complaint_client_name|default:client.client_manager_name|default:"派遣先責任者" }} ／ 派遣元：{{ client.complaint_agency_name|default:"WADAI SUPPORT" }}（{{ client.complaint_agency_tel|default:"053-523-8100" }}）</td></tr>
+        <tr><th>9. 支払い方法</th><td>{{ client.payment_terms|default:"毎月20日締め・翌月末日払い" }}</td></tr>
+      </table>
+      <ol class="articles">
+        <li>甲および乙は、労働者派遣法および基本契約書に従い、適正な派遣就業を確保する。</li>
+        <li>派遣労働者の健康管理・安全衛生教育は、法令の定めに従い甲乙協力して実施する。</li>
+        <li>やむを得ない事由により契約を解除する場合は、少なくとも30日前までに相手方に通知する。</li>
+      </ol>
+      <div class="sign-grid">
+        <div class="sign-box"><div class="seal">印</div><div><strong>派遣先（甲）署名・記名</strong></div><div style="margin-top:26px;">{{ client.name|default:"" }}</div></div>
+        <div class="sign-box"><div class="seal">印</div><div><strong>派遣元（乙）署名・記名</strong></div><div style="margin-top:26px;">{{ item.company_name|default:client.complaint_agency_name|default:"WADAI SUPPORT" }}</div></div>
+      </div>
+    </div>
+    {% endwith %}
+  {% endfor %}
+</body>
+</html>
