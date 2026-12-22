@@ -219,7 +219,6 @@ h1 { margin: 0; font-size: 24px; font-weight: 800; color: var(--text); }
 }
 @media (max-width: 820px) {
   .burger { display: inline-block; }
-  
   .sidebar.open { left: 0; }
   .backdrop.open { display: block; }
   .topbar { padding: 0 14px; }
@@ -389,7 +388,6 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
   .info-grid-2{grid-template-columns:1fr}
   .hero-name{font-size:21px}
 }
-
 </style>
 <style>
 /* ADVANCE_PAY_CAL_STYLE */
@@ -640,7 +638,7 @@ tbody tr.wadai-applied-row > td {
   .table-wrap, .table-responsive, [class*="table"] {
     max-width: 100% !important;
     overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch;
+    -webkit-overflow-scrolling: touch !important;
   }
   table { width: 100% !important; max-width: 100% !important; }
 }
@@ -698,330 +696,6 @@ html, body, .shell, .layout, .main-col, .main-content, .content, main {
   top: 0 !important;
 }
 </style>
-</head>
-<body>
-<div class="shell">
-<div id="backdrop" class="backdrop" onclick="toggleNav(false)"></div>
-<aside id="sidebar" class="sidebar">
-    <div>
-      <div class="side-head">
-        <a href="{% url 'staff_hub:employee_list' %}" class="brand"><div class="logo-box">
-            <img src="{% static 'img/logo.png' %}" alt="WADAI SUPPORT" onerror="this.style.display='none';document.getElementById('svgLogo').style.display='block';">
-            <svg id="svgLogo" style="display:none;width:36px;height:36px" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#2563eb" stroke-width="2.5" fill="#eff6ff"/><path d="M9 13L14 27L20 16L26 27L31 13" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </div>
-          <div>
-            <div class="brand-name">WADAI SUPPORT</div>
-            <div class="brand-sub">管理画面</div>
-          </div>
-        </a>
-      </div>
-      <nav class="side-nav">
-        <div class="nav-sec">
-          <a href="{% url 'staff_hub:employee_list' %}" class="nav-link{% if active_menu == 'employees' or request.resolver_match.url_name == 'employee_list' or request.resolver_match.url_name == 'index' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>従業員一覧</a>
-          <a href="{% url 'staff_hub:leave_list' %}" class="nav-link{% if active_menu == 'leave' or request.resolver_match.url_name == 'leave_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>有給申請一覧</a>
-          <a href="{% url 'staff_hub:advance_list' %}" class="nav-link{% if active_menu == 'advance' or request.resolver_match.url_name == 'advance_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>前払い申請一覧</a>
-          <a href="{% url 'staff_hub:shakai_hoken_list' %}" class="nav-link{% if active_menu == 'shakai' or request.resolver_match.url_name == 'shakai_hoken_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>社会保険申請</a>
-          <a href="{% url 'staff_hub:koyo_hoken_list' %}" class="nav-link{% if active_menu == 'koyo' or request.resolver_match.url_name == 'koyo_hoken_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>雇用保険申請</a>
-        </div>
-        <div class="nav-sec">
-          <a href="{% url 'staff_hub:client_list' %}" class="nav-link{% if active_menu == 'clients' or request.resolver_match.url_name == 'client_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/></svg>派遣先追加・編集</a>
-          <div class="nav-title">設定</div>
-          <a href="{% url 'staff_hub:pin_setup' %}" class="nav-link{% if active_menu == 'pin' or request.resolver_match.url_name == 'pin_setup' %} active{% endif %}" style="padding-left:20px;"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>暗証番号設定</a>
-        </div>
-              <div class="nav-sec wadai-logout-wrap"><form method="post" action="/logout/" style="margin:0;">{% csrf_token %}<button type="submit" class="wadai-logout-btn"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>ログアウト</span></button></form></div>
-      </nav>
-    </div>
-    <div class="side-foot">従業員データは安全に管理されています</div>
-  </aside>
-  <div class="main-col">
-    <header class="topbar">
-      <div class="top-left">
-        <button type="button" class="burger" onclick="toggleNav()">&#9776;</button>
-        
-      </div>
-      <div class="top-right" style="display:flex;align-items:center;gap:8px;">
-        <a href="{% url 'staff_hub:employee_list' %}" class="btn btn-outline" style="white-space:nowrap;">従業員一覧に戻る</a>
-      </div>
-      </header>
-        <main class="container">
-      <div class="hero-banner">
-        <div>
-          <div class="hero-sub">社員番号: {{ emp.employee_no }}</div>
-          <div class="emp-title-row">
-            <div class="emp-title-left">
-              <h1 class="hero-name">{{ emp.name }}</h1>
-              <span class="emp-quick-actions">
-                {% if remaining_leave_days <= 0 %}
-                  <button type="button" class="quick-btn quick-btn-leave-disabled" disabled title="有給残数がありません">有給申請</button>
-                {% else %}
-                  <button type="button" class="quick-btn quick-btn-leave" onclick="openAppModal('leaveModalBackdrop')">有給申請</button>
-                {% endif %}
-                <button type="button" class="quick-btn quick-btn-advance" onclick="openAppModal('advanceModalBackdrop')">前払い申請</button>
-              </span>
-            </div>
-          </div>
-        </div>
-        <div class="hero-right" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;">
-      <button type="button" onclick="document.getElementById('contractSetupModal').style.display='flex'" class="btn btn-primary">联働条件通知書</button>
-      <a href="{% url 'staff_hub:employee_edit' emp.pk %}" class="btn btn-primary" style="white-space:nowrap;">訂正</a>
-          <form method="post" action="{% url 'staff_hub:employee_quit' emp.pk %}" onsubmit="return confirm('退社処理を実行しますか？');" style="display:inline-flex;align-items:center;margin:0;padding:0;border:none;">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-danger" style="white-space:nowrap;">退社処理</button>
-          </form>
-          <span class="status-chip" style="white-space:nowrap;">{{ emp.get_status_display }}</span>
-        </div>
-      </div>
-
-      {% if messages %}
-      <div class="modern-panel" style="margin-bottom:18px;border-left:4px solid #16a34a;">
-        {% for m in messages %}<div style="font-weight:700;color:#0f172a;">{{ m }}</div>{% endfor %}
-      </div>
-      {% endif %}
-
-      <div class="kpi-strip">
-        <div class="kpi-card">
-          <div class="kpi-label">入社日</div>
-          <div class="kpi-value">{{ emp.hire_date|date:"Y年n月j日" }}</div>
-          <div class="kpi-note">退社日: {{ emp.quit_date|date:"Y年n月j日"|default:"在籍中（未設定）" }}</div>
-        </div>
-        <div class="kpi-card kpi-leave">
-          <div class="kpi-label">有給残数</div>
-          <div class="kpi-value leave-num">{{ remaining_leave_days }} 日</div>
-          <div class="kpi-note">付与 {{ total_leave_days }} 日 / 消化 {{ emp.leave_used }} 日</div>
-        </div>
-        <div class="kpi-card kpi-client">
-          <div class="kpi-label">現在の派遣先</div>
-          <div class="kpi-value" style="font-size:19px;">{{ emp.client_company.name|default:"未設定" }}</div>
-          <div class="kpi-note">週所定労働日数: {{ emp.weekly_days }} 日</div>
-        </div>
-      </div>
-
-      <div class="detail-main-grid">
-        <section class="modern-panel">
-          <h2 class="panel-heading">基本情報・在籍詳細</h2>
-                    <div class="info-grid-2">
-            <div class="info-tile"><div class="info-tile-k">社員番号</div><div class="info-tile-v">{{ emp.employee_no }}</div></div>
-            <div class="info-tile"><div class="info-tile-k">氏名</div><div class="info-tile-v">{{ emp.name }}</div></div>
-            <div class="info-tile"><div class="info-tile-k">生年月日</div><div class="info-tile-v">{{ emp.birth_date|date:"Y年n月j日"|default:"-" }}</div></div>
-            <div class="info-tile"><div class="info-tile-k">携帯番号</div><div class="info-tile-v">{{ emp.phone|default:"-" }}</div></div>
-            <div class="info-tile"><div class="info-tile-k">国籍</div><div class="info-tile-v">{{ emp.nationality|default:"日本" }}</div></div>
-            <div class="info-tile"><div class="info-tile-k">通勤方法</div><div class="info-tile-v">{% if emp.commute_method == "car" %}車{% elif emp.commute_method == "motorcycle" %}バイク・原付{% elif emp.commute_method == "bicycle" %}自転車{% elif emp.commute_method == "train_bus" %}電車・バス{% elif emp.commute_method == "walk" %}徒歩{% else %}{{ emp.commute_method|default:"-" }}{% endif %}</div></div>
-            <div class="info-tile"><div class="info-tile-k">派遣先</div><div class="info-tile-v">{{ emp.client_company.name|default:"未設定" }}</div></div>
-            <div class="info-tile"><div class="info-tile-k">時給</div><div class="info-tile-v">{% if emp.hourly_wage %}{{ emp.hourly_wage }}円{% else %}-{% endif %}</div></div>
-            <div class="info-tile"><div class="info-tile-k">入社日</div><div class="info-tile-v">{{ emp.hire_date|date:"Y年n月j日" }}</div></div>
-            <div class="info-tile"><div class="info-tile-k">退社日 / 状況</div><div class="info-tile-v">{{ emp.quit_date|date:"Y年n月j日"|default:emp.get_status_display }}</div></div>
-            <div class="info-tile"><div class="info-tile-k">有給残数 / 消化</div><div class="info-tile-v">{{ remaining_leave_days }}日（消化 {{ emp.leave_used }}日）</div></div>
-            <div class="info-tile"><div class="info-tile-k">社会保険 / 雇用保険</div><div class="info-tile-v">{% if emp.shakai_hoken %}社保加入{% else %}社保未加入{% endif %} / {% if emp.koyo_hoken %}雇保加入{% else %}雇保未加入{% endif %}</div></div>
-            <div class="info-tile" style="grid-column: 1 / -1;"><div class="info-tile-k">住所</div><div class="info-tile-v">{% if emp.postal_code %}〒{{ emp.postal_code }} {% endif %}{{ emp.address|default:"-" }}</div></div>
-          </div>
-
-        </section>
-
-        <aside class="modern-panel">
-          <h2 class="panel-heading">最近の申請履歴
-{# APPROVED_BADGE_INCLUDED #}
-{% if app.status == 'approved' or app.status == 'APPROVED' or app.status == '承認済み' or app.is_approved or app.approved %}<span class="status-badge-approved">承認渏み</span>{% endif %}</h2>
-          <div style="margin-bottom:14px;">
-            <div style="font-size:12px;font-weight:800;color:#15803d;margin-bottom:8px;">有給申請</div>
-            {% if leave_apps %}
-              <div class="history-list">
-                {% for item in leave_apps %}
-                  <div class="history-item">
-                    <div>
-                      <div class="history-main">{{ item.start_date|date:"Y/m/d" }}〜{{ item.end_date|date:"Y/m/d" }}</div>
-                      <div class="history-sub">{{ item.reason|default:"理由未記入" }}</div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">{% if item.status == "approved" or item.approved_at %}<span class="status-badge-approved">承認済み</span>{% endif %}<span class="history-tag-leave">{{ item.days }}日</span></div>
-                  </div>
-                {% endfor %}
-              </div>
-            {% else %}
-              <div class="empty-hint">有給申請履歴はまだありません</div>
-            {% endif %}
-          </div>
-
-          <div>
-            <div style="font-size:12px;font-weight:800;color:#854d0e;margin-bottom:8px;">前払い申請</div>
-            {% if advance_apps %}
-              <div class="history-list">
-                {% for item in advance_apps %}
-                  <div class="history-item">
-                    <div>
-                      <div class="history-main">希望日: {{ item.pay_date|date:"Y/m/d" }}</div>
-                      <div class="history-sub">{{ item.reason|default:"理由未記入" }}</div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">{% if item.status == "approved" or item.approved_at %}<span class="status-badge-approved">承認済み</span>{% endif %}<span class="history-tag-adv">{{ item.amount }}円</span></div>
-                  </div>
-                {% endfor %}
-              </div>
-            {% else %}
-              <div class="empty-hint">前払い申請履歴はまだありません</div>
-            {% endif %}
-          </div>
-        </aside>
-      </div>
-    </main>
-  </div>
-</div>
-<script>
-function toggleNav(force) {
-  var sb = document.getElementById("sidebar");
-  var bd = document.getElementById("backdrop");
-  var next = typeof force === "boolean" ? force : !sb.classList.contains("open");
-  sb.classList.toggle("open", next);
-  bd.classList.toggle("open", next);
-}
-function filterCards() {
-  var q = (document.getElementById("q")?.value || "").toLowerCase().trim();
-  var items = document.querySelectorAll(".card[data-search]");
-  var n = 0;
-  items.forEach(function(el) {
-    var ok = !q || (el.dataset.search || "").indexOf(q) !== -1;
-    el.style.display = ok ? "block" : "none";
-    if (ok) n++;
-  });
-  var c = document.getElementById("cnt");
-  if (c) c.textContent = n;
-}
-</script>
-<div id="leaveModalBackdrop" class="app-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="leaveModalTitle" onclick="if(event.target===this)closeAppModal('leaveModalBackdrop')">
-  <div class="app-modal-card">
-    <div class="app-modal-head">
-      <h2 id="leaveModalTitle" class="app-modal-title">有給申請 <span class="app-modal-badge-leave">残有給: {{ remaining_leave_days }}日</span></h2>
-      <button type="button" class="app-modal-close" onclick="closeAppModal('leaveModalBackdrop')" aria-label="閉じる">&times;</button>
-    </div>
-    <form method="post" class="app-modal-body">
-      {% csrf_token %}
-      <div class="app-modal-emp">
-        <div>対象従業員: <strong>{{ emp.name }}</strong>（社員番号: {{ emp.employee_no }}）</div>
-        <div>付与: <strong>{{ total_leave_days }}日</strong> / 消化: <strong>{{ emp.leave_used }}日</strong></div>
-      </div>
-      <div class="app-form-grid">
-        <div class="app-field">
-          <label for="id_leave_start_date">開始日</label>
-          <input type="date" id="id_leave_start_date" name="start_date" value="2026-12-14" required>
-        </div>
-        <div class="app-field">
-          <label for="id_leave_end_date">終了日</label>
-          <input type="date" id="id_leave_end_date" name="end_date" value="2026-12-14" required>
-        </div>
-        <div class="app-field">
-          <label for="id_leave_days">取得日数</label>
-          <input type="number" id="id_leave_days" name="days" step="0.5" min="0.5" value="1.0" required>
-        </div>
-        <div class="app-field full">
-          <label for="id_leave_reason">理由</label>
-          <input type="text" id="id_leave_reason" name="reason" maxlength="255" placeholder="例：私用のため">
-        </div>
-      </div>
-      <div class="app-modal-foot">
-        <button type="button" class="app-btn-cancel" onclick="closeAppModal('leaveModalBackdrop')">キャンセル</button>
-        <button type="submit" name="save_leave" value="1" class="app-btn-submit-leave">有給申請を登録</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<div id="advanceModalBackdrop" class="app-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="advanceModalTitle" onclick="if(event.target===this)closeAppModal('advanceModalBackdrop')">
-  <div class="app-modal-card">
-    <div class="app-modal-head">
-      <h2 id="advanceModalTitle" class="app-modal-title">前払い申請 <span class="app-modal-badge-adv">5,000円単位</span></h2>
-      <button type="button" class="app-modal-close" onclick="closeAppModal('advanceModalBackdrop')" aria-label="閉じる">&times;</button>
-    </div>
-    <form method="post" class="app-modal-body">
-      {% csrf_token %}
-      <div class="app-modal-emp">
-        <div>対象従業員: <strong>{{ emp.name }}</strong>（社員番号: {{ emp.employee_no }}）</div>
-        <div>派遣先: <strong>{{ emp.client_company.name|default:"未設定" }}</strong></div>
-      </div>
-      <div class="app-form-grid">
-        <div class="app-field">
-          <label for="id_adv_amount">申請金額</label>
-          <select id="id_adv_amount" name="amount" required>
-              <option value="5000">5,000円</option>
-              <option value="10000">10,000円</option>
-              <option value="15000">15,000円</option>
-              <option value="20000">20,000円</option>
-              <option value="25000">25,000円</option>
-              <option value="30000">30,000円</option>
-              <option value="35000">35,000円</option>
-              <option value="40000">40,000円</option>
-              <option value="45000">45,000円</option>
-              <option value="50000">50,000円</option>
-              <option value="55000">55,000円</option>
-              <option value="60000">60,000円</option>
-              <option value="65000">65,000円</option>
-              <option value="70000">70,000円</option>
-              <option value="75000">75,000円</option>
-              <option value="80000">80,000円</option>
-              <option value="85000">85,000円</option>
-              <option value="90000">90,000円</option>
-              <option value="95000">95,000円</option>
-              <option value="100000">100,000円</option>
-              <option value="105000">105,000円</option>
-              <option value="110000">110,000円</option>
-              <option value="115000">115,000円</option>
-              <option value="120000">120,000円</option>
-              <option value="125000">125,000円</option>
-              <option value="130000">130,000円</option>
-              <option value="135000">135,000円</option>
-              <option value="140000">140,000円</option>
-              <option value="145000">145,000円</option>
-              <option value="150000">150,000円</option>
-              <option value="155000">155,000円</option>
-              <option value="160000">160,000円</option>
-              <option value="165000">165,000円</option>
-              <option value="170000">170,000円</option>
-              <option value="175000">175,000円</option>
-              <option value="180000">180,000円</option>
-              <option value="185000">185,000円</option>
-              <option value="190000">190,000円</option>
-              <option value="195000">195,000円</option>
-              <option value="200000">200,000円</option>
-          </select>
-        </div>
-        <div class="app-field">
-          <label for="id_adv_pay_date">希望日</label>
-          <input type="date" id="id_adv_pay_date" name="pay_date" value="2026-12-14" required>
-        </div>
-        <div class="app-field full">
-          <label for="id_adv_reason">理由</label>
-          <input type="text" id="id_adv_reason" name="reason" maxlength="255" placeholder="例：急な出費のため">
-        </div>
-      </div>
-      <div class="app-modal-foot">
-        <button type="button" class="app-btn-cancel" onclick="closeAppModal('advanceModalBackdrop')">キャンセル</button>
-        <button type="submit" name="save_advance" value="1" class="app-btn-submit-adv">前払い申請を登録</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<script>
-function openAppModal(id) {
-  var el = document.getElementById(id);
-  if (!el) return;
-  el.classList.add("is-open");
-  document.body.style.overflow = "hidden";
-}
-function closeAppModal(id) {
-  var el = document.getElementById(id);
-  if (!el) return;
-  el.classList.remove("is-open");
-  if (!document.querySelector(".app-modal-backdrop.is-open")) {
-    document.body.style.overflow = "";
-  }
-}
-document.addEventListener("keydown", function(e) {
-  if (e.key === "Escape") {
-    document.querySelectorAll(".app-modal-backdrop.is-open").forEach(function(m) {
-      m.classList.remove("is-open");
-    });
-    document.body.style.overflow = "";
-  }
-});
-</script>
-
 <style id="wadaiFixCalendarBoxStyle">
   .modal-backdrop .wadai-date-group,
   .modal .wadai-date-group,
@@ -1070,7 +744,6 @@ document.addEventListener("keydown", function(e) {
     }
   }
 </style>
-
 <style id="wadaiModalDateFitStyle">
   .app-modal-backdrop {
     padding: 12px !important;
@@ -1132,7 +805,6 @@ document.addEventListener("keydown", function(e) {
     text-align: left !important;
   }
 </style>
-
 <style>
   .leave-cal-box {
     margin: 12px 0 14px;
@@ -1247,6 +919,648 @@ document.addEventListener("keydown", function(e) {
     filter: grayscale(0.5);
   }
 </style>
+<style>
+/* MOBILE_SIDEBAR_UNPIN */
+@media (max-width: 768px) {
+  aside,
+  .sidebar,
+  .left-sidebar,
+  .side-nav,
+  [class*="sidebar"],
+  [class*="sidenav"] {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    transform: none !important;
+    z-index: auto !important;
+  }
+  .sidebar:not(.open):not(.is-open):not(.show),
+  .left-sidebar:not(.open):not(.is-open):not(.show),
+  aside.sidebar:not(.open):not(.is-open):not(.show) {
+    display: none !important;
+  }
+  .sidebar.open,
+  .sidebar.is-open,
+  .sidebar.show,
+  .left-sidebar.open,
+  .left-sidebar.is-open,
+  .left-sidebar.show,
+  aside.open,
+  aside.is-open,
+  aside.show {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+  }
+  main,
+  .main-content,
+  .content,
+  [class*="main-content"] {
+    margin-left: 0 !important;
+    padding-left: 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  .sidebar-backdrop,
+  .drawer-backdrop,
+  [class*="backdrop"] {
+    display: none !important;
+  }
+}
+</style>
+<style>
+/* HIDE_BACK_BUTTON */
+.back-btn,
+.btn-back,
+.nav-back,
+[class*="back-btn"],
+[class*="back_btn"] {
+  display: none !important;
+}
+</style>
+<style id="wadaiRemoveBackBtnStyle">
+  #wadaiBackBtn,
+  .wadai-back-btn {
+    display: none !important;
+  }
+</style>
+<style id="wadaiBurgerLogoStyle">
+@media (max-width: 820px) {
+  .topbar .burger,
+  header.topbar .burger,
+  button.burger {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: 1.5px solid #cbd5e1 !important;
+    background: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+  }
+  .topbar .burger img.wadai-burger-logo-img,
+  header.topbar .burger img.wadai-burger-logo-img,
+  button.burger img.wadai-burger-logo-img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 50% !important;
+    display: block !important;
+  }
+}
+</style>
+<style id="wadaiAllPagesBurgerLogoStyle">
+.burger,
+button.burger,
+#wadaiMobileBurger,
+.menu-btn,
+.mobile-menu-btn,
+[data-burger],
+[aria-label*="menu" i] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1.5px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+}
+.burger img.wadai-all-logo-img,
+button.burger img.wadai-all-logo-img,
+#wadaiMobileBurger img.wadai-all-logo-img,
+.menu-btn img.wadai-all-logo-img,
+.mobile-menu-btn img.wadai-all-logo-img,
+[data-burger] img.wadai-all-logo-img,
+[aria-label*="menu" i] img.wadai-all-logo-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: 50% !important;
+  display: block !important;
+}
+</style>
+<style id="wadaiUnblockClicksStyle">
+@media (max-width: 820px) {
+  #backdrop:not(.open),
+  #wadaiBurgerBackdrop:not([style*="display: block"]),
+  #wadaiAllMobileBackdrop:not([style*="display: block"]),
+  #wadaiEmpBackdrop:not([style*="display: block"]) {
+    pointer-events: none !important;
+  }
+  main,
+  .main-col,
+  .container,
+  .content,
+  form,
+  table,
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    pointer-events: auto !important;
+  }
+}
+</style>
+<style id="wadaiTableCellFixStyle">
+@media (max-width: 820px) {
+  .main-col, .main-content, .content, .container, .page-wrap, .layout, main {
+    margin-left: 0 !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box !important;
+  }
+  .card, .panel, .box, .table-card, .section-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+    overflow: hidden;
+  }
+  .table-wrap, .table-responsive, .table-scroll, .card > div:has(table) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  table {
+    width: max-content !important;
+    min-width: 100% !important;
+    border-collapse: collapse !important;
+  }
+  table th, table td {
+    white-space: nowrap !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+}
+</style>
+<style id="wadaiCleanTopBand">
+.wadai-top-page-bar, .wadai-top-bar, .top-page-bar, .page-subbar, .sub-topbar { display: none !important; }
+.main-col > .topbar + div:empty, .main-col > .topbar + section:empty { display: none !important; }
+</style>
+<style id="wadaiDisabledLeaveBtnStyle">
+  .quick-btn-leave-disabled,
+  .quick-btn-leave-disabled:hover {
+    background: #e2e8f0 !important;
+    color: #94a3b8 !important;
+    border-color: #cbd5e1 !important;
+    cursor: not-allowed !important;
+    opacity: 0.85;
+    box-shadow: none !important;
+  }
+</style>
+<script id="wadaiTopbarPageTitleScript">
+(function() {
+  function resolvePageName() {
+    var path = window.location.pathname || '';
+    var map = [
+      ['/hub/employees/', '従業員一覧'],
+      ['/hub/leaves/', '有給申請一覧'],
+      ['/hub/advances/', '前払い申請一覧'],
+      ['/hub/shakai-hoken/', '社会保険申請'],
+      ['/hub/koyo-hoken/', '雇用保険申請'],
+      ['/hub/clients/', '派遣先追加・編集'],
+      ['/hub/pin/', '暗証番号設定']
+    ];
+    for (var i = 0; i < map.length; i++) {
+      if (path.indexOf(map[i][0]) !== -1) return map[i][1];
+    }
+    var h1 = document.querySelector('h1');
+    if (h1 && h1.textContent.trim()) return h1.textContent.trim();
+    var rawTitle = (document.title || '').split('|')[0].split('-')[0].trim();
+    return rawTitle || '管理画面';
+  }
+  function applyTopbarTitle() {
+    var titleText = resolvePageName();
+    var existing = document.getElementById('wadaiTopPageBar');
+    if (!existing) {
+      var bar = document.createElement('div');
+      bar.id = 'wadaiTopPageBar';
+      bar.className = 'wadai-top-page-bar';
+      var span = document.createElement('span');
+      span.id = 'wadaiTopPageTitleText';
+      span.className = 'wadai-top-page-title';
+      span.textContent = titleText;
+      bar.appendChild(span);
+      var target = document.querySelector('.main-col, .main-content, .content, main') || document.body;
+      if (target && target.firstChild) {
+        target.insertBefore(bar, target.firstChild);
+      } else if (target) {
+        target.appendChild(bar);
+      }
+    } else {
+      var label = document.getElementById('wadaiTopPageTitleText');
+      if (label) label.textContent = titleText;
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyTopbarTitle);
+  } else {
+    applyTopbarTitle();
+  }
+})();
+</script>
+</head>
+<body>
+<div class="shell">
+<div id="backdrop" class="backdrop" onclick="toggleNav(false)"></div>
+<aside id="sidebar" class="sidebar">
+    <div>
+      <div class="side-head">
+        <a href="{% url 'staff_hub:employee_list' %}" class="brand"><div class="logo-box">
+            <img src="{% static 'img/logo.png' %}" alt="WADAI SUPPORT" onerror="this.style.display='none';document.getElementById('svgLogo').style.display='block';">
+            <svg id="svgLogo" style="display:none;width:36px;height:36px" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#2563eb" stroke-width="2.5" fill="#eff6ff"/><path d="M9 13L14 27L20 16L26 27L31 13" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div>
+            <div class="brand-name">WADAI SUPPORT</div>
+            <div class="brand-sub">管理画面</div>
+          </div>
+        </a>
+      </div>
+      <nav class="side-nav">
+        <div class="nav-sec">
+          <a href="{% url 'staff_hub:employee_list' %}" class="nav-link{% if active_menu == 'employees' or request.resolver_match.url_name == 'employee_list' or request.resolver_match.url_name == 'index' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>従業員一覧</a>
+          <a href="{% url 'staff_hub:leave_list' %}" class="nav-link{% if active_menu == 'leave' or request.resolver_match.url_name == 'leave_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>有給申請一覧</a>
+          <a href="{% url 'staff_hub:advance_list' %}" class="nav-link{% if active_menu == 'advance' or request.resolver_match.url_name == 'advance_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>前払い申請一覧</a>
+          <a href="{% url 'staff_hub:shakai_hoken_list' %}" class="nav-link{% if active_menu == 'shakai' or request.resolver_match.url_name == 'shakai_hoken_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>社会保険申請</a>
+          <a href="{% url 'staff_hub:koyo_hoken_list' %}" class="nav-link{% if active_menu == 'koyo' or request.resolver_match.url_name == 'koyo_hoken_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>雇用保険申請</a>
+        </div>
+        <div class="nav-sec">
+          <a href="{% url 'staff_hub:client_list' %}" class="nav-link{% if active_menu == 'clients' or request.resolver_match.url_name == 'client_list' %} active{% endif %}"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/></svg>派遣先追加・編集</a>
+          <div class="nav-title">設定</div>
+          <a href="{% url 'staff_hub:pin_setup' %}" class="nav-link{% if active_menu == 'pin' or request.resolver_match.url_name == 'pin_setup' %} active{% endif %}" style="padding-left:20px;"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>暗証番号設定</a>
+        </div>
+              <div class="nav-sec wadai-logout-wrap"><form method="post" action="/logout/" style="margin:0;">{% csrf_token %}<button type="submit" class="wadai-logout-btn"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>ログアウト</span></button></form></div>
+      </nav>
+    </div>
+    <div class="side-foot">従業員データは安全に管理されています</div>
+  </aside>
+  <div class="main-col">
+    <header class="topbar">
+      <div class="top-left">
+        <button type="button" class="burger" onclick="toggleNav()">&#9776;</button>
+      </div>
+      <div class="top-right" style="display:flex;align-items:center;gap:8px;">
+        <a href="{% url 'staff_hub:employee_list' %}" class="btn btn-outline" style="white-space:nowrap;">従業員一覧に戻る</a>
+      </div>
+    </header>
+    <main class="container">
+      <div class="hero-banner">
+        <div>
+          <div class="hero-sub">社員番号: {{ emp.employee_no }}</div>
+          <div class="emp-title-row">
+            <div class="emp-title-left">
+              <h1 class="hero-name">{{ emp.name }}</h1>
+              <span class="emp-quick-actions">
+                {% if remaining_leave_days <= 0 %}
+                  <button type="button" class="quick-btn quick-btn-leave-disabled" disabled title="有給残数がありません">有給申請</button>
+                {% else %}
+                  <button type="button" class="quick-btn quick-btn-leave" onclick="openAppModal('leaveModalBackdrop')">有給申請</button>
+                {% endif %}
+                <button type="button" class="quick-btn quick-btn-advance" onclick="openAppModal('advanceModalBackdrop')">前払い申請</button>
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-right" style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap;flex-shrink:0;">
+          <button type="button" onclick="document.getElementById('contractSetupModal').style.display='flex'" class="btn btn-primary">労働条件通知書</button>
+          <a href="{% url 'staff_hub:employee_edit' emp.pk %}" class="btn btn-primary" style="white-space:nowrap;">訂正</a>
+          <form method="post" action="{% url 'staff_hub:employee_quit' emp.pk %}" onsubmit="return confirm('退社処理を実行しますか？');" style="display:inline-flex;align-items:center;margin:0;padding:0;border:none;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger" style="white-space:nowrap;">退社処理</button>
+          </form>
+          <span class="status-chip" style="white-space:nowrap;">{{ emp.get_status_display }}</span>
+        </div>
+      </div>
+
+      {% if messages %}
+      <div class="modern-panel" style="margin-bottom:18px;border-left:4px solid #16a34a;">
+        {% for m in messages %}<div style="font-weight:700;color:#0f172a;">{{ m }}</div>{% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-label">入社日</div>
+          <div class="kpi-value">{{ emp.hire_date|date:"Y年n月j日" }}</div>
+          <div class="kpi-note">退社日: {{ emp.quit_date|date:"Y年n月j日"|default:"在籍中（未設定）" }}</div>
+        </div>
+        <div class="kpi-card kpi-leave">
+          <div class="kpi-label">有給残数</div>
+          <div class="kpi-value leave-num">{{ remaining_leave_days }} 日</div>
+          <div class="kpi-note">付与 {{ total_leave_days }} 日 / 消化 {{ emp.leave_used }} 日</div>
+        </div>
+        <div class="kpi-card kpi-client">
+          <div class="kpi-label">現在の派遣先</div>
+          <div class="kpi-value" style="font-size:19px;">{{ emp.client_company.name|default:"未設定" }}</div>
+          <div class="kpi-note">週所定労働日数: {{ emp.weekly_days }} 日</div>
+        </div>
+      </div>
+
+      <div class="detail-main-grid">
+        <section class="modern-panel">
+          <h2 class="panel-heading">基本情報・在籍詳細</h2>
+          <div class="info-grid-2">
+            <div class="info-tile"><div class="info-tile-k">社員番号</div><div class="info-tile-v">{{ emp.employee_no }}</div></div>
+            <div class="info-tile"><div class="info-tile-k">氏名</div><div class="info-tile-v">{{ emp.name }}</div></div>
+            <div class="info-tile"><div class="info-tile-k">生年月日</div><div class="info-tile-v">{{ emp.birth_date|date:"Y年n月j日"|default:"-" }}</div></div>
+            <div class="info-tile"><div class="info-tile-k">携帯番号</div><div class="info-tile-v">{{ emp.phone|default:"-" }}</div></div>
+            <div class="info-tile"><div class="info-tile-k">国籍</div><div class="info-tile-v">{{ emp.nationality|default:"日本" }}</div></div>
+            <div class="info-tile"><div class="info-tile-k">通勤方法</div><div class="info-tile-v">{% if emp.commute_method == "car" %}車{% elif emp.commute_method == "motorcycle" %}バイク・原付{% elif emp.commute_method == "bicycle" %}自転車{% elif emp.commute_method == "train_bus" %}電車・バス{% elif emp.commute_method == "walk" %}徒歩{% else %}{{ emp.commute_method|default:"-" }}{% endif %}</div></div>
+            <div class="info-tile"><div class="info-tile-k">派遣先</div><div class="info-tile-v">{{ emp.client_company.name|default:"未設定" }}</div></div>
+            <div class="info-tile"><div class="info-tile-k">時給</div><div class="info-tile-v">{% if emp.hourly_wage %}{{ emp.hourly_wage }}円{% else %}-{% endif %}</div></div>
+            <div class="info-tile"><div class="info-tile-k">入社日</div><div class="info-tile-v">{{ emp.hire_date|date:"Y年n月j日" }}</div></div>
+            <div class="info-tile"><div class="info-tile-k">退社日 / 状況</div><div class="info-tile-v">{{ emp.quit_date|date:"Y年n月j日"|default:emp.get_status_display }}</div></div>
+            <div class="info-tile"><div class="info-tile-k">有給残数 / 消化</div><div class="info-tile-v">{{ remaining_leave_days }}日（消化 {{ emp.leave_used }}日）</div></div>
+            <div class="info-tile"><div class="info-tile-k">社会保険 / 雇用保険</div><div class="info-tile-v">{% if emp.shakai_hoken %}社保加入{% else %}社保未加入{% endif %} / {% if emp.koyo_hoken %}雇保加入{% else %}雇保未加入{% endif %}</div></div>
+            <div class="info-tile" style="grid-column: 1 / -1;"><div class="info-tile-k">住所</div><div class="info-tile-v">{% if emp.postal_code %}〒{{ emp.postal_code }} {% endif %}{{ emp.address|default:"-" }}</div></div>
+          </div>
+        </section>
+
+        <aside class="modern-panel">
+          <h2 class="panel-heading">最近の申請履歴
+{# APPROVED_BADGE_INCLUDED #}
+{% if app.status == 'approved' or app.status == 'APPROVED' or app.status == '承認済み' or app.is_approved or app.approved %}<span class="status-badge-approved">承認済み</span>{% endif %}</h2>
+          <div style="margin-bottom:14px;">
+            <div style="font-size:12px;font-weight:800;color:#15803d;margin-bottom:8px;">有給申請</div>
+            {% if leave_apps %}
+              <div class="history-list">
+                {% for item in leave_apps %}
+                  <div class="history-item">
+                    <div>
+                      <div class="history-main">{{ item.start_date|date:"Y/m/d" }}〜{{ item.end_date|date:"Y/m/d" }}</div>
+                      <div class="history-sub">{{ item.reason|default:"理由未記入" }}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">{% if item.status == "approved" or item.approved_at %}<span class="status-badge-approved">承認済み</span>{% endif %}<span class="history-tag-leave">{{ item.days }}日</span></div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-hint">有給申請履歴はまだありません</div>
+            {% endif %}
+          </div>
+
+          <div>
+            <div style="font-size:12px;font-weight:800;color:#854d0e;margin-bottom:8px;">前払い申請</div>
+            {% if advance_apps %}
+              <div class="history-list">
+                {% for item in advance_apps %}
+                  <div class="history-item">
+                    <div>
+                      <div class="history-main">希望日: {{ item.pay_date|date:"Y/m/d" }}</div>
+                      <div class="history-sub">{{ item.reason|default:"理由未記入" }}</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">{% if item.status == "approved" or item.approved_at %}<span class="status-badge-approved">承認済み</span>{% endif %}<span class="history-tag-adv">{{ item.amount }}円</span></div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-hint">前払い申請履歴はまだありません</div>
+            {% endif %}
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="leaveModalBackdrop" class="app-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="leaveModalTitle" onclick="if(event.target===this)closeAppModal('leaveModalBackdrop')">
+  <div class="app-modal-card">
+    <div class="app-modal-head">
+      <h2 id="leaveModalTitle" class="app-modal-title">有給申請 <span class="app-modal-badge-leave">残有給: {{ remaining_leave_days }}日</span></h2>
+      <button type="button" class="app-modal-close" onclick="closeAppModal('leaveModalBackdrop')" aria-label="閉じる">&times;</button>
+    </div>
+    <form method="post" class="app-modal-body">
+      {% csrf_token %}
+      <div class="app-modal-emp">
+        <div>対象従業員: <strong>{{ emp.name }}</strong>（社員番号: {{ emp.employee_no }}）</div>
+        <div>付与: <strong>{{ total_leave_days }}日</strong> / 消化: <strong>{{ emp.leave_used }}日</strong></div>
+      </div>
+      <div class="app-form-grid">
+        <div class="app-field">
+          <label for="id_leave_start_date">開始日</label>
+          <input type="date" id="id_leave_start_date" name="start_date" value="2026-12-14" required>
+        </div>
+        <div class="app-field">
+          <label for="id_leave_end_date">終了日</label>
+          <input type="date" id="id_leave_end_date" name="end_date" value="2026-12-14" required>
+        </div>
+        <div class="app-field">
+          <label for="id_leave_days">取得日数</label>
+          <input type="number" id="id_leave_days" name="days" step="0.5" min="0.5" value="1.0" required>
+        </div>
+        <div class="app-field full">
+          <label for="id_leave_reason">理由</label>
+          <input type="text" id="id_leave_reason" name="reason" maxlength="255" placeholder="例：私用のため">
+        </div>
+      </div>
+      <div class="app-modal-foot">
+        <button type="button" class="app-btn-cancel" onclick="closeAppModal('leaveModalBackdrop')">キャンセル</button>
+        <button type="submit" name="save_leave" value="1" class="app-btn-submit-leave">有給申請を登録</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="advanceModalBackdrop" class="app-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="advanceModalTitle" onclick="if(event.target===this)closeAppModal('advanceModalBackdrop')">
+  <div class="app-modal-card">
+    <div class="app-modal-head">
+      <h2 id="advanceModalTitle" class="app-modal-title">前払い申請 <span class="app-modal-badge-adv">5,000円単位</span></h2>
+      <button type="button" class="app-modal-close" onclick="closeAppModal('advanceModalBackdrop')" aria-label="閉じる">&times;</button>
+    </div>
+    <form method="post" class="app-modal-body">
+      {% csrf_token %}
+      <div class="app-modal-emp">
+        <div>対象従業員: <strong>{{ emp.name }}</strong>（社員番号: {{ emp.employee_no }}）</div>
+        <div>派遣先: <strong>{{ emp.client_company.name|default:"未設定" }}</strong></div>
+      </div>
+      <div class="app-form-grid">
+        <div class="app-field">
+          <label for="id_adv_amount">申請金額</label>
+          <select id="id_adv_amount" name="amount" required>
+            <option value="5000">5,000円</option>
+            <option value="10000">10,000円</option>
+            <option value="15000">15,000円</option>
+            <option value="20000">20,000円</option>
+            <option value="25000">25,000円</option>
+            <option value="30000">30,000円</option>
+            <option value="35000">35,000円</option>
+            <option value="40000">40,000円</option>
+            <option value="45000">45,000円</option>
+            <option value="50000">50,000円</option>
+            <option value="55000">55,000円</option>
+            <option value="60000">60,000円</option>
+            <option value="65000">65,000円</option>
+            <option value="70000">70,000円</option>
+            <option value="75000">75,000円</option>
+            <option value="80000">80,000円</option>
+            <option value="85000">85,000円</option>
+            <option value="90000">90,000円</option>
+            <option value="95000">95,000円</option>
+            <option value="100000">100,000円</option>
+            <option value="105000">105,000円</option>
+            <option value="110000">110,000円</option>
+            <option value="115000">115,000円</option>
+            <option value="120000">120,000円</option>
+            <option value="125000">125,000円</option>
+            <option value="130000">130,000円</option>
+            <option value="135000">135,000円</option>
+            <option value="140000">140,000円</option>
+            <option value="145000">145,000円</option>
+            <option value="150000">150,000円</option>
+            <option value="155000">155,000円</option>
+            <option value="160000">160,000円</option>
+            <option value="165000">165,000円</option>
+            <option value="170000">170,000円</option>
+            <option value="175000">175,000円</option>
+            <option value="180000">180,000円</option>
+            <option value="185000">185,000円</option>
+            <option value="190000">190,000円</option>
+            <option value="195000">195,000円</option>
+            <option value="200000">200,000円</option>
+          </select>
+        </div>
+        <div class="app-field">
+          <label for="id_adv_pay_date">希望日</label>
+          <input type="date" id="id_adv_pay_date" name="pay_date" value="2026-12-14" required>
+        </div>
+        <div class="app-field full">
+          <label for="id_adv_reason">理由</label>
+          <input type="text" id="id_adv_reason" name="reason" maxlength="255" placeholder="例：急な出費のため">
+        </div>
+      </div>
+      <div class="app-modal-foot">
+        <button type="button" class="app-btn-cancel" onclick="closeAppModal('advanceModalBackdrop')">キャンセル</button>
+        <button type="submit" name="save_advance" value="1" class="app-btn-submit-adv">前払い申請を登録</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="contractSetupModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#fff; border-radius:14px; padding:22px; width:100%; max-width:460px; box-shadow:0 20px 40px rgba(0,0,0,0.22);">
+    <h3 style="margin:0 0 14px; font-size:17px; font-weight:800;">契約作成前の入力</h3>
+    <form method="post" action="{% url 'staff_hub:employee_working_conditions' emp.pk %}">
+      {% csrf_token %}
+      <input type="hidden" id="contractTypeInput" name="contract_type" value="new">
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
+        <button type="button" id="btnTypeNew" onclick="selectContractType('new')" style="padding:10px; border-radius:8px; border:2px solid #2563eb; background:#eff6ff; color:#1d4ed8; font-weight:800; cursor:pointer;">新規入社</button>
+        <button type="button" id="btnTypeRenewal" onclick="selectContractType('renewal')" style="padding:10px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-weight:800; cursor:pointer;">契約の更新</button>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">入社日</label>
+        <input type="date" name="hire_date" value="{{ emp.hire_date|date:'Y-m-d'|default:emp.hire_date|default:'' }}" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+      </div>
+
+      <div id="periodLabel" style="font-size:12px; font-weight:700; margin-bottom:6px;">新規入社 / 開始日 - 終了日</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
+        <div>
+          <label style="display:block; font-size:11.5px; font-weight:700; color:#475569; margin-bottom:4px;">開始日</label>
+          <input type="date" name="start_date" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+        </div>
+        <div>
+          <label style="display:block; font-size:11.5px; font-weight:700; color:#475569; margin-bottom:4px;">終了日</label>
+          <input type="date" name="end_date" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" onclick="document.getElementById('contractSetupModal').style.display='none'" class="btn">キャンセル</button>
+        <button type="submit" class="btn btn-primary">契約を作成する</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function toggleNav(force) {
+  var sb = document.getElementById("sidebar");
+  var bd = document.getElementById("backdrop");
+  var next = typeof force === "boolean" ? force : !sb.classList.contains("open");
+  sb.classList.toggle("open", next);
+  bd.classList.toggle("open", next);
+}
+function filterCards() {
+  var q = (document.getElementById("q")?.value || "").toLowerCase().trim();
+  var items = document.querySelectorAll(".card[data-search]");
+  var n = 0;
+  items.forEach(function(el) {
+    var ok = !q || (el.dataset.search || "").indexOf(q) !== -1;
+    el.style.display = ok ? "block" : "none";
+    if (ok) n++;
+  });
+  var c = document.getElementById("cnt");
+  if (c) c.textContent = n;
+}
+function openAppModal(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add("is-open");
+  document.body.style.overflow = "hidden";
+}
+function closeAppModal(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove("is-open");
+  if (!document.querySelector(".app-modal-backdrop.is-open")) {
+    document.body.style.overflow = "";
+  }
+}
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Escape") {
+    document.querySelectorAll(".app-modal-backdrop.is-open").forEach(function(m) {
+      m.classList.remove("is-open");
+    });
+    document.body.style.overflow = "";
+  }
+});
+function selectContractType(type) {
+  document.getElementById("contractTypeInput").value = type;
+  var btnNew = document.getElementById("btnTypeNew");
+  var btnRen = document.getElementById("btnTypeRenewal");
+  var lbl = document.getElementById("periodLabel");
+  if (type === "new") {
+    btnNew.style.border = "2px solid #2563eb";
+    btnNew.style.background = "#eff6ff";
+    btnNew.style.color = "#1d4ed8";
+    btnRen.style.border = "1px solid #cbd5e1";
+    btnRen.style.background = "#f8fafc";
+    btnRen.style.color = "#334155";
+    lbl.textContent = "新規入社 / 開始日 - 終了日";
+  } else {
+    btnRen.style.border = "2px solid #2563eb";
+    btnRen.style.background = "#eff6ff";
+    btnRen.style.color = "#1d4ed8";
+    btnNew.style.border = "1px solid #cbd5e1";
+    btnNew.style.background = "#f8fafc";
+    btnNew.style.color = "#334155";
+    lbl.textContent = "契約の更新 / 開始日 - 終了日";
+  }
+}
+</script>
+
 <script>
 (function() {
   const bookedRanges = JSON.parse('{{ booked_leave_ranges_json|default:"[]"|escapejs }}');
@@ -1307,12 +1621,12 @@ document.addEventListener("keydown", function(e) {
     sel.required = true;
 
     const opts = [
-      ["", "\u9078\u629e\u3057\u3066\u304f\u3060\u3055\u3044"],
+      ["", "選択してください"],
       ["0.5", "AM"],
       ["0.5_pm", "PM"],
     ];
     for (let i = 1; i <= 40; i++) {
-      opts.push([`${i}.0`, `${i}\u65e5`]);
+      opts.push([`${i}.0`, `${i}日`]);
     }
     opts.forEach(([val, label]) => {
       const opt = document.createElement("option");
@@ -1326,8 +1640,8 @@ document.addEventListener("keydown", function(e) {
   }
 
   document.addEventListener("DOMContentLoaded", function() {
-    const startInput = document.querySelector('input[name="start_date"]');
-    const endInput = document.querySelector('input[name="end_date"]');
+    const startInput = document.querySelector('#leaveModalBackdrop input[name="start_date"]');
+    const endInput = document.querySelector('#leaveModalBackdrop input[name="end_date"]');
     if (!startInput || !endInput) return;
 
     const form = startInput.closest("form");
@@ -1335,7 +1649,6 @@ document.addEventListener("keydown", function(e) {
     const submitBtn = form.querySelector('button[type="submit"]');
     const daysSelect = ensureDaysSelect(form);
 
-    // ??????????????
     if (daysSelect) {
       daysSelect.value = "";
     }
@@ -1346,18 +1659,18 @@ document.addEventListener("keydown", function(e) {
       <div class="leave-cal-head">
         <span id="leaveCalMonthLabel"></span>
         <div class="leave-cal-nav">
-          <button type="button" id="leaveCalPrev">&lt; \u524d\u6708</button>
-          <button type="button" id="leaveCalToday">\u4eca\u6708</button>
-          <button type="button" id="leaveCalNext">\u7fcc\u6708 &gt;</button>
+          <button type="button" id="leaveCalPrev">&lt; 前月</button>
+          <button type="button" id="leaveCalToday">今月</button>
+          <button type="button" id="leaveCalNext">翌月 &gt;</button>
         </div>
       </div>
       <div class="leave-cal-grid" id="leaveCalGrid"></div>
       <div class="leave-cal-legend">
-        <span><i class="leave-legend-dot"></i>\u7533\u8acb\u6e08\u307f\uff08\u7dd1\u8272\uff09</span>
-        <span>1\u56de\u76ee\uff1a\u958b\u59cb\u30fb\u7d42\u4e86\u65e5 \uff0f 2\u56de\u76ee\uff1a\u7d42\u4e86\u65e5</span>
+        <span><i class="leave-legend-dot"></i>申請済み（緑色）</span>
+        <span>1回目：開始・終了日 ／ 2回目：終了日</span>
       </div>
       <div class="leave-conflict-msg" id="leaveConflictMsg">
-        \u9078\u629e\u3057\u305f\u65e5\u7a0b\u306b\u306f\u3059\u3067\u306b\u6709\u7d66\u7533\u8acb\u304c\u767b\u9332\u3055\u308c\u3066\u3044\u307e\u3059\u3002\u5225\u306e\u65e5\u4ed8\u3092\u9078\u629e\u3057\u3066\u304f\u3060\u3055\u3044\u3002
+        選択した日程にはすでに有給申請が登録されています。別の日付を選択してください。
       </div>
     `;
     endInput.parentNode.insertBefore(calBox, endInput.nextSibling);
@@ -1369,7 +1682,6 @@ document.addEventListener("keydown", function(e) {
     const initDate = parseYmd(startInput.value) || new Date();
     let viewYear = initDate.getFullYear();
     let viewMonth = initDate.getMonth();
-    // 0: ?????1???????????????, 1: 1???????2???????????, 2: ??????
     let clickStep = 0;
 
     function syncDaysFromRange() {
@@ -1388,9 +1700,9 @@ document.addEventListener("keydown", function(e) {
     }
 
     function renderCalendar() {
-      monthLabel.textContent = `${viewYear}\u5e74 ${viewMonth + 1}\u6708`;
+      monthLabel.textContent = `${viewYear}年 ${viewMonth + 1}月`;
       grid.innerHTML = "";
-      ["\u65e5", "\u6708", "\u706b", "\u6c34", "\u6728", "\u91d1", "\u571f"].forEach(dow => {
+      ["日", "月", "火", "水", "木", "金", "土"].forEach(dow => {
         const el = document.createElement("div");
         el.className = "leave-cal-dow";
         el.textContent = dow;
@@ -1415,7 +1727,7 @@ document.addEventListener("keydown", function(e) {
 
         if (bookedSet.has(ymd)) {
           btn.classList.add("booked");
-          btn.title = "\u7533\u8acb\u6e08\u307f";
+          btn.title = "申請済み";
         }
         if ((startInput.value && ymd === startInput.value) || (endInput.value && ymd === endInput.value)) {
           btn.classList.add("selected");
@@ -1506,10 +1818,10 @@ document.addEventListener("keydown", function(e) {
     if (FIXED_HOLIDAYS.has(mmdd)) return true;
 
     const happyMondays = [
-      nthMondayOfMonth(y, 0, 2),  // ?????1??2???
-      nthMondayOfMonth(y, 6, 3),  // ????7??3???
-      nthMondayOfMonth(y, 8, 3),  // ?????9??3???
-      nthMondayOfMonth(y, 9, 2),  // ???????10??2???
+      nthMondayOfMonth(y, 0, 2),
+      nthMondayOfMonth(y, 6, 3),
+      nthMondayOfMonth(y, 8, 3),
+      nthMondayOfMonth(y, 9, 2),
     ];
     return happyMondays.some(hd => fmtYmd(hd) === fmtYmd(d));
   }
@@ -1548,7 +1860,7 @@ document.addEventListener("keydown", function(e) {
   }
 
   document.addEventListener("DOMContentLoaded", function() {
-    const payInput = document.querySelector('input[name="pay_date"]');
+    const payInput = document.querySelector('#advanceModalBackdrop input[name="pay_date"]');
     if (!payInput) return;
     const form = payInput.closest("form");
     if (!form) return;
@@ -1568,15 +1880,15 @@ document.addEventListener("keydown", function(e) {
       <div class="adv-cal-head">
         <span id="advCalMonthLabel"></span>
         <div class="adv-cal-nav">
-          <button type="button" id="advCalPrev">&lt; \u524d\u6708</button>
-          <button type="button" id="advCalToday">\u4eca\u6708</button>
-          <button type="button" id="advCalNext">\u7fcc\u6708 &gt;</button>
+          <button type="button" id="advCalPrev">&lt; 前月</button>
+          <button type="button" id="advCalToday">今月</button>
+          <button type="button" id="advCalNext">翌月 &gt;</button>
         </div>
       </div>
       <div class="adv-cal-grid" id="advCalGrid"></div>
       <div class="adv-cal-legend">
-        <span><i class="adv-dot-white"></i>\u9078\u629e\u53ef\u80fd\uff0810\u65e5\uff0f\u524d\u5012\u3057\uff09</span>
-        <span><i class="adv-dot-yellow"></i>\u7533\u8acb\u6e08\u307f\uff08\u9ec4\u8272\uff09</span>
+        <span><i class="adv-dot-white"></i>選択可能（10日／前倒し）</span>
+        <span><i class="adv-dot-yellow"></i>申請済み（黄色）</span>
       </div>
     `;
     payInput.parentNode.insertBefore(calBox, payInput.nextSibling);
@@ -1601,9 +1913,9 @@ document.addEventListener("keydown", function(e) {
     }
 
     function renderCalendar() {
-      monthLabel.textContent = `${viewYear}\u5e74 ${viewMonth + 1}\u6708`;
+      monthLabel.textContent = `${viewYear}年 ${viewMonth + 1}月`;
       grid.innerHTML = "";
-      ["\u65e5", "\u6708", "\u706b", "\u6c34", "\u6728", "\u91d1", "\u571f"].forEach(dow => {
+      ["日", "月", "火", "水", "木", "金", "土"].forEach(dow => {
         const el = document.createElement("div");
         el.className = "adv-cal-dow";
         el.textContent = dow;
@@ -1634,7 +1946,7 @@ document.addEventListener("keydown", function(e) {
         if (isBooked) {
           btn.classList.add("booked-adv");
           btn.disabled = true;
-          btn.title = "\u7533\u8acb\u6e0f\u307f";
+          btn.title = "申請済み";
         } else if (isEligible) {
           btn.classList.add("eligible");
           btn.addEventListener("click", function() {
@@ -1676,81 +1988,14 @@ document.addEventListener("keydown", function(e) {
   });
 })();
 </script>
-<style>
-/* MOBILE_SIDEBAR_UNPIN */
-@media (max-width: 768px) {
-  aside,
-  .sidebar,
-  .left-sidebar,
-  .side-nav,
-  [class*="sidebar"],
-  [class*="sidenav"] {
-    position: static !important;
-    top: auto !important;
-    left: auto !important;
-    height: auto !important;
-    max-height: none !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    transform: none !important;
-    z-index: auto !important;
-  }
-  .sidebar:not(.open):not(.is-open):not(.show),
-  .left-sidebar:not(.open):not(.is-open):not(.show),
-  aside.sidebar:not(.open):not(.is-open):not(.show) {
-    display: none !important;
-  }
-  .sidebar.open,
-  .sidebar.is-open,
-  .sidebar.show,
-  .left-sidebar.open,
-  .left-sidebar.is-open,
-  .left-sidebar.show,
-  aside.open,
-  aside.is-open,
-  aside.show {
-    display: block !important;
-    position: relative !important;
-    width: 100% !important;
-  }
-  main,
-  .main-content,
-  .content,
-  [class*="main-content"] {
-    margin-left: 0 !important;
-    padding-left: 16px !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-  .sidebar-backdrop,
-  .drawer-backdrop,
-  [class*="backdrop"] {
-    display: none !important;
-  }
-}
-</style>
-<style>
-/* HIDE_BACK_BUTTON */
-button,
-a,
-[role="button"] {
-  /* text check handled via script below */
-}
-.back-btn,
-.btn-back,
-.nav-back,
-[class*="back-btn"],
-[class*="back_btn"] {
-  display: none !important;
-}
-</style>
+
 <script>
 /* HIDE_BACK_BUTTON_JS */
 document.addEventListener("DOMContentLoaded", function() {
   document.querySelectorAll("button, a").forEach(function(el) {
     const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
-    if (txt === "\u2190 \u623b\u308b" || txt === "\u623b\u308b" || txt.endsWith("\u623b\u308b")) {
-      if (txt.includes("\u623b\u308b") && txt.length <= 8) {
+    if (txt === "← 戻る" || txt === "戻る" || txt.endsWith("戻る")) {
+      if (txt.includes("戻る") && txt.length <= 8) {
         el.style.setProperty("display", "none", "important");
       }
     }
@@ -1765,7 +2010,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
     document.querySelectorAll("button, a").forEach(function(el) {
       var t = (el.textContent || "").replace(/\s+/g, " ").trim();
-      if (t === "\u2190 \u623b\u308b" || t === "\u623b\u308b") {
+      if (t === "← 戻る" || t === "戻る") {
         el.remove();
       }
     });
@@ -1787,277 +2032,5 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 })();
 </script>
-<style id="wadaiRemoveBackBtnStyle">
-  #wadaiBackBtn,
-  .wadai-back-btn {
-    display: none !important;
-  }
-</style>
-
-<style id="wadaiBurgerLogoStyle">
-@media (max-width: 820px) {
-  .topbar .burger,
-  header.topbar .burger,
-  button.burger {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 38px !important;
-    height: 38px !important;
-    padding: 0 !important;
-    border-radius: 50% !important;
-    border: 1.5px solid #cbd5e1 !important;
-    background: #ffffff !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
-    overflow: hidden !important;
-    flex-shrink: 0 !important;
-  }
-  .topbar .burger img.wadai-burger-logo-img,
-  header.topbar .burger img.wadai-burger-logo-img,
-  button.burger img.wadai-burger-logo-img {
-    width: 100% !important;
-    height: 100% !important;
-    object-fit: cover !important;
-    border-radius: 50% !important;
-    display: block !important;
-  }
-}
-</style>
-
-<style id="wadaiAllPagesBurgerLogoStyle">
-.burger,
-button.burger,
-#wadaiMobileBurger,
-.menu-btn,
-.mobile-menu-btn,
-[data-burger],
-[aria-label*="????"],
-[aria-label*="menu" i] {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 38px !important;
-  height: 38px !important;
-  padding: 0 !important;
-  border-radius: 50% !important;
-  border: 1.5px solid #cbd5e1 !important;
-  background: #ffffff !important;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12) !important;
-  overflow: hidden !important;
-  flex-shrink: 0 !important;
-}
-.burger img.wadai-all-logo-img,
-button.burger img.wadai-all-logo-img,
-#wadaiMobileBurger img.wadai-all-logo-img,
-.menu-btn img.wadai-all-logo-img,
-.mobile-menu-btn img.wadai-all-logo-img,
-[data-burger] img.wadai-all-logo-img,
-[aria-label*="????"] img.wadai-all-logo-img,
-[aria-label*="menu" i] img.wadai-all-logo-img {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-  border-radius: 50% !important;
-  display: block !important;
-}
-</style>
-
-<style id="wadaiUnblockClicksStyle">
-@media (max-width: 820px) {
-  #backdrop:not(.open),
-  #wadaiBurgerBackdrop:not([style*="display: block"]),
-  #wadaiAllMobileBackdrop:not([style*="display: block"]),
-  #wadaiEmpBackdrop:not([style*="display: block"]) {
-    pointer-events: none !important;
-  }
-  main,
-  .main-col,
-  .container,
-  .content,
-  form,
-  table,
-  a,
-  button,
-  input,
-  select,
-  textarea {
-    pointer-events: auto !important;
-  }
-}
-</style>
-
-<style id="wadaiTableCellFixStyle">
-@media (max-width: 820px) {
-  .main-col, .main-content, .content, .container, .page-wrap, .layout, main {
-    margin-left: 0 !important;
-    padding-left: 12px !important;
-    padding-right: 12px !important;
-    width: 100% !important;
-    max-width: 100vw !important;
-    box-sizing: border-box !important;
-  }
-  .card, .panel, .box, .table-card, .section-card {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin-left: 0 !important;
-    margin-right: 0 !important;
-    box-sizing: border-box !important;
-    overflow: hidden;
-  }
-  .table-wrap, .table-responsive, .table-scroll, .card > div:has(table) {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
-  table {
-    width: max-content !important;
-    min-width: 100% !important;
-    border-collapse: collapse !important;
-  }
-  table th, table td {
-    white-space: nowrap !important;
-    word-break: normal !important;
-    overflow-wrap: normal !important;
-    padding-left: 10px !important;
-    padding-right: 10px !important;
-  }
-}
-</style>
-<script id="wadaiTopbarPageTitleScript">
-(function() {
-  function resolvePageName() {
-    var path = window.location.pathname || '';
-    var map = [
-      ['/hub/employees/', '従業員一覧'],
-      ['/hub/leaves/', '有給申請一覧'],
-      ['/hub/advances/', '前払い申請一覧'],
-      ['/hub/shakai-hoken/', '社会保険申請'],
-      ['/hub/koyo-hoken/', '雇用保険申請'],
-      ['/hub/clients/', '派遣先追加・編集'],
-      ['/hub/pin/', '暗証番号設定']
-    ];
-    for (var i = 0; i < map.length; i++) {
-      if (path.indexOf(map[i][0]) !== -1) return map[i][1];
-    }
-    var h1 = document.querySelector('h1');
-    if (h1 && h1.textContent.trim()) return h1.textContent.trim();
-    var rawTitle = (document.title || '').split('|')[0].split('-')[0].trim();
-    return rawTitle || '管理画面';
-  }
-  function applyTopbarTitle() {
-    var titleText = resolvePageName();
-    var existing = document.getElementById('wadaiTopPageBar');
-    if (!existing) {
-      var bar = document.createElement('div');
-      bar.id = 'wadaiTopPageBar';
-      bar.className = 'wadai-top-page-bar';
-      var span = document.createElement('span');
-      span.id = 'wadaiTopPageTitleText';
-      span.className = 'wadai-top-page-title';
-      span.textContent = titleText;
-      bar.appendChild(span);
-      var target = document.querySelector('.main-col, .main-content, .content, main') || document.body;
-      if (target && target.firstChild) {
-        target.insertBefore(bar, target.firstChild);
-      } else if (target) {
-        target.appendChild(bar);
-      }
-    } else {
-      var label = document.getElementById('wadaiTopPageTitleText');
-      if (label) label.textContent = titleText;
-    }
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', applyTopbarTitle);
-  } else {
-    applyTopbarTitle();
-  }
-})();
-</script>
-<style id="wadaiCleanTopBand">
-.wadai-top-page-bar, .wadai-top-bar, .top-page-bar, .page-subbar, .sub-topbar { display: none !important; }
-.main-col > .topbar + div:empty, .main-col > .topbar + section:empty { display: none !important; }
-</style>
 </body>
 </html>
-
-<style id="wadaiDisabledLeaveBtnStyle">
-  .quick-btn-leave-disabled,
-  .quick-btn-leave-disabled:hover {
-    background: #e2e8f0 !important;
-    color: #94a3b8 !important;
-    border-color: #cbd5e1 !important;
-    cursor: not-allowed !important;
-    opacity: 0.85;
-    box-shadow: none !important;
-  }
-</style>
-
-
-
-
-
-
-<div id="contractSetupModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;">
-  <div style="background:#fff; border-radius:14px; padding:22px; width:100%; max-width:460px; box-shadow:0 20px 40px rgba(0,0,0,0.22);">
-    <h3 style="margin:0 0 14px; font-size:17px; font-weight:800;">契約作成前の入力</h3>
-    <form method="post" action="{% url 'staff_hub:employee_working_conditions' emp.pk %}">
-      {% csrf_token %}
-      <input type="hidden" id="contractTypeInput" name="contract_type" value="new">
-
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;">
-        <button type="button" id="btnTypeNew" onclick="selectContractType('new')" style="padding:10px; border-radius:8px; border:2px solid #2563eb; background:#eff6ff; color:#1d4ed8; font-weight:800; cursor:pointer;">新規入社</button>
-        <button type="button" id="btnTypeRenewal" onclick="selectContractType('renewal')" style="padding:10px; border-radius:8px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; font-weight:800; cursor:pointer;">契約の更新</button>
-      </div>
-
-      <div style="margin-bottom:12px;">
-        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">入社日</label>
-        <input type="date" name="hire_date" value="{{ emp.hire_date|date:'Y-m-d'|default:emp.hire_date|default:'' }}" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
-      </div>
-
-      <div id="periodLabel" style="font-size:12px; font-weight:700; margin-bottom:6px;">新規入社 / 開始日 - 終了日</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
-        <div>
-          <label style="display:block; font-size:11.5px; font-weight:700; color:#475569; margin-bottom:4px;">開始日</label>
-          <input type="date" name="start_date" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
-        </div>
-        <div>
-          <label style="display:block; font-size:11.5px; font-weight:700; color:#475569; margin-bottom:4px;">終了日</label>
-          <input type="date" name="end_date" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" onclick="document.getElementById('contractSetupModal').style.display='none'" class="btn">キャンセル</button>
-        <button type="submit" class="btn btn-primary">契約を作成する</button>
-      </div>
-    </form>
-  </div>
-</div>
-<script>
-  function selectContractType(type) {
-    document.getElementById("contractTypeInput").value = type;
-    var btnNew = document.getElementById("btnTypeNew");
-    var btnRen = document.getElementById("btnTypeRenewal");
-    var lbl = document.getElementById("periodLabel");
-    if (type === "new") {
-      btnNew.style.border = "2px solid #2563eb";
-      btnNew.style.background = "#eff6ff";
-      btnNew.style.color = "#1d4ed8";
-      btnRen.style.border = "1px solid #cbd5e1";
-      btnRen.style.background = "#f8fafc";
-      btnRen.style.color = "#334155";
-      lbl.textContent = "新規入社 / 開始日 - 終了日";
-    } else {
-      btnRen.style.border = "2px solid #2563eb";
-      btnRen.style.background = "#eff6ff";
-      btnRen.style.color = "#1d4ed8";
-      btnNew.style.border = "1px solid #cbd5e1";
-      btnNew.style.background = "#f8fafc";
-      btnNew.style.color = "#334155";
-      lbl.textContent = "契約の更新 / 開始日 - 終了日";
-    }
-  }
-</script>
