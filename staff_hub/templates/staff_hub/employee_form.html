@@ -348,7 +348,7 @@ tbody tr.wadai-applied-row > td {
       <div class="form-row-item">
         <label class="form-label" for="id_personal_conflict_date">個人単位の抵触日</label>
         <input class="form-control-base" type="date" id="id_personal_conflict_date" name="personal_conflict_date" value="{{ form.personal_conflict_date.value|date:'Y-m-d'|default:form.personal_conflict_date.value|default:'' }}">
-        <div class="field-hint">無期雇用・60歳以上・政令業務の対象外の場合は空欄のままで問題ありません。</div>
+        <div class="field-hint">無期雇用・60歳以上・政令業務の対象外の場合は空欄で問題ありません。</div>
         {% if form.personal_conflict_date.errors %}<div class="field-err">{{ form.personal_conflict_date.errors|striptags }}</div>{% endif %}
       </div>
 
@@ -376,7 +376,7 @@ tbody tr.wadai-applied-row > td {
       <!-- 4. 携帯番号 -->
       <div class="form-row-item">
         <label class="form-label" for="id_phone">携帯番号</label>
-        <input class="form-control-base" type="tel" id="id_phone" name="phone" value="{{ form.phone.value|default:'' }}" placeholder="例：090-1234-5678">
+        <input class="form-control-base" type="tel" id="id_phone" name="phone" inputmode="tel" maxlength="13" value="{{ form.phone.value|default:'' }}" placeholder="例：090-1234-5678">
         {% if form.phone.errors %}<div class="field-err">{{ form.phone.errors|striptags }}</div>{% endif %}
       </div>
 
@@ -446,7 +446,8 @@ tbody tr.wadai-applied-row > td {
       <!-- 8. 郵便番号 -->
       <div class="form-row-item">
         <label class="form-label" for="id_postal_code">郵便番号</label>
-        <input class="form-control-base" type="text" id="id_postal_code" name="postal_code" value="{{ form.postal_code.value|default:'' }}" placeholder="例：430-0926">
+        <input class="form-control-base" type="text" id="id_postal_code" name="postal_code" inputmode="numeric" maxlength="8" value="{{ form.postal_code.value|default:'' }}" placeholder="例：430-0926">
+        <div class="field-hint" id="postalLookupHint">7桁入力すると住所を自動検索します。</div>
         {% if form.postal_code.errors %}<div class="field-err">{{ form.postal_code.errors|striptags }}</div>{% endif %}
       </div>
 
@@ -758,6 +759,118 @@ tbody tr.wadai-applied-row > td {
       }
     });
   }
+})();
+</script>
+
+<script id="wadaiPhonePostalAutoScript">
+(function() {
+  function toHalfDigits(str) {
+    return (str || "")
+      .replace(/[０-９]/g, function(ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+      .replace(/[^0-9]/g, "");
+  }
+
+  function formatPhone(raw) {
+    var d = toHalfDigits(raw).slice(0, 11);
+    if (!d) return "";
+    if (d.length <= 3) return d;
+    if (d.startsWith("0120") || d.startsWith("0800")) {
+      if (d.length <= 6) return d.slice(0, 4) + "-" + d.slice(4);
+      return d.slice(0, 4) + "-" + d.slice(4, 7) + "-" + d.slice(7);
+    }
+    if (d.startsWith("03") || d.startsWith("06")) {
+      if (d.length <= 6) return d.slice(0, 2) + "-" + d.slice(2);
+      return d.slice(0, 2) + "-" + d.slice(2, 6) + "-" + d.slice(6);
+    }
+    if (d.length <= 7) return d.slice(0, 3) + "-" + d.slice(3);
+    return d.slice(0, 3) + "-" + d.slice(3, 7) + "-" + d.slice(7);
+  }
+
+  function formatPostal(raw) {
+    var d = toHalfDigits(raw).slice(0, 7);
+    if (d.length <= 3) return d;
+    return d.slice(0, 3) + "-" + d.slice(3);
+  }
+
+  var lastSearchedZip = "";
+  var zipTimer = null;
+
+  function lookupAddressByZip(zip7, force) {
+    var addrEl = document.getElementById("id_address");
+    var hintEl = document.getElementById("postalLookupHint");
+    if (!addrEl || zip7.length !== 7) return;
+    if (!force && zip7 === lastSearchedZip) return;
+    lastSearchedZip = zip7;
+
+    if (hintEl) hintEl.textContent = "住所を検索中...";
+    fetch("https://zipcloud.ibsnet.co.jp/api/search?zipcode=" + encodeURIComponent(zip7))
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (!data || data.status !== 200 || !Array.isArray(data.results) || !data.results.length) {
+          if (hintEl) hintEl.textContent = "該当する住所が見つかりませんでした。手入力してください。";
+          return;
+        }
+        var r = data.results[0];
+        var fullAddr = (r.address1 || "") + (r.address2 || "") + (r.address3 || "");
+        if (!fullAddr) return;
+
+        var current = (addrEl.value || "").trim();
+        if (!current || force || current.indexOf(r.address1 || "") === -1) {
+          addrEl.value = fullAddr;
+          addrEl.dispatchEvent(new Event("input", { bubbles: true }));
+          addrEl.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        if (hintEl) hintEl.textContent = "住所を自動入力しました（番地・建物名を追加してください）。";
+      })
+      .catch(function() {
+        if (hintEl) hintEl.textContent = "自動検索に失敗しました。住所を手入力してください。";
+      });
+  }
+
+  function bindAutoFields() {
+    var phoneEl = document.getElementById("id_phone");
+    var postalEl = document.getElementById("id_postal_code");
+
+    if (phoneEl && !phoneEl.dataset.wadaiPhoneBound) {
+      phoneEl.dataset.wadaiPhoneBound = "1";
+      var syncPhone = function() {
+        var formatted = formatPhone(phoneEl.value);
+        if (phoneEl.value !== formatted) phoneEl.value = formatted;
+      };
+      phoneEl.addEventListener("input", syncPhone);
+      phoneEl.addEventListener("change", syncPhone);
+      phoneEl.addEventListener("blur", syncPhone);
+      if (phoneEl.value) syncPhone();
+    }
+
+    if (postalEl && !postalEl.dataset.wadaiPostalBound) {
+      postalEl.dataset.wadaiPostalBound = "1";
+      var syncPostal = function(fromBlur) {
+        var formatted = formatPostal(postalEl.value);
+        if (postalEl.value !== formatted) postalEl.value = formatted;
+        var digits = toHalfDigits(formatted);
+        clearTimeout(zipTimer);
+        if (digits.length === 7) {
+          if (fromBlur) {
+            lookupAddressByZip(digits, false);
+          } else {
+            zipTimer = setTimeout(function() { lookupAddressByZip(digits, false); }, 250);
+          }
+        }
+      };
+      postalEl.addEventListener("input", function() { syncPostal(false); });
+      postalEl.addEventListener("change", function() { syncPostal(true); });
+      postalEl.addEventListener("blur", function() { syncPostal(true); });
+      if (postalEl.value) syncPostal(false);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindAutoFields);
+  } else {
+    bindAutoFields();
+  }
+  setTimeout(bindAutoFields, 300);
 })();
 </script>
 
