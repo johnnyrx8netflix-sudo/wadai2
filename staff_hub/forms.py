@@ -24,41 +24,41 @@ class ClientCompanyForm(forms.ModelForm):
     class Meta:
         model = ClientCompany
         fields = [
+            # 1. 派遣先事業所
             "name",
+            "postal_code",
             "address",
-            "contact_name",
             "phone",
-            "memo",
-            "representative_name",
+            # 15. 支払い方法 / 計算単位
+            "payment_terms",
+            "billing_unit_minutes",
+            # 16. 派遣先責任者（会社共通）
             "client_manager_dept",
+            "client_manager_role",
             "client_manager_name",
             "client_manager_tel",
-            "commander_dept",
-            "commander_name",
-            "commander_tel",
-            "complaint_client_contact",
-            "complaint_agency_contact",
-            "workplace_name",
-            "workplace_address",
-            "conflict_date",
-            "job_description",
-            "contract_start_date",
-            "contract_end_date",
-            "work_days_hours",
-            "overtime_rule",
-            "safety_measures",
-            "welfare_facilities",
-            "hourly_rate",
-            "overtime_rate_rule",
-            "billing_terms",
-            "closing_day",
-            "payment_day",
-            "contract_notes",
+            # 17. 派遣元責任者
+            "recruiter_manager_dept",
+            "recruiter_manager_role",
+            "recruiter_manager_name",
+            "recruiter_manager_tel",
+            # 苦情の申出先
+            "complaint_client_dept",
+            "complaint_client_role",
+            "complaint_client_name",
+            "complaint_client_tel",
+            "complaint_agency_role",
+            "complaint_agency_name",
+            "complaint_agency_tel",
         ]
         widgets = {
-            "conflict_date": _date_widget(placeholder="例: 2029-11-30"),
-            "contract_start_date": _date_widget(),
-            "contract_end_date": _date_widget(),
+            "name": forms.TextInput(attrs={"placeholder": "例：株式会社レイズ・CWP"}),
+            "postal_code": forms.TextInput(attrs={"id": "id_postal_code", "placeholder": "例：4313121"}),
+            "address": forms.TextInput(attrs={"id": "id_address", "placeholder": "例：静岡県浜松市中央区..."}),
+            "phone": forms.TextInput(attrs={"placeholder": "例：053-585-2623"}),
+            "payment_terms": forms.TextInput(attrs={"placeholder": "例：毎月20日締め、翌月末日 支払い"}),
+            "billing_unit_minutes": forms.NumberInput(attrs={"min": 1, "max": 60}),
+            "complaint_agency_tel": forms.TextInput(attrs={"placeholder": "053-523-8100"}),
         }
 
 
@@ -67,27 +67,54 @@ class ClientDepartmentForm(forms.ModelForm):
         model = ClientDepartment
         fields = [
             "client",
+            # 2. 就業場所
             "name",
             "workplace_name",
             "workplace_address",
             "phone",
+            # 6. 業務内容 / 8. 組織単位
             "job_description",
+            "org_unit_name",
+            "org_unit_head_role",
+            # 9. 指揮命令者
+            "commander_dept",
+            "commander_role",
+            "commander_name",
+            "commander_tel",
+            # 10. 派遣期間
             "contract_start_date",
             "contract_end_date",
-            "conflict_date",
-            "personal_conflict_date",
+            # 12. 就業時間及び休憩時間（1直〜3直）
             "shift_1_time",
+            "shift_1_actual_hours",
+            "shift_1_break_hours",
+            "shift_1_break_bands",
             "shift_2_time",
+            "shift_2_actual_hours",
+            "shift_2_break_hours",
+            "shift_2_break_bands",
             "shift_3_time",
-            "break_morning",
-            "break_noon",
-            "break_evening",
+            "shift_3_actual_hours",
+            "shift_3_break_hours",
+            "shift_3_break_bands",
+            # 13. 就業日外労働及び就業時間外労働
+            "overtime_enabled",
+            "overtime_limit_text",
+            "holiday_work_enabled",
+            "holiday_work_limit_text",
+            # 14. 派遣料金
+            "rate_normal",
+            "rate_night",
+            "rate_overtime",
+            "rate_over_60h",
+            "rate_holiday",
             "is_active",
             "sort_order",
         ]
         widgets = {
             "contract_start_date": _date_widget(),
             "contract_end_date": _date_widget(),
+            "job_description": forms.Textarea(attrs={"rows": 2}),
         }
 
 
