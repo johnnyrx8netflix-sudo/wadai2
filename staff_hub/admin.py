@@ -14,7 +14,7 @@ from .models import (
 
 @admin.register(ClientCompany)
 class ClientCompanyAdmin(admin.ModelAdmin):
-    list_display = ("name", "closing_day", "payment_day", "conflict_date", "phone")
+    list_display = ("name", "phone")
     search_fields = ("name", "address", "workplace_name")
 
 
@@ -25,7 +25,6 @@ class ClientDepartmentAdmin(admin.ModelAdmin):
         "name",
         "contract_start_date",
         "contract_end_date",
-        "conflict_date",
         "is_active",
     )
     list_filter = ("is_active", "client")
