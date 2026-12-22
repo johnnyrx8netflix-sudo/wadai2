@@ -30,13 +30,17 @@
     gap: 6px;
     padding: 9px 16px;
     border-radius: 8px;
-    border: 1px solid #0f172a;
-    background: #0f172a;
+    border: 1px solid #1d4ed8;
+    background: #2563eb;
     color: #fff;
     font-size: 13.5px;
     font-weight: 700;
     cursor: pointer;
     text-decoration: none;
+  }
+  .btn-primary:hover {
+    background: #1d4ed8;
+    border-color: #1e40af;
   }
   .btn-secondary {
     display: inline-flex;
@@ -482,7 +486,7 @@
   </table>
 </div>
 
-<div class="modal-backdrop{% if editing_client %} is-open{% endif %}" id="clientModalBackdrop" aria-hidden="{% if editing_client %}false{% else %}true{% endif %}">
+<div class="modal-backdrop{% if editing_client or open_new_modal %} is-open{% endif %}" id="clientModalBackdrop" aria-hidden="{% if editing_client or open_new_modal %}false{% else %}true{% endif %}">
   <div class="modal-card" role="dialog" aria-modal="true">
     <div class="modal-header">
       <h2 class="modal-title" id="clientModalTitle">
@@ -809,7 +813,7 @@
               <span class="time-range-label">休憩②</span>
               <input type="time" class="time-input" id="company_break2_start" step="60">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_break2_end" step="60">
+                <input type="time" class="time-input" id="company_break2_end" step="60">
               <button type="button" class="time-clear-btn" data-company-clear="break2">クリア</button>
             </div>
             <div class="time-range-row">
@@ -852,6 +856,13 @@
   var closeBtn = document.getElementById("closeClientModalBtn");
   var cancelBtn = document.getElementById("cancelClientModalBtn");
   var newClientBtn = document.getElementById("openNewClientBtn");
+
+  function openModal() {
+    if (!backdrop) return;
+    backdrop.classList.add("is-open");
+    backdrop.setAttribute("aria-hidden", "false");
+    initCalendars(document);
+  }
 
   function initCalendars(root) {
     if (typeof flatpickr !== "function") return;
@@ -926,6 +937,39 @@
     lbl.textContent = "事業所単位の抵触日";
   });
 
+  // 郵便番号 → 住所自動入力（zipcloud）
+  (function() {
+    var form = document.getElementById("clientCompanyForm");
+    if (!form) return;
+    var zipInput = form.querySelector('input[name*="postal"], input[name*="zip"], #id_postal_code');
+    var addrInput = form.querySelector('input[name="address"], textarea[name="address"], #id_address');
+    if (!zipInput || !addrInput) return;
+
+    async function lookupZip() {
+      var zip = (zipInput.value || "").replace(/[^0-9]/g, "");
+      if (zip.length !== 7) return;
+      try {
+        var res = await fetch("https://zipcloud.ibsnet.co.jp/api/search?zipcode=" + encodeURIComponent(zip));
+        var data = await res.json();
+        if (data.status !== 200 || !data.results || !data.results.length) return;
+        var r = data.results[0];
+        var baseAddr = (r.address1 || "") + (r.address2 || "") + (r.address3 || "");
+        var cur = (addrInput.value || "").trim();
+        if (!cur || cur.indexOf(r.address1 || "") === 0) {
+          addrInput.value = baseAddr;
+        } else {
+          addrInput.value = baseAddr + cur;
+        }
+        addrInput.dispatchEvent(new Event("change", { bubbles: true }));
+      } catch (e) {}
+    }
+
+    zipInput.addEventListener("input", function() {
+      if ((zipInput.value || "").replace(/[^0-9]/g, "").length === 7) lookupZip();
+    });
+    zipInput.addEventListener("change", lookupZip);
+  })();
+
   initCalendars(document);
 
   function closeModal() {
@@ -939,10 +983,27 @@
 
   if (closeBtn) closeBtn.addEventListener("click", closeModal);
   if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+  if (backdrop) {
+    backdrop.addEventListener("click", function(e) {
+      if (e.target === backdrop) closeModal();
+    });
+  }
   if (newClientBtn) {
     newClientBtn.addEventListener("click", function() {
-      window.location.href = "{% url 'staff_hub:client_list' %}";
+      if (window.location.search.indexOf("edit=") !== -1) {
+        window.location.href = "{% url 'staff_hub:client_list' %}?new=1";
+        return;
+      }
+      var companyForm = document.getElementById("clientCompanyForm");
+      if (companyForm) companyForm.reset();
+      var titleEl = document.getElementById("clientModalTitle");
+      if (titleEl) titleEl.textContent = "新規派遣先登録";
+      openModal();
     });
+  }
+
+  if (window.location.search.indexOf("new=1") !== -1) {
+    openModal();
   }
 
   document.querySelectorAll(".open-client-modal-btn").forEach(function(btn) {
