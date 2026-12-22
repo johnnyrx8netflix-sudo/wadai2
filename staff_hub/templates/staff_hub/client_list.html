@@ -380,7 +380,6 @@
     font-weight: 600 !important;
   }
 
-  /* 日付欄のカレンダー表示だけ追加 */
   input.flatpickr-alt-input {
     cursor: pointer !important;
   }
@@ -623,7 +622,7 @@
             <div class="shift-card" data-shift-group="1">
               <div class="shift-card-head">
                 <span>1直（就業時間・休憩①〜③）</span>
-                <button type="button" class="btn-secondary" data-preset="day_9_1740">9:00-17:40 例を反映</button>
+                <button type="button" class="btn-secondary" id="copyCompanyShiftToDeptBtn">会社共通を反映</button>
               </div>
               <div class="time-range-row">
                 <span class="time-range-label">就業時間</span>
@@ -780,7 +779,6 @@
               <span>会社共通：就業日・就業時間・休憩①〜③</span>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button type="button" class="btn-secondary" id="companyWeekdayPresetBtn">月〜金を選択</button>
-                <button type="button" class="btn-secondary" id="companyTimePresetBtn">9:00-17:40 例を反映</button>
               </div>
             </div>
             <div class="weekday-chips" id="companyWeekdayChips">
@@ -1096,20 +1094,6 @@
         syncShiftCardsToHidden();
       });
     });
-    var presetBtn = card.querySelector('[data-preset="day_9_1740"]');
-    if (presetBtn) {
-      presetBtn.addEventListener("click", function() {
-        setCardVal(card, "work-start", "09:00");
-        setCardVal(card, "work-end", "17:40");
-        setCardVal(card, "break1-start", "10:30");
-        setCardVal(card, "break1-end", "10:40");
-        setCardVal(card, "break2-start", "12:00");
-        setCardVal(card, "break2-end", "12:35");
-        setCardVal(card, "break3-start", "15:00");
-        setCardVal(card, "break3-end", "15:10");
-        syncShiftCardsToHidden();
-      });
-    }
   });
 
   var companyForm = document.getElementById("clientCompanyForm");
@@ -1202,24 +1186,50 @@
       syncCompanyShiftToField();
     });
   }
-  var tmPreset = document.getElementById("companyTimePresetBtn");
-  if (tmPreset) {
-    tmPreset.addEventListener("click", function() {
-      document.getElementById("company_work_start").value = "09:00";
-      document.getElementById("company_work_end").value = "17:40";
-      document.getElementById("company_break1_start").value = "10:30";
-      document.getElementById("company_break1_end").value = "10:40";
-      document.getElementById("company_break2_start").value = "12:00";
-      document.getElementById("company_break2_end").value = "12:35";
-      document.getElementById("company_break3_start").value = "15:00";
-      document.getElementById("company_break3_end").value = "15:10";
-      syncCompanyShiftToField();
-    });
-  }
   if (companyForm) {
     companyForm.addEventListener("submit", syncCompanyShiftToField);
   }
   loadCompanyShiftFromField();
+
+  var copyCompanyBtn = document.getElementById("copyCompanyShiftToDeptBtn");
+  if (copyCompanyBtn) {
+    copyCompanyBtn.addEventListener("click", function() {
+      var card1 = document.querySelector('.shift-card[data-shift-group="1"]');
+      if (!card1) return;
+
+      var pairs = [
+        ["work", "company_work_start", "company_work_end"],
+        ["break1", "company_break1_start", "company_break1_end"],
+        ["break2", "company_break2_start", "company_break2_end"],
+        ["break3", "company_break3_start", "company_break3_end"]
+      ];
+
+      var copied = false;
+      pairs.forEach(function(item) {
+        var sVal = ((document.getElementById(item[1]) || {}).value || "").trim();
+        var eVal = ((document.getElementById(item[2]) || {}).value || "").trim();
+        setCardVal(card1, item[0] + "-start", sVal);
+        setCardVal(card1, item[0] + "-end", eVal);
+        if (sVal || eVal) copied = true;
+      });
+
+      if (!copied && companyShiftField && companyShiftField.value) {
+        var fallbackRanges = extractRanges(companyShiftField.value);
+        var keys = ["work", "break1", "break2", "break3"];
+        keys.forEach(function(k, idx) {
+          if (fallbackRanges[idx]) {
+            setCardRange(card1, k, fallbackRanges[idx]);
+            copied = true;
+          }
+        });
+      }
+
+      syncShiftCardsToHidden();
+      if (!copied) {
+        alert("会社共通のシフト時間がまだ入力されていません。");
+      }
+    });
+  }
 
   var deptPanel = document.getElementById("deptEditorPanel");
   var deptForm = document.getElementById("deptEditorForm");
