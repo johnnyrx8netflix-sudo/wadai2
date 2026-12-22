@@ -60,8 +60,9 @@ def _parse_date_or_none(raw):
     val = (raw or "").strip()
     if not val:
         return None
+    normalized = val.replace("/", "-")
     try:
-        return date.fromisoformat(val)
+        return date.fromisoformat(normalized)
     except ValueError:
         return None
 
@@ -571,15 +572,24 @@ def employee_working_conditions(request, pk):
         if contract_type_val in ("new", "renewal"):
             request.session[f"contract_type_{emp.pk}"] = contract_type_val
         if hire_date_val:
-            if hasattr(emp, "hire_date"):
+            parsed_hire = _parse_date_or_none(hire_date_val)
+            if parsed_hire and hasattr(emp, "hire_date"):
                 try:
-                    emp.hire_date = hire_date_val
+                    emp.hire_date = parsed_hire
                     emp.save(update_fields=["hire_date"])
                 except Exception:
                     pass
-            request.session[f"hire_date_{emp.pk}"] = hire_date_val
-        request.session[f"start_date_{emp.pk}"] = start_date_val
-        request.session[f"end_date_{emp.pk}"] = end_date_val
+            request.session[f"hire_date_{emp.pk}"] = (
+                parsed_hire.isoformat() if parsed_hire else hire_date_val
+            )
+        parsed_start = _parse_date_or_none(start_date_val)
+        parsed_end = _parse_date_or_none(end_date_val)
+        request.session[f"start_date_{emp.pk}"] = (
+            parsed_start.isoformat() if parsed_start else start_date_val
+        )
+        request.session[f"end_date_{emp.pk}"] = (
+            parsed_end.isoformat() if parsed_end else end_date_val
+        )
 
     contract_type = request.session.get(f"contract_type_{emp.pk}", "new")
     hire_date_str = (

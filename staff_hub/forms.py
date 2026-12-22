@@ -14,6 +14,12 @@ from .models import (
 )
 
 
+def _date_widget(**extra_attrs):
+    attrs = {"type": "date"}
+    attrs.update(extra_attrs)
+    return forms.DateInput(format="%Y-%m-%d", attrs=attrs)
+
+
 class ClientCompanyForm(forms.ModelForm):
     class Meta:
         model = ClientCompany
@@ -49,6 +55,10 @@ class ClientCompanyForm(forms.ModelForm):
             "payment_day",
             "contract_notes",
         ]
+        widgets = {
+            "contract_start_date": _date_widget(),
+            "contract_end_date": _date_widget(),
+        }
 
 
 class ClientDepartmentForm(forms.ModelForm):
@@ -75,8 +85,8 @@ class ClientDepartmentForm(forms.ModelForm):
             "sort_order",
         ]
         widgets = {
-            "contract_start_date": forms.DateInput(attrs={"type": "date"}),
-            "contract_end_date": forms.DateInput(attrs={"type": "date"}),
+            "contract_start_date": _date_widget(),
+            "contract_end_date": _date_widget(),
         }
 
 
@@ -104,15 +114,15 @@ class EmployeeForm(forms.ModelForm):
         model = Employee
         exclude = ["status", "quit_date", "leave_used", "created_at", "updated_at"]
         widgets = {
-            "hire_date": forms.DateInput(attrs={"type": "date"}),
-            "birth_date": forms.DateInput(attrs={"type": "date"}),
-            "personal_conflict_date": forms.DateInput(attrs={"type": "date"}),
-            "shakai_hoken_date": forms.DateInput(attrs={"type": "date"}),
-            "koyo_hoken_date": forms.DateInput(attrs={"type": "date"}),
-            "residence_expiry": forms.DateInput(attrs={"type": "date"}),
-            "shaken_expiry": forms.DateInput(attrs={"type": "date"}),
-            "jibaiseki_expiry": forms.DateInput(attrs={"type": "date"}),
-            "voluntary_insurance_expiry": forms.DateInput(attrs={"type": "date"}),
+            "hire_date": _date_widget(),
+            "birth_date": _date_widget(),
+            "personal_conflict_date": _date_widget(),
+            "shakai_hoken_date": _date_widget(),
+            "koyo_hoken_date": _date_widget(),
+            "residence_expiry": _date_widget(),
+            "shaken_expiry": _date_widget(),
+            "jibaiseki_expiry": _date_widget(),
+            "voluntary_insurance_expiry": _date_widget(),
             "commute_km": forms.NumberInput(attrs={"step": "0.1", "min": "0", "placeholder": "例: 12.5"}),
             "my_number": forms.PasswordInput(render_value=True, attrs={"autocomplete": "off"}),
         }
@@ -123,7 +133,7 @@ class DocumentFileForm(forms.ModelForm):
         model = DocumentFile
         fields = ["doc_kind", "upload", "expire_date"]
         widgets = {
-            "expire_date": forms.DateInput(attrs={"type": "date"}),
+            "expire_date": _date_widget(),
         }
 
 
@@ -145,8 +155,8 @@ class LeaveApplicationForm(forms.ModelForm):
         model = LeaveApplication
         fields = ["start_date", "end_date", "days", "reason"]
         widgets = {
-            "start_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
-            "end_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
+            "start_date": _date_widget(**{"class": "form-control"}),
+            "end_date": _date_widget(**{"class": "form-control"}),
             "reason": forms.TextInput(attrs={"class": "form-control", "placeholder": "理由"}),
         }
 
@@ -165,7 +175,7 @@ class AdvanceApplicationForm(forms.ModelForm):
         fields = ["amount", "pay_date", "reason"]
         widgets = {
             "amount": forms.Select(attrs={"class": "form-control"}),
-            "pay_date": forms.DateInput(attrs={"type": "date", "class": "form-control"}),
+            "pay_date": _date_widget(**{"class": "form-control"}),
             "reason": forms.TextInput(attrs={"class": "form-control", "placeholder": "例：急な出費のため"}),
         }
 
