@@ -1,5 +1,6 @@
 {% extends "staff_hub/_base_hub.html" %}
 {% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style id="wadaiClientListUnifiedStyle">
   :root {
     accent-color: #2563eb;
@@ -379,6 +380,56 @@
     font-weight: 600 !important;
   }
 
+  /* Flatpickr モダンカレンダー装飾 */
+  .wadai-date-input,
+  input.flatpickr-alt-input {
+    cursor: pointer !important;
+    background-color: #f8fafc !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='6'/%3E%3Cline x1='8' y1='2' x2='8' y2='6'/%3E%3Cline x1='3' y1='10' x2='21' y2='10'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    padding-right: 38px !important;
+  }
+  .flatpickr-calendar {
+    z-index: 2000 !important;
+    font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", sans-serif;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+    padding: 10px;
+  }
+  .flatpickr-months .flatpickr-current-month {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  span.flatpickr-weekday {
+    color: #64748b;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .flatpickr-day {
+    border-radius: 10px;
+    font-weight: 600;
+    color: #1e293b;
+  }
+  .flatpickr-day:hover {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #2563eb;
+  }
+  .flatpickr-day.today {
+    border-color: #93c5fd;
+    color: #2563eb;
+  }
+  .flatpickr-day.selected,
+  .flatpickr-day.selected:hover {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    border-color: #1d4ed8;
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.32);
+  }
+
   .modal-footer {
     display: flex;
     justify-content: flex-end;
@@ -588,11 +639,11 @@
               </div>
               <div class="field-group">
                 <label for="dept_contract_start_date">個別契約期間（開始日）</label>
-                <input type="date" id="dept_contract_start_date" name="contract_start_date">
+                <input type="date" id="dept_contract_start_date" name="contract_start_date" class="wadai-date-input">
               </div>
               <div class="field-group">
                 <label for="dept_contract_end_date">個別契約期間（終了日）</label>
-                <input type="date" id="dept_contract_end_date" name="contract_end_date">
+                <input type="date" id="dept_contract_end_date" name="contract_end_date" class="wadai-date-input">
               </div>
               <div class="field-group">
                 <label for="dept_conflict_date">事業所単位 抵触日</label>
@@ -830,12 +881,45 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/ja.js"></script>
 <script>
 (function() {
   var backdrop = document.getElementById("clientModalBackdrop");
   var closeBtn = document.getElementById("closeClientModalBtn");
   var cancelBtn = document.getElementById("cancelClientModalBtn");
   var newClientBtn = document.getElementById("openNewClientBtn");
+
+  function initCalendars(root) {
+    if (typeof flatpickr !== "function") return;
+    var scope = root || document;
+    scope.querySelectorAll('input[type="date"], .wadai-date-input').forEach(function(el) {
+      if (el.type === "hidden" || el._flatpickr) return;
+      el.classList.add("wadai-date-input");
+      flatpickr(el, {
+        locale: "ja",
+        dateFormat: "Y-m-d",
+        altInput: true,
+        altFormat: "Y年m月d日",
+        allowInput: true,
+        disableMobile: true
+      });
+    });
+  }
+
+  function setCalendarValue(id, value) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (el._flatpickr) {
+      if (value) {
+        el._flatpickr.setDate(value, false, "Y-m-d");
+      } else {
+        el._flatpickr.clear(false);
+      }
+    } else {
+      el.value = value || "";
+    }
+  }
 
   document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(function(inp) {
     inp.style.accentColor = "#2563eb";
@@ -878,6 +962,8 @@
     src.remove();
   }
 
+  initCalendars(document);
+
   function closeModal() {
     if (!backdrop) return;
     backdrop.classList.remove("is-open");
@@ -911,6 +997,7 @@
       var target = tab.getAttribute("data-tab");
       tabs.forEach(function(t) { t.classList.toggle("is-active", t === tab); });
       panes.forEach(function(p) { p.classList.toggle("is-active", p.getAttribute("data-pane") === target); });
+      initCalendars(document);
     });
   });
 
@@ -1180,10 +1267,13 @@
     if (!deptPanel || !deptForm) return;
     deptForm.action = deptForm.getAttribute("data-create-url");
     deptForm.reset();
+    setCalendarValue("dept_contract_start_date", "");
+    setCalendarValue("dept_contract_end_date", "");
     loadHiddenIntoShiftCards();
     if (deptTitle) deptTitle.textContent = "新規部署を追加";
     if (deptSubmitBtn) deptSubmitBtn.textContent = "部署を保存";
     deptPanel.style.display = "block";
+    initCalendars(deptPanel);
     var nameInput = document.getElementById("dept_name");
     if (nameInput) nameInput.focus();
   }
@@ -1203,8 +1293,8 @@
     document.getElementById("dept_workplace_address").value = btn.getAttribute("data-workplace-address") || "";
     document.getElementById("dept_client_manager_name").value = btn.getAttribute("data-client-manager-name") || "";
     document.getElementById("dept_commander_name").value = btn.getAttribute("data-commander-name") || "";
-    document.getElementById("dept_contract_start_date").value = btn.getAttribute("data-contract-start-date") || "";
-    document.getElementById("dept_contract_end_date").value = btn.getAttribute("data-contract-end-date") || "";
+    setCalendarValue("dept_contract_start_date", btn.getAttribute("data-contract-start-date") || "");
+    setCalendarValue("dept_contract_end_date", btn.getAttribute("data-contract-end-date") || "");
     document.getElementById("dept_conflict_date").value = btn.getAttribute("data-conflict-date") || "";
     document.getElementById("dept_personal_conflict_date").value = btn.getAttribute("data-personal-conflict-date") || "";
     document.getElementById("dept_shift_1_time").value = btn.getAttribute("data-shift-1-time") || "";
@@ -1220,6 +1310,7 @@
     if (deptTitle) deptTitle.textContent = "部署「" + displayLabel + "」を編集";
     if (deptSubmitBtn) deptSubmitBtn.textContent = "部署を更新";
     deptPanel.style.display = "block";
+    initCalendars(deptPanel);
   }
 
   if (deptForm) {
