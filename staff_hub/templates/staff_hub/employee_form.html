@@ -344,6 +344,14 @@ tbody tr.wadai-applied-row > td {
         {% if form.hire_date.errors %}<div class="field-err">{{ form.hire_date.errors|striptags }}</div>{% endif %}
       </div>
 
+      <!-- 個人単位の抵触日 -->
+      <div class="form-row-item">
+        <label class="form-label" for="id_personal_conflict_date">個人単位の抵触日</label>
+        <input class="form-control-base" type="date" id="id_personal_conflict_date" name="personal_conflict_date" value="{{ form.personal_conflict_date.value|date:'Y-m-d'|default:form.personal_conflict_date.value|default:'' }}">
+        <div class="field-hint">無期雇用・60歳以上・政令業務の対象外の場合は空欄のままで問題ありません。</div>
+        {% if form.personal_conflict_date.errors %}<div class="field-err">{{ form.personal_conflict_date.errors|striptags }}</div>{% endif %}
+      </div>
+
       <!-- 1. 社員番号 -->
       <div class="form-row-item">
         <label class="form-label" for="id_employee_no">社員番号<span class="req-mark">*</span></label>
@@ -757,6 +765,7 @@ tbody tr.wadai-applied-row > td {
 (function() {
   var empData = {
     "hire_date": "{{ form.hire_date.value|date:'Y-m-d'|default:''|escapejs }}",
+    "personal_conflict_date": "{{ form.personal_conflict_date.value|date:'Y-m-d'|default:''|escapejs }}",
     "employee_no": "{{ form.employee_no.value|default:''|escapejs }}",
     "name": "{{ form.name.value|default:''|escapejs }}",
     "furigana": "{{ form.furigana.value|default:''|escapejs }}",
