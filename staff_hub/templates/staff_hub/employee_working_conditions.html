@@ -294,7 +294,7 @@
             {% if emp.is_indefinite_employment or emp.is_age_60_plus or emp.is_exempt_work %}
               ● 対象外（無期・60歳以上・政令業務）
             {% else %}
-              {{ emp.personal_conflict_date|default:dept.personal_conflict_date|default:client.personal_conflict_date|default:'令和 年 月 日' }}（延長なし）
+              {{ emp.personal_conflict_date|default:dept.personal_conflict_date|default:'令和 年 月 日' }}（延長なし）
             {% endif %}
             <div class="note-sm">事業所単位の延長手続不備や組織（個人）単位の抵触日以降の受入れは、法定要件該当で労働契約申込みみなし制度の対象。</div>
           </td>
@@ -571,7 +571,7 @@
           <th class="lbl">Período de Despacho</th>
           <td colspan="3">
             {{ dept_period_str|default:period_str|default:'Reiwa 8 __/__ ~ Reiwa 9 __/__' }}<br>
-            Data limite (estabelecimento): {{ dept.conflict_date|default:client.conflict_date|default:'__/__/____' }} / Unidade: {{ emp.personal_conflict_date|default:dept.personal_conflict_date|default:client.personal_conflict_date|default:'__/__/____' }}
+            Data limite (estabelecimento): {{ dept.conflict_date|default:client.conflict_date|default:'__/__/____' }} / Unidade: {{ emp.personal_conflict_date|default:dept.personal_conflict_date|default:'__/__/____' }}
           </td>
         </tr>
         <tr>
