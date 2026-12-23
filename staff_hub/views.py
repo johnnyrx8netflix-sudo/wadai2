@@ -39,6 +39,36 @@ except ImportError:
     EmployeeAssignmentHistory = None
 
 
+DEPT_EXTRA_FIELDS = (
+    "basic_contract_date",
+    "unit_leader_title",
+    "client_complaint_contact",
+    "headcount",
+    "rate_normal",
+    "rate_overtime",
+    "rate_legal_overtime",
+    "rate_over_60h",
+    "rate_holiday",
+    "rate_night",
+    "rate_calc_note",
+    "closing_day",
+    "payment_day",
+    "report_day",
+    "safety_note",
+)
+
+
+def _apply_dept_extra_post(dept, post_data):
+    model_fields = {f.name for f in dept._meta.fields}
+    updated = []
+    for fname in DEPT_EXTRA_FIELDS:
+        if fname in model_fields and fname in post_data:
+            val = (post_data.get(fname) or "").strip()
+            setattr(dept, fname, val)
+            updated.append(fname)
+    return updated
+
+
 def is_owner_admin(user):
     return user.is_authenticated and user.is_superuser
 
@@ -339,6 +369,7 @@ def client_department_create(request, client_pk):
         break_noon=(request.POST.get("break_noon") or "").strip(),
         break_evening=(request.POST.get("break_evening") or "").strip(),
     )
+    _apply_dept_extra_post(dept, request.POST)
     dept.save()
     messages.success(request, f"部署「{dept.name}」を追加しました。")
     return redirect(f"/hub/clients/?edit={client.pk}")
@@ -378,6 +409,7 @@ def client_department_update(request, client_pk, dept_pk):
     dept.break_morning = (request.POST.get("break_morning") or "").strip()
     dept.break_noon = (request.POST.get("break_noon") or "").strip()
     dept.break_evening = (request.POST.get("break_evening") or "").strip()
+    _apply_dept_extra_post(dept, request.POST)
     dept.save()
 
     messages.success(request, f"部署「{dept.name}」を更新しました。")
@@ -652,19 +684,36 @@ def employee_working_conditions(request, pk):
 
 def _build_contract_context(request, emp):
     client = getattr(emp, "client_company", None)
-    dept = getattr(emp, "department", None) or getattr(emp, "client_department", None)
+    dept = _resolve_dept(emp) or getattr(emp, "department", None)
 
-    hire_date_str = request.POST.get("hire_date") or ""
-    start_date_str = request.POST.get("start_date") or ""
-    end_date_str = request.POST.get("end_date") or ""
-    contract_type = request.POST.get("contract_type") or "new"
+    src = request.POST if request.method == "POST" else request.GET
+    hire_date_str = (
+        src.get("hire_date")
+        or request.session.get(f"hire_date_{emp.pk}", "")
+        or str(getattr(emp, "hire_date", "") or "")
+    )
+    start_date_str = (
+        src.get("start_date")
+        or request.session.get(f"start_date_{emp.pk}", "")
+    )
+    end_date_str = (
+        src.get("end_date")
+        or request.session.get(f"end_date_{emp.pk}", "")
+    )
+    contract_type = (
+        src.get("contract_type")
+        or request.session.get(f"contract_type_{emp.pk}", "new")
+    )
 
     if start_date_str and end_date_str:
         period_str = f"{start_date_str} \u301c {end_date_str}"
     elif start_date_str:
         period_str = f"{start_date_str} \u301c"
     else:
-        period_str = ""
+        period_str = _format_period(
+            getattr(dept, "contract_start_date", None),
+            getattr(dept, "contract_end_date", None),
+        )
 
     base_wage = int(getattr(emp, "hourly_wage", 0) or 0)
     ot_rate = round(base_wage * 1.25) if base_wage else 0
@@ -688,8 +737,9 @@ def _build_contract_context(request, emp):
     }
 
 
+@login_required
 def employee_dispatch_contract(request, pk):
-    emp = get_object_or_404(Employee, pk=pk)
+    emp = get_object_or_404(_employee_queryset(), pk=pk)
     ctx = _build_contract_context(request, emp)
     return render(request, "staff_hub/employee_dispatch_contract.html", ctx)
 
