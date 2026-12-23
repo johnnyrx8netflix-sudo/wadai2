@@ -2,17 +2,17 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <title>労働者派遣個別契約書・管理台帳セット</title>
+  <title>労働者派遣個別契約書 - {{ client.name|default:"" }}</title>
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 24px;
       font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
-      color: #1f2937;
+      color: #111827;
       background: #f3f4f6;
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 12px;
+      line-height: 1.45;
     }
     .toolbar {
       max-width: 920px;
@@ -43,53 +43,48 @@
       max-width: 920px;
       margin: 0 auto 24px;
       background: #fff;
-      padding: 32px;
-      border: 1px solid #e5e7eb;
+      padding: 28px 32px;
+      border: 1px solid #d1d5db;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
     }
     h1 {
-      margin: 0 0 20px;
+      margin: 0 0 14px;
       text-align: center;
-      font-size: 21px;
-      letter-spacing: 0.1em;
+      font-size: 20px;
+      letter-spacing: 0.14em;
       border-bottom: 2px solid #111827;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
     }
-    .doc-note {
-      font-size: 11.5px;
-      color: #4b5563;
-      margin-bottom: 12px;
-      text-align: right;
+    h2 {
+      margin: 0 0 12px;
+      text-align: center;
+      font-size: 17px;
+      letter-spacing: 0.1em;
+      border-bottom: 1.5px solid #111827;
+      padding-bottom: 6px;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 16px;
     }
     th, td {
-      border: 1px solid #9ca3af;
-      padding: 8px 10px;
+      border: 1px solid #6b7280;
+      padding: 5px 8px;
       vertical-align: top;
       text-align: left;
+      white-space: pre-line;
     }
     th {
-      width: 28%;
+      width: 24%;
       background: #f9fafb;
       font-weight: 600;
     }
-    .muted { color: #6b7280; }
-    .sign-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-      margin-top: 18px;
+    .page-break {
+      page-break-before: always;
     }
-    .sign-box {
-      border: 1px solid #9ca3af;
-      padding: 14px;
-      min-height: 110px;
+    .clause-table th {
+      width: 26%;
     }
-    .sign-title { font-weight: 700; margin-bottom: 8px; }
     @media print {
       body { background: #fff; padding: 0; }
       .toolbar { display: none; }
@@ -99,226 +94,211 @@
         padding: 0;
         margin: 0;
         max-width: none;
-        page-break-after: always;
       }
-      .sheet:last-child { page-break-after: auto; }
+      .page-break {
+        page-break-before: always;
+      }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
     <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">従業員詳細へ戻る</a>
-    <button type="button" class="btn btn-primary" onclick="window.print()">印刷 / PDF保存（3枚セット）</button>
+    <button type="button" class="btn btn-primary" onclick="window.print()">印刷 / PDF保存</button>
   </div>
 
-  <!-- 1枚目：労働者派遣個別契約書（個人氏名・社員番号は非掲載） -->
   <section class="sheet">
-    <div class="doc-note">1/3 労働者派遣個別契約書</div>
     <h1>労働者派遣個別契約書</h1>
 
     <table>
       <tr>
-        <th>契約区分</th>
-        <td>{% if contract_type == "renewal" %}契約の更新{% else %}新規入社{% endif %}</td>
+        <th>契約締結日</th>
+        <td>令和   年   月   日</td>
       </tr>
       <tr>
-        <th>派遣期間</th>
-        <td>
-          {% if period_str %}
-            {{ period_str }}
-          {% elif dept and dept.contract_start_date or dept and dept.contract_end_date %}
-            {{ dept.contract_start_date|default:"" }} 〜 {{ dept.contract_end_date|default:"" }}
-          {% else %}
-            <span class="muted">未設定</span>
-          {% endif %}
-        </td>
+        <th>契約の趣旨</th>
+        <td>派遣先 {{ client.name|default:"        " }}（甲）と株式会社 和大サポート（乙）は、令和  年  月  日付労働者派遣基本契約書第2条に基づき、次のとおり個別契約を締結する。</td>
       </tr>
-      <tr>
-        <th>抵触日（事業所単位 / 個人単位）</th>
-        <td>
-          事業所: {{ dept.conflict_date|default:"-" }}
-          ／ 個人: {{ dept.personal_conflict_date|default:"-" }}
-        </td>
-      </tr>
-    </table>
-
-    <table>
       <tr>
         <th>派遣先（甲）</th>
-        <td>
-          {% if client %}
-            <strong>{{ client.name }}</strong><br>
-            {% if client.postal_code %}〒{{ client.postal_code }} {% endif %}{{ client.address|default:"" }}
-          {% else %}
-            <span class="muted">未設定</span>
-          {% endif %}
-        </td>
+        <td>社名：{{ client.name|default:"          " }}  所在地：{% if client.postal_code %}〒{{ client.postal_code }} {% endif %}{{ client.address|default:"" }}</td>
       </tr>
       <tr>
-        <th>就業場所・部署／ライン</th>
-        <td>
-          {{ dept.workplace_name|default:client.name|default:"-" }}
-          {% if dept and dept.workplace_address %}（{{ dept.workplace_address }}）{% endif %}<br>
-          部署: {{ dept.name|default:"-" }}
-        </td>
+        <th>派遣先事業所</th>
+        <td>名称：{{ dept.workplace_name|default:client.name|default:"" }}  所在地：{{ dept.workplace_address|default:client.address|default:"" }}
+電話：{{ client.phone|default:"" }}</td>
+      </tr>
+      <tr>
+        <th>派遣就業場所</th>
+        <td>名称・所在地：{{ dept.workplace_name|default:client.name|default:"" }} {{ dept.workplace_address|default:client.address|default:"" }}  電話：{{ client.phone|default:"" }}</td>
+      </tr>
+      <tr>
+        <th>組織単位</th>
+        <td>部署・課等：{{ dept.name|default:"        " }}  組織の長の職名：{{ dept.unit_leader_title|default:"     " }}</td>
       </tr>
       <tr>
         <th>指揮命令者</th>
-        <td>{{ dept.commander_name|default:"-" }}</td>
+        <td>部署：{{ dept.name|default:"    " }}  役職：      氏名：{{ dept.commander_name|default:"" }}</td>
       </tr>
       <tr>
         <th>派遣先責任者</th>
-        <td>{{ dept.client_manager_name|default:"-" }}</td>
+        <td>部署：      役職：      氏名：{{ dept.client_manager_name|default:"" }}  電話：{{ client.phone|default:"" }}</td>
+      </tr>
+      <tr>
+        <th>派遣先の苦情申出先</th>
+        <td>部署：      役職：      氏名：      電話：</td>
       </tr>
       <tr>
         <th>派遣元（乙）</th>
-        <td>
-          株式会社 和大サポート（許可番号：派 22-301404）<br>
-          静岡県浜松市中央区曳馬1丁目6番20号 TEL 053-523-8100
-        </td>
+        <td>株式会社 和大サポート 許可番号：派 22-301404
+静岡県浜松市中央区曳馬１丁目６番20号  電話：053-523-8100</td>
       </tr>
-    </table>
-
-    <table>
+      <tr>
+        <th>派遣元責任者</th>
+        <td>部署：      役職：代表取締役      氏名：春元 義和      電話：053-523-8100</td>
+      </tr>
+      <tr>
+        <th>派遣元の苦情申出先</th>
+        <td>部署：      役職：営業管理責任者     氏名：森 マコト     電話：053-523-8100</td>
+      </tr>
       <tr>
         <th>業務内容</th>
-        <td>{{ dept.job_description|default:"-" }}</td>
+        <td>具体的な作業内容・付随業務：{{ dept.job_description|default:"" }}
+日雇派遣：☑行わない □行う（法定要件・施行令第4条第1項該当号：   ）</td>
       </tr>
       <tr>
-        <th>就業時間・シフト</th>
-        <td>
-          1直: {{ dept.shift_1_time|default:"-" }}<br>
-          2直: {{ dept.shift_2_time|default:"-" }}<br>
-          3直: {{ dept.shift_3_time|default:"-" }}
-        </td>
+        <th>責任の程度</th>
+        <td>☑役職・権限なし □あり（役職、権限、部下数、責任範囲：         ）</td>
       </tr>
       <tr>
-        <th>休憩時間</th>
-        <td>
-          朝: {{ dept.break_morning|default:"-" }}
-          ／ 昼: {{ dept.break_noon|default:"-" }}
-          ／ 夕: {{ dept.break_evening|default:"-" }}
-        </td>
-      </tr>
-      <tr>
-        <th>賃金・割増単価（参考）</th>
-        <td>
-          通常時給: {{ base_wage }}円 ／ 時間外（1.25倍）: {{ ot_rate }}円 ／
-          休日（1.35倍）: {{ hol_rate }}円 ／ 深夜加算（0.25倍）: {{ night_rate }}円
-        </td>
-      </tr>
-    </table>
-
-    <div class="sign-grid">
-      <div class="sign-box">
-        <div class="sign-title">派遣先（甲）</div>
-        <div>{{ client.name|default:"" }}</div>
-        <div class="muted" style="margin-top: 24px;">署名・押印欄</div>
-      </div>
-      <div class="sign-box">
-        <div class="sign-title">派遣元（乙）</div>
-        <div>株式会社 和大サポート</div>
-        <div class="muted" style="margin-top: 24px;">署名・押印欄</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2枚目：派遣先管理台帳 -->
-  <section class="sheet">
-    <div class="doc-note">2/3 派遣先管理台帳（個別契約セット）</div>
-    <h1>派遣先管理台帳</h1>
-
-    <table>
-      <tr>
-        <th>派遣労働者氏名</th>
-        <td>{{ emp.name }}（社員番号: {{ emp.employee_no|default:emp.pk }}）</td>
-      </tr>
-      <tr>
-        <th>性別・年齢区分等</th>
-        <td>国籍: {{ emp.nationality|default:"日本" }} ／ 社会保険: {% if emp.shakai_hoken %}加入{% else %}未加入{% endif %} ／ 雇用保険: {% if emp.koyo_hoken %}加入{% else %}未加入{% endif %}</td>
-      </tr>
-      <tr>
-        <th>派遣元事業主の名称・住所</th>
-        <td>株式会社 和大サポート（許可番号：派 22-301404）<br>静岡県浜松市中央区曳馬1丁目6番20号 TEL 053-523-8100</td>
-      </tr>
-      <tr>
-        <th>事業所・就業場所</th>
-        <td>{{ dept.workplace_name|default:client.name|default:"-" }}（{{ dept.workplace_address|default:client.address|default:"-" }}）</td>
-      </tr>
-      <tr>
-        <th>部署・業務内容</th>
-        <td>{{ dept.name|default:"-" }} ／ {{ dept.job_description|default:"-" }}</td>
+        <th>派遣人数</th>
+        <td>      名（就業条件の組合せごとに定める）</td>
       </tr>
       <tr>
         <th>派遣期間</th>
-        <td>
-          {% if period_str %}{{ period_str }}{% elif dept and dept.contract_start_date or dept and dept.contract_end_date %}{{ dept.contract_start_date|default:"" }} 〜 {{ dept.contract_end_date|default:"" }}{% else %}<span class="muted">未設定</span>{% endif %}
-        </td>
+        <td>{% if period_str %}{{ period_str }}{% else %}令和  年  月  日 ～ 令和  年  月  日{% endif %}</td>
       </tr>
       <tr>
-        <th>指揮命令者 / 派遣先責任者</th>
-        <td>指揮命令者: {{ dept.commander_name|default:"-" }} ／ 責任者: {{ dept.client_manager_name|default:"-" }}</td>
+        <th>事業所単位の抵触日</th>
+        <td>{{ dept.conflict_date|default:"令和  年  月  日" }} ／ □期間制限対象外（理由：      ）</td>
       </tr>
       <tr>
-        <th>就業時間・休憩</th>
-        <td>
-          1直: {{ dept.shift_1_time|default:"-" }} / 2直: {{ dept.shift_2_time|default:"-" }} / 3直: {{ dept.shift_3_time|default:"-" }}<br>
-          休憩: 朝 {{ dept.break_morning|default:"-" }} / 昼 {{ dept.break_noon|default:"-" }} / 夕 {{ dept.break_evening|default:"-" }}
-        </td>
+        <th>無期雇用・60歳以上限定</th>
+        <td>□限定する ☑限定しない</td>
       </tr>
       <tr>
-        <th>派遣先での就業日・時間・残業</th>
-        <td>実労働日・時間・休日労働・時間外労働（記録欄）</td>
+        <th>協定対象派遣労働者限定</th>
+        <td>☑限定する（労使協定方式） □限定しない</td>
+      </tr>
+      <tr>
+        <th>期間制限の例外</th>
+        <td>☑なし □無期雇用 □60歳以上 □有期プロジェクト（終了予定・内容：   ）
+□日数限定（通常労働者月  日／派遣月  日）□産前産後・育児・介護休業等代替（対象者・業務・期間：   ）</td>
+      </tr>
+      <tr>
+        <th>就業日・休日</th>
+        <td>就業曜日：月～金曜日      休日：土・日曜日      法定休日：日曜日
+シフトの場合は双方で合意した別紙勤務表による。</td>
+      </tr>
+      <tr>
+        <th>始業・終業・休憩</th>
+        <td>① {{ dept.shift_1_time|default:"  時  分 ～   時  分" }} 休憩：{{ dept.break_morning|default:"  ～  " }}・{{ dept.break_noon|default:"  ～  " }}・{{ dept.break_evening|default:"  ～  " }}
+② {{ dept.shift_2_time|default:"  時  分 ～   時  分" }}
+③ {{ dept.shift_3_time|default:"  時  分 ～   時  分" }}</td>
+      </tr>
+      <tr>
+        <th>就業時間外労働</th>
+        <td>□なし ☑あり（1日 8時間、1か月 42時間、1年 320時間以内）
+乙の有効な36協定及び法令の上限並びに本契約の範囲内に限る。</td>
+      </tr>
+      <tr>
+        <th>就業日外労働</th>
+        <td>□なし ☑あり（法定休日：月 1日以内／所定休日：月 2日以内）
+法定休日労働は乙の36協定及び法令の範囲内に限る。</td>
+      </tr>
+      <tr>
+        <th>福利厚生・教育訓練</th>
+        <td>甲は給食施設・休憩室・更衣室の利用機会を付与し、その他の施設（駐車場等）の利用にも配慮する。具体的利用条件：
+教育訓練の内容・実施条件：（別紙条項参照）</td>
+      </tr>
+      <tr>
+        <th>派遣料金（税別）</th>
+        <td>通常：      円／時   所定外：     円／時  法定時間外：     円／時
+月60時間超：   円／時  法定休日：     円／時   深夜加算：     円／時
+重複時の計算方法：</td>
+      </tr>
+      <tr>
+        <th>精算・支払条件</th>
+        <td>実就業時間を1分単位で集計する。毎月 日締め、翌月 日までに乙指定口座へ振込。消費税等を加算し、振込手数料は甲負担。</td>
+      </tr>
+      <tr>
+        <th>就業実績の通知</th>
+        <td>甲は毎月末日締めの就業実績及び法定通知事項を翌月 日までに乙へ書面又は電磁的方法で通知する。</td>
+      </tr>
+      <tr>
+        <th>安全衛生・苦情処理</th>
+        <td>別紙条項第1・2項による。具体的危険有害要因、保護具・資格・教育等：</td>
+      </tr>
+      <tr>
+        <th>雇用安定・紛争防止</th>
+        <td>別紙条項第3・4項による。</td>
+      </tr>
+      <tr>
+        <th>紹介予定派遣</th>
+        <td>該当なし。本様式は通常派遣用とする。</td>
+      </tr>
+      <tr>
+        <th>その他</th>
+        <td>本契約に定めのない事項は基本契約による。就業条件の変更は事前に甲乙で合意し、必要な書面及び就業条件明示を変更する。</td>
+      </tr>
+      <tr>
+        <th>契約締結</th>
+        <td>本書及び別紙条項を一体の契約として2通作成し、甲乙記名押印の上各1通を保有する。電磁的方法による場合は双方で記録を保管する。</td>
+      </tr>
+      <tr>
+        <th>甲（派遣先）</th>
+        <td>所在地：{% if client.postal_code %}〒{{ client.postal_code }} {% endif %}{{ client.address|default:"" }}
+名称：{{ client.name|default:"" }}
+代表者：                印</td>
+      </tr>
+      <tr>
+        <th>乙（派遣元）</th>
+        <td>静岡県浜松市中央区曳馬１丁目６番20号
+株式会社 和大サポート
+代表取締役 春元 義和          印</td>
       </tr>
     </table>
-  </section>
 
-  <!-- 3枚目：派遣元管理台帳 -->
-  <section class="sheet">
-    <div class="doc-note">3/3 派遣元管理台帳（個別契約セット）</div>
-    <h1>派遣元管理台帳</h1>
-
-    <table>
+    <div class="page-break"></div>
+    <h2>個別契約書 別紙条項</h2>
+    <table class="clause-table">
       <tr>
-        <th>派遣労働者氏名・社員番号</th>
-        <td>{{ emp.name }}（社員番号: {{ emp.employee_no|default:emp.pk }}）</td>
+        <th>1 安全及び衛生</th>
+        <td>甲乙は派遣法第44条から第47条の4まで等の適用関係に従い各自の責任を履行する。乙は雇入れ時教育、一般健康診断等を実施し、甲は危険有害要因を提供し、作業変更時教育、特別教育、特殊健康診断、保護具及び設備の安全管理等を担当範囲で実施する。甲乙は必要な資格・教育を確認し、危険時は作業停止・救護を行う。災害時は甲が直ちに乙へ連絡し、双方が法令に従い死傷病報告等を行い、乙が労災保険手続を行う。</td>
       </tr>
       <tr>
-        <th>入社日・在籍状況</th>
-        <td>入社日: {{ emp.hire_date|date:"Y年n月j日"|default:"-" }} ／ 状況: {{ emp.get_status_display|default:"-" }}</td>
+        <th>2 苦情処理</th>
+        <td>甲乙の苦情申出先は申出を受けたとき直ちに各責任者へ連絡し、相互に速やかに連携して解決を図る。処理結果を本人に通知し、法令に従い記録する。セクシュアル、パワー、妊娠・出産・育児・介護等に関するハラスメントの防止措置を講じ、相談・申告を理由とする不利益取扱いを禁止する。</td>
       </tr>
       <tr>
-        <th>派遣先名称・所在地</th>
-        <td>{{ client.name|default:"-" }}（{% if client.postal_code %}〒{{ client.postal_code }} {% endif %}{{ client.address|default:"-" }}）</td>
+        <th>3 中途解除・雇用安定</th>
+        <td>甲又は乙が自己都合で中途解除又は短縮しようとするときは、原則1か月以上前に書面で申し入れ、相手方の合意を得る。ただし法令上又は基本契約上の解除権を妨げない。本人の責めによらない場合は甲乙が新たな就業機会の確保に協力する。甲に起因する解除では甲が関連会社等での就業機会を確保するよう努め、確保できないときは乙に生じた休業手当相当額以上、やむを得ず適法に解雇する場合は解雇予告手当相当額（予告なしの場合平均賃金30日分以上、予告不足の場合不足日数分以上）その他相当因果関係のある損害を賠償する。双方に帰責事由がある場合はその割合を考慮する。甲は乙の求めに応じ解除理由を書面等で明示する。乙は派遣終了のみを理由に当然に解雇せず雇用維持を図る。</td>
       </tr>
       <tr>
-        <th>就業場所・部署</th>
-        <td>{{ dept.workplace_name|default:client.name|default:"-" }} ／ {{ dept.name|default:"-" }}</td>
+        <th>4 直接雇用・紛争防止</th>
+        <td>甲が派遣終了後に直接雇用を希望する場合、本人の意思を尊重し、事前に乙と必要な調整を協議する。ただし協議を直接雇用の許可条件とせず、派遣法第33条に反する制限を設けない。適法な職業紹介を行う場合のみ、別途合意した紹介手数料を適用する。</td>
       </tr>
       <tr>
-        <th>派遣期間</th>
-        <td>
-          {% if period_str %}{{ period_str }}{% elif dept and dept.contract_start_date or dept and dept.contract_end_date %}{{ dept.contract_start_date|default:"" }} 〜 {{ dept.contract_end_date|default:"" }}{% else %}<span class="muted">未設定</span>{% endif %}
-        </td>
+        <th>5 待遇・料金</th>
+        <td>甲は契約締結前に待遇決定方式に応じた法定情報を乙に提供し、変更時も法令に従い提供する。乙は必要な情報がない限り契約を締結しない。甲は公正な待遇を確保できる料金に配慮し、乙の料金改定申入れに誠実に対応する。甲は乙の求めに応じ法定の教育訓練や業務遂行状況・職務評価等の情報提供に協力する。乙は派遣労働者への待遇差の内容・理由等の説明請求権の明示その他法定明示を行う。</td>
       </tr>
       <tr>
-        <th>指揮命令者 / 派遣先責任者</th>
-        <td>指揮命令者: {{ dept.commander_name|default:"-" }} ／ 責任者: {{ dept.client_manager_name|default:"-" }}</td>
+        <th>6 期間・就業管理</th>
+        <td>期間制限対象の場合、甲は契約締結前に事業所単位の抵触日を乙に通知し、乙は通知がなければ締結しない。甲乙は事業所単位及び個人単位の原則3年の制限を遵守する。事業所単位の延長は法定の意見聴取等を行い、甲は延長後の抵触日を乙へ通知する。個人単位は延長されない。甲は契約外業務を命じず、乙の36協定及び法令を遵守し、就業実績を正確に通知する。</td>
       </tr>
       <tr>
-        <th>賃金・割増単価</th>
-        <td>
-          通常時給: {{ base_wage }}円 ／ 時間外（1.25倍）: {{ ot_rate }}円 ／
-          休日（1.35倍）: {{ hol_rate }}円 ／ 深夜加算（0.25倍）: {{ night_rate }}円
-        </td>
-      </tr>
-      <tr>
-        <th>保険加入状況</th>
-        <td>社会保険: {% if emp.shakai_hoken %}加入{% else %}未加入{% endif %} ／ 雇用保険: {% if emp.koyo_hoken %}加入{% else %}未加入{% endif %}</td>
-      </tr>
-      <tr>
-        <th>就業実績・苦情処理記録</th>
-        <td>就業日・時間・苦情申出内容・対応結果（記録欄）</td>
+        <th>7 その他</th>
+        <td>基本契約第4条、第16条、第19条等に従い、外国人の就労資格、年次有給休暇、禁止業務、二重派遣及び派遣労働者の特定行為の禁止等を遵守する。甲乙は個人情報を適切に管理する。</td>
       </tr>
     </table>
   </section>
