@@ -21,6 +21,17 @@ class ClientCompany(models.Model):
     address = models.CharField("派遣先事業所 所在地", max_length=255, blank=True, default="")
     phone = models.CharField("派遣先事業所 電話", max_length=50, blank=True, default="")
 
+    # 会社共通：就業日・シフト・休憩（6. シフト・休憩 モーダル用）
+    work_days = models.CharField("就業曜日", max_length=100, blank=True, default="月,火,水,木,金")
+    shift_start = models.CharField("就業時間（開始）", max_length=20, blank=True, default="")
+    shift_end = models.CharField("就業時間（終了）", max_length=20, blank=True, default="")
+    break_1_start = models.CharField("休憩①（開始）", max_length=20, blank=True, default="")
+    break_1_end = models.CharField("休憩①（終了）", max_length=20, blank=True, default="")
+    break_2_start = models.CharField("休憩②（開始）", max_length=20, blank=True, default="")
+    break_2_end = models.CharField("休憩②（終了）", max_length=20, blank=True, default="")
+    break_3_start = models.CharField("休憩③（開始）", max_length=20, blank=True, default="")
+    break_3_end = models.CharField("休憩③（終了）", max_length=20, blank=True, default="")
+
     # 15. 支払い方法 / 計算単位
     payment_terms = models.CharField("支払い方法", max_length=255, blank=True, default="")
     billing_unit_minutes = models.PositiveSmallIntegerField("計算単位（分）", default=30)
@@ -81,9 +92,13 @@ class ClientDepartment(models.Model):
     commander_name = models.CharField("指揮命令者 氏名", max_length=120, blank=True, default="")
     commander_tel = models.CharField("指揮命令者 電話", max_length=50, blank=True, default="")
 
-    # 10. 派遣期間
+    # 10. 派遣期間 / 抵触日 / 個別契約補足
+    basic_contract_date = models.CharField("基本契約締結日", max_length=100, blank=True, default="")
     contract_start_date = models.DateField("派遣期間（開始日）", null=True, blank=True)
     contract_end_date = models.DateField("派遣期間（終了日）", null=True, blank=True)
+    conflict_date = models.CharField("事業所単位の抵触日", max_length=100, blank=True, default="")
+    headcount = models.CharField("派遣人数", max_length=50, blank=True, default="")
+    client_complaint_contact = models.CharField("派遣先の苦情申出先", max_length=255, blank=True, default="")
 
     # 12. 就業時間及び休憩時間（1直〜3直）
     shift_1_time = models.CharField("1直 就業時間", max_length=100, blank=True, default="")
@@ -107,12 +122,17 @@ class ClientDepartment(models.Model):
     holiday_work_enabled = models.BooleanField("休日労働 有", default=True)
     holiday_work_limit_text = models.CharField("休日労働 上限", max_length=255, blank=True, default="")
 
-    # 14. 派遣料金（円/時間）
+    # 14. 派遣料金（円/時間）および精算・安全衛生補足
     rate_normal = models.PositiveIntegerField("通常勤務 単価", null=True, blank=True)
     rate_night = models.PositiveIntegerField("深夜割増 単価", null=True, blank=True)
     rate_overtime = models.PositiveIntegerField("時間外・法定外休日 単価", null=True, blank=True)
     rate_over_60h = models.PositiveIntegerField("時間外（月60時間超） 単価", null=True, blank=True)
     rate_holiday = models.PositiveIntegerField("法定休日 単価", null=True, blank=True)
+    rate_calc_note = models.CharField("重複時の計算方法", max_length=255, blank=True, default="")
+    closing_day = models.CharField("締め日", max_length=30, blank=True, default="")
+    payment_day = models.CharField("支払日", max_length=30, blank=True, default="")
+    report_day = models.CharField("就業実績通知日", max_length=30, blank=True, default="")
+    safety_note = models.TextField("安全衛生・苦情処理補足", blank=True, default="")
 
     is_active = models.BooleanField("有効", default=True)
     sort_order = models.PositiveIntegerField("表示順", default=0)

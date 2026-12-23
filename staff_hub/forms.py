@@ -20,7 +20,45 @@ def _date_widget(**extra_attrs):
     return forms.DateInput(format="%Y-%m-%d", attrs=attrs)
 
 
+def _time_text_widget(placeholder="08:00"):
+    return forms.TextInput(
+        attrs={
+            "type": "text",
+            "inputmode": "numeric",
+            "placeholder": placeholder,
+            "class": "time-direct-input",
+            "autocomplete": "off",
+        }
+    )
+
+
+COMPANY_SHIFT_FIELDS = (
+    "work_days",
+    "shift_start",
+    "shift_end",
+    "break_1_start",
+    "break_1_end",
+    "break_2_start",
+    "break_2_end",
+    "break_3_start",
+    "break_3_end",
+)
+
+
 class ClientCompanyForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        model_fields = {f.name for f in self._meta.model._meta.fields}
+        for fname in COMPANY_SHIFT_FIELDS:
+            if fname in model_fields and fname not in self.fields:
+                if fname == "work_days":
+                    self.fields[fname] = forms.CharField(required=False)
+                else:
+                    self.fields[fname] = forms.CharField(
+                        required=False,
+                        widget=_time_text_widget(),
+                    )
+
     class Meta:
         model = ClientCompany
         fields = [
@@ -115,6 +153,12 @@ class ClientDepartmentForm(forms.ModelForm):
             "contract_start_date": _date_widget(),
             "contract_end_date": _date_widget(),
             "job_description": forms.Textarea(attrs={"rows": 2}),
+            "shift_1_time": _time_text_widget("08:00〜17:00"),
+            "shift_2_time": _time_text_widget("20:00〜05:00"),
+            "shift_3_time": _time_text_widget(""),
+            "shift_1_break_bands": _time_text_widget("12:00〜12:50"),
+            "shift_2_break_bands": _time_text_widget(""),
+            "shift_3_break_bands": _time_text_widget(""),
         }
 
 
