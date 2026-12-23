@@ -497,9 +497,6 @@
         {% endif %}
       </h2>
       <div style="display:flex;gap:8px;align-items:center;flex-shrink:0;">
-        {% if editing_client %}
-          <button type="button" class="btn-secondary" id="quickNewDeptBtn">+ 新規部署</button>
-        {% endif %}
         <button type="button" class="btn-secondary" id="closeClientModalBtn">✕</button>
       </div>
     </div>
@@ -937,7 +934,6 @@
     lbl.textContent = "事業所単位の抵触日";
   });
 
-  // 郵便番号 → 住所自動入力（zipcloud / 新規派遣先・編集両対応）
   (function() {
     var form = document.getElementById("clientCompanyForm");
     if (!form) return;
@@ -1364,7 +1360,6 @@
   var deptTitle = document.getElementById("deptEditorTitle");
   var deptSubmitBtn = document.getElementById("deptSubmitBtn");
   var toggleDeptBtn = document.getElementById("toggleDeptFormBtn");
-  var quickNewDeptBtn = document.getElementById("quickNewDeptBtn");
   var cancelDeptBtn = document.getElementById("cancelDeptEditBtn");
 
   function openCreateDeptForm() {
@@ -1425,13 +1420,6 @@
     });
   }
   if (toggleDeptBtn) toggleDeptBtn.addEventListener("click", openCreateDeptForm);
-  if (quickNewDeptBtn) {
-    quickNewDeptBtn.addEventListener("click", function() {
-      var deptTab = document.querySelector('.modal-tab-btn[data-tab="departments"]');
-      if (deptTab) deptTab.click();
-      openCreateDeptForm();
-    });
-  }
   if (cancelDeptBtn && deptPanel) {
     cancelDeptBtn.addEventListener("click", function() {
       deptPanel.style.display = "none";
@@ -1447,3 +1435,14 @@
 })();
 </script>
 {% endblock %}
+```[cite: 2]
+
+---
+
+### 2. `staff_hub/templates/staff_hub/employee_detail.html`（全文差し替え）
+すでに前のターンで全文を出していますが、必要であれば `hero-right` の `労働条件通知書` の直後に次の3行が入っているかだけ確認してください[cite: 3]。
+
+```html
+<a href="{% url 'staff_hub:employee_dispatch_contract' emp.pk %}" class="btn btn-outline" style="white-space:nowrap;">個別契約書</a>
+<a href="{% url 'staff_hub:employee_agency_ledger' emp.pk %}" class="btn btn-outline" style="white-space:nowrap;">派遣元管理台帳</a>
+<a href="{% url 'staff_hub:employee_client_ledger' emp.pk %}" class="btn btn-outline" style="white-space:nowrap;">派遣先管理台帳</a>
