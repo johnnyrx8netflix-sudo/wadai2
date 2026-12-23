@@ -1244,7 +1244,7 @@ button.burger img.wadai-all-logo-img,
         </div>
         <div class="hero-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button type="button" onclick="document.getElementById('contractSetupModal').style.display='flex'" class="btn btn-primary">労働条件通知書</button>
-          <a href="{% url 'staff_hub:employee_dispatch_contract' emp.pk %}?format=xlsx" class="btn btn-outline" style="white-space:nowrap;">個別契約書(Excel)</a>
+          <button type="button" onclick="openDispatchModal()" class="btn btn-outline" style="white-space:nowrap;">個別契約書</button>
           <a href="{% url 'staff_hub:employee_agency_ledger' emp.pk %}" class="btn btn-outline" style="white-space:nowrap;">派遣元管理台帳</a>
           <a href="{% url 'staff_hub:employee_client_ledger' emp.pk %}" class="btn btn-outline" style="white-space:nowrap;">派遣先管理台帳</a>
           <a href="{% url 'staff_hub:employee_edit' emp.pk %}" class="btn btn-primary" style="white-space:nowrap;">訂正</a>
@@ -1497,6 +1497,40 @@ button.burger img.wadai-all-logo-img,
   </div>
 </div>
 
+<div id="dispatchContractModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this)closeDispatchModal()">
+  <div style="background:#fff; border-radius:14px; padding:22px; width:100%; max-width:460px; box-shadow:0 20px 40px rgba(0,0,0,0.22);">
+    <h3 style="margin:0 0 14px; font-size:17px; font-weight:800;">労働者派遣個別契約書の発行</h3>
+    <form method="post" action="{% url 'staff_hub:employee_dispatch_contract' emp.pk %}" target="_blank">
+      {% csrf_token %}
+      <div style="margin-bottom:12px;">
+        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">契約区分</label>
+        <select name="contract_type" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+          <option value="new">新規入社</option>
+          <option value="renewal">契約の更新</option>
+        </select>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">開始日</label>
+          <input type="date" name="start_date" value="{{ dept.contract_start_date|date:'Y-m-d'|default:'' }}" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">終了日</label>
+          <input type="date" name="end_date" value="{{ dept.contract_end_date|date:'Y-m-d'|default:'' }}" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+        </div>
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">作成・基準日</label>
+        <input type="date" name="hire_date" value="{% now 'Y-m-d' %}" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px;">
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" onclick="closeDispatchModal()" class="btn btn-outline">キャンセル</button>
+        <button type="submit" class="btn btn-primary" onclick="setTimeout(closeDispatchModal, 150)">開く</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 function toggleNav(force) {
   var sb = document.getElementById("sidebar");
@@ -1531,11 +1565,20 @@ function closeAppModal(id) {
     document.body.style.overflow = "";
   }
 }
+function openDispatchModal() {
+  var el = document.getElementById("dispatchContractModal");
+  if (el) el.style.display = "flex";
+}
+function closeDispatchModal() {
+  var el = document.getElementById("dispatchContractModal");
+  if (el) el.style.display = "none";
+}
 document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") {
     document.querySelectorAll(".app-modal-backdrop.is-open").forEach(function(m) {
       m.classList.remove("is-open");
     });
+    closeDispatchModal();
     document.body.style.overflow = "";
   }
 });
@@ -2037,3 +2080,4 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 </body>
 </html>
+```[cite: 9]

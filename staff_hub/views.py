@@ -1,11 +1,7 @@
 from datetime import date
 from decimal import Decimal
-import io
 import json
-from pathlib import Path
-import re
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.hashers import make_password
@@ -13,7 +9,6 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-import openpyxl
 
 from .advance_dates import next_advance_pay_date  # noqa: F401
 from .forms import (
@@ -42,10 +37,6 @@ try:
     from .models import EmployeeAssignmentHistory
 except ImportError:
     EmployeeAssignmentHistory = None
-
-DISPATCH_CONTRACT_TEMPLATE_PATH = (
-    Path(settings.BASE_DIR) / "docs" / "2_労働者派遣個別契約書_（持参用）.xlsx"
-)
 
 
 def is_owner_admin(user):
@@ -88,19 +79,6 @@ def _format_period(start_date, end_date):
     if s or e:
         return f"{s} \u301c {e}".strip(" \u301c")
     return ""
-
-
-def _fmt_reiwa_date(val):
-    if not val:
-        return ""
-    if isinstance(val, str):
-        val = _parse_date_or_none(val)
-    if not val:
-        return ""
-    reiwa_year = val.year - 2018
-    if reiwa_year <= 0:
-        return val.strftime("%Y年%m月%d日")
-    return f"令和{reiwa_year}年{val.month}月{val.day}日"
 
 
 @login_required
@@ -674,7 +652,7 @@ def employee_working_conditions(request, pk):
 
 def _build_contract_context(request, emp):
     client = getattr(emp, "client_company", None)
-    dept = _resolve_dept(emp) or getattr(emp, "department", None)
+    dept = getattr(emp, "department", None) or getattr(emp, "client_department", None)
 
     hire_date_str = request.POST.get("hire_date") or ""
     start_date_str = request.POST.get("start_date") or ""
@@ -710,125 +688,9 @@ def _build_contract_context(request, emp):
     }
 
 
-def _build_dispatch_contract_workbook(request, emp, ctx):
-    client = ctx.get("client")
-    dept = ctx.get("dept")
-
-    wb = openpyxl.load_workbook(DISPATCH_CONTRACT_TEMPLATE_PATH)
-    ws = wb["個別契約書"]
-
-    if "締結前確認（社内用）" in wb.sheetnames:
-        del wb["締結前確認（社内用）"]
-
-    issue_date = _parse_date_or_none(request.GET.get("issue_date")) or date.today()
-    ws["B2"] = _fmt_reiwa_date(issue_date)
-
-    if client:
-        client_name = getattr(client, "name", "") or ""
-        client_addr = getattr(client, "address", "") or ""
-        client_tel = getattr(client, "tel", "") or getattr(client, "phone", "") or ""
-        client_rep = (
-            getattr(client, "representative_name", "")
-            or getattr(client, "ceo_name", "")
-            or ""
-        )
-
-        ws["B3"] = re.sub(
-            r"^派遣先[^（]+（甲）",
-            f"派遣先 {client_name}（甲）",
-            ws["B3"].value or "",
-        )
-        ws["B4"] = f"社名：{client_name} 所在地：{client_addr}"
-        ws["B5"] = f"名称：{client_name} 所在地：{client_addr}\n電話：{client_tel}"
-        ws["B35"] = (
-            f"所在地：{client_addr}\n"
-            f"名称：{client_name}\n"
-            f"代表者：{client_rep}            印"
-        )
-
-    if dept:
-        dept_name = getattr(dept, "name", "") or ""
-        job_desc = getattr(dept, "job_description", "") or ""
-        wp_name = getattr(dept, "workplace_name", "") or (getattr(client, "name", "") if client else "")
-        wp_addr = getattr(dept, "workplace_address", "") or (getattr(client, "address", "") if client else "")
-        commander = getattr(dept, "commander_name", "") or ""
-        manager = getattr(dept, "client_manager_name", "") or ""
-
-        ws["B6"] = f"名称・所在地：{wp_name} {wp_addr}".strip()
-        ws["B7"] = f"部署・課等：{dept_name} 組織の長の職名："
-        ws["B8"] = f"部署：{dept_name} 役職： 氏名：{commander}"
-        ws["B9"] = f"部署：{dept_name} 役職： 氏名：{manager} 電話："
-        ws["B14"] = (
-            f"具体的な作業内容・付随業務：{job_desc}\n"
-            "日雇派遣：☑行わない □行う（法定要件・施行令第4条第1項該当号：   ）"
-        )
-
-        start_s = _fmt_reiwa_date(getattr(dept, "contract_start_date", None))
-        end_s = _fmt_reiwa_date(getattr(dept, "contract_end_date", None))
-        if start_s or end_s:
-            ws["B17"] = f"{start_s} ～ {end_s}"
-
-        conflict_raw = getattr(dept, "conflict_date", None)
-        if conflict_raw:
-            conflict_s = _fmt_reiwa_date(conflict_raw) or str(conflict_raw)
-            ws["B18"] = f"{conflict_s} ／ □期間制限対象外（理由：   ）"
-
-        shift_lines = []
-        for idx, attr in enumerate(("shift_1_time", "shift_2_time", "shift_3_time"), start=1):
-            s_val = (getattr(dept, attr, "") or "").strip()
-            if s_val:
-                shift_lines.append(f"{idx}直：{s_val}")
-        breaks = [
-            (getattr(dept, "break_morning", "") or "").strip(),
-            (getattr(dept, "break_noon", "") or "").strip(),
-            (getattr(dept, "break_evening", "") or "").strip(),
-        ]
-        breaks = [b for b in breaks if b]
-        if shift_lines or breaks:
-            b_text = " / ".join(breaks)
-            ws["B23"] = "\n".join(shift_lines) + (f"\n休憩：{b_text}" if b_text else "")
-
-    base_wage = ctx.get("base_wage") or 0
-    if base_wage:
-        ot_rate = ctx.get("ot_rate") or 0
-        hol_rate = ctx.get("hol_rate") or 0
-        night_rate = ctx.get("night_rate") or 0
-        ws["B27"] = (
-            f"通常：{base_wage:,}円／時 所定外：{ot_rate:,}円／時 法定時間外：{ot_rate:,}円／時\n"
-            f"月60時間超：  円／時 法定休日：{hol_rate:,}円／時 深夜加算：{night_rate:,}円／時\n"
-            "重複時の計算方法："
-        )
-
-    return wb
-
-
-@login_required
 def employee_dispatch_contract(request, pk):
-    emp = get_object_or_404(_employee_queryset(), pk=pk)
+    emp = get_object_or_404(Employee, pk=pk)
     ctx = _build_contract_context(request, emp)
-
-    if request.GET.get("format") == "xlsx":
-        if not DISPATCH_CONTRACT_TEMPLATE_PATH.exists():
-            messages.error(
-                request,
-                f"個別契約書テンプレートが見つかりません: {DISPATCH_CONTRACT_TEMPLATE_PATH}",
-            )
-            return render(request, "staff_hub/employee_dispatch_contract.html", ctx)
-
-        wb = _build_dispatch_contract_workbook(request, emp, ctx)
-        buf = io.BytesIO()
-        wb.save(buf)
-        buf.seek(0)
-
-        safe_name = re.sub(r'[\\/:*?"<>|]+', "_", getattr(emp, "name", "") or str(emp.pk))
-        filename = f"労働者派遣個別契約書_{safe_name}_{emp.pk}.xlsx"
-        res = HttpResponse(
-            buf.getvalue(),
-            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        )
-        res["Content-Disposition"] = f'attachment; filename="{filename}"'
-        return res
-
     return render(request, "staff_hub/employee_dispatch_contract.html", ctx)
 
 

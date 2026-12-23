@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>労働者派遣個別契約書 - {{ emp.name }}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      color: #1f2937;
+      background: #f3f4f6;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .toolbar {
+      max-width: 900px;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #111827;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
+    .sheet {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #fff;
+      padding: 32px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
+    h1 {
+      margin: 0 0 20px;
+      text-align: center;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+      border-bottom: 2px solid #111827;
+      padding-bottom: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+    }
+    th, td {
+      border: 1px solid #9ca3af;
+      padding: 8px 10px;
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      width: 26%;
+      background: #f9fafb;
+      font-weight: 600;
+    }
+    .muted {
+      color: #6b7280;
+    }
+    .sign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .sign-box {
+      border: 1px solid #9ca3af;
+      padding: 14px;
+      min-height: 120px;
+    }
+    .sign-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none; }
+      .sheet { box-shadow: none; border: none; padding: 0; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a class="btn" href="{% url 'staff_hub:employee_detail' emp.pk %}">従業員詳細へ戻る</a>
+    <button type="button" class="btn btn-primary" onclick="window.print()">印刷 / PDF保存</button>
+  </div>
+
+  <div class="sheet">
+    <h1>労働者派遣個別契約書</h1>
+
+    <table>
+      <tr>
+        <th>契約区分</th>
+        <td>
+          {% if contract_type == "renewal" %}契約の更新{% else %}新規入社{% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>派遣期間</th>
+        <td>
+          {% if period_str %}
+            {{ period_str }}
+          {% elif dept and dept.contract_start_date or dept and dept.contract_end_date %}
+            {{ dept.contract_start_date|default:"" }} 〜 {{ dept.contract_end_date|default:"" }}
+          {% else %}
+            <span class="muted">未設定</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>抵触日（事業所単位 / 個人単位）</th>
+        <td>
+          事業所: {{ dept.conflict_date|default:"-" }}
+          ／ 個人: {{ dept.personal_conflict_date|default:"-" }}
+        </td>
+      </tr>
+    </table>
+
+    <table>
+      <tr>
+        <th>派遣先（甲）</th>
+        <td>
+          {% if client %}
+            <strong>{{ client.name }}</strong><br>
+            {{ client.address|default:"" }}
+          {% else %}
+            <span class="muted">未設定</span>
+          {% endif %}
+        </td>
+      </tr>
+      <tr>
+        <th>就業場所・部署／ライン</th>
+        <td>
+          {{ dept.workplace_name|default:client.name|default:"-" }}
+          {% if dept and dept.workplace_address %}（{{ dept.workplace_address }}）{% endif %}<br>
+          部署: {{ dept.name|default:"-" }}
+        </td>
+      </tr>
+      <tr>
+        <th>指揮命令者</th>
+        <td>{{ dept.commander_name|default:"-" }}</td>
+      </tr>
+      <tr>
+        <th>派遣先責任者</th>
+        <td>{{ dept.client_manager_name|default:"-" }}</td>
+      </tr>
+      <tr>
+        <th>派遣元（乙）</th>
+        <td>
+          株式会社 和大サポート（許可番号：派 22-301404）<br>
+          静岡県浜松市中央区曳馬1丁目6番20号 TEL 053-523-8100
+        </td>
+      </tr>
+    </table>
+
+    <table>
+      <tr>
+        <th>派遣労働者</th>
+        <td>{{ emp.name }}（社員番号: {{ emp.employee_no|default:emp.pk }}）</td>
+      </tr>
+      <tr>
+        <th>業務内容</th>
+        <td>{{ dept.job_description|default:"-" }}</td>
+      </tr>
+      <tr>
+        <th>就業時間・シフト</th>
+        <td>
+          1直: {{ dept.shift_1_time|default:"-" }}<br>
+          2直: {{ dept.shift_2_time|default:"-" }}<br>
+          3直: {{ dept.shift_3_time|default:"-" }}
+        </td>
+      </tr>
+      <tr>
+        <th>休憩時間</th>
+        <td>
+          朝: {{ dept.break_morning|default:"-" }}
+          ／ 昼: {{ dept.break_noon|default:"-" }}
+          ／ 夕: {{ dept.break_evening|default:"-" }}
+        </td>
+      </tr>
+      <tr>
+        <th>賃金・割増単価（参考）</th>
+        <td>
+          通常時給: {{ base_wage }}円 ／ 時間外（1.25倍）: {{ ot_rate }}円 ／
+          休日（1.35倍）: {{ hol_rate }}円 ／ 深夜加算（0.25倍）: {{ night_rate }}円
+        </td>
+      </tr>
+    </table>
+
+    <div class="sign-grid">
+      <div class="sign-box">
+        <div class="sign-title">派遣先（甲）</div>
+        <div>{{ client.name|default:"" }}</div>
+        <div class="muted" style="margin-top: 24px;">署名・押印欄</div>
+      </div>
+      <div class="sign-box">
+        <div class="sign-title">派遣元（乙）</div>
+        <div>株式会社 和大サポート</div>
+        <div class="muted" style="margin-top: 24px;">署名・押印欄</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
