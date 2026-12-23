@@ -865,3 +865,18 @@ def client_contract_batch(request, client_pk):
             "has_history_model": EmployeeAssignmentHistory is not None,
         },
     )
+
+@login_required
+def employee_agency_ledger(request, pk):
+    emp = get_object_or_404(_employee_queryset(), pk=pk)
+    ctx = _build_contract_context(request, emp)
+    ctx["ledger_title"] = "派遣元管理台帳"
+    return render(request, "staff_hub/employee_agency_ledger.html", ctx)
+
+
+@login_required
+def employee_client_ledger(request, pk):
+    emp = get_object_or_404(_employee_queryset(), pk=pk)
+    ctx = _build_contract_context(request, emp)
+    ctx["ledger_title"] = "派遣先管理台帳"
+    return render(request, "staff_hub/employee_client_ledger.html", ctx)

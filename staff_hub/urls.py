@@ -43,4 +43,6 @@ urlpatterns = [
     path("employees/<int:pk>/contract-pt/", views.employee_contract_pt, name="employee_contract_pt"),
     path("employees/<int:pk>/working-conditions/", views.employee_working_conditions, name="employee_working_conditions"),
     path("employees/<int:pk>/dispatch-contract/", views.employee_dispatch_contract, name="employee_dispatch_contract"),
+    path("employees/<int:pk>/agency-ledger/", views.employee_agency_ledger, name="employee_agency_ledger"),
+    path("employees/<int:pk>/client-ledger/", views.employee_client_ledger, name="employee_client_ledger"),
 ]
