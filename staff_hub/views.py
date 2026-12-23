@@ -69,6 +69,48 @@ def _apply_dept_extra_post(dept, post_data):
     return updated
 
 
+def _normalize_time_text(raw):
+    s = (raw or "").strip().replace("：", ":")
+    if not s:
+        return ""
+    if s.isdigit() and len(s) in (3, 4):
+        s = s.zfill(4)
+        return f"{s[:2]}:{s[2:]}"
+    if ":" in s:
+        parts = s.split(":", 1)
+        if parts[0].isdigit() and parts[1].isdigit():
+            return f"{int(parts[0]):02d}:{int(parts[1]):02d}"
+    return s
+
+
+def _save_company_shift_fields(company, post_data):
+    model_fields = {f.name for f in company._meta.fields}
+    updated = []
+
+    work_days_list = post_data.getlist("work_days")
+    if "work_days" in model_fields and ("work_days" in post_data or work_days_list):
+        company.work_days = ",".join(w.strip() for w in work_days_list if w.strip())
+        updated.append("work_days")
+
+    time_fields = (
+        "shift_start",
+        "shift_end",
+        "break_1_start",
+        "break_1_end",
+        "break_2_start",
+        "break_2_end",
+        "break_3_start",
+        "break_3_end",
+    )
+    for fname in time_fields:
+        if fname in model_fields and fname in post_data:
+            setattr(company, fname, _normalize_time_text(post_data.get(fname)))
+            updated.append(fname)
+
+    if updated:
+        company.save(update_fields=updated)
+
+
 def is_owner_admin(user):
     return user.is_authenticated and user.is_superuser
 
@@ -313,7 +355,8 @@ def client_list(request):
     if request.method == "POST":
         form = ClientCompanyForm(request.POST, instance=editing_client)
         if form.is_valid():
-            form.save()
+            company = form.save()
+            _save_company_shift_fields(company, request.POST)
             if editing_client:
                 messages.success(request, f"派遣先「{editing_client.name}」を更新しました。")
             else:
