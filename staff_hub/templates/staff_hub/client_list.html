@@ -555,7 +555,10 @@
               data-shift-1-time="{{ dept.shift_1_time|default:''|escape }}"
               data-shift-2-time="{{ dept.shift_2_time|default:''|escape }}"
               data-shift-3-time="{{ dept.shift_3_time|default:''|escape }}"
-              data-break-morning="{{ dept.break_morning|default:''|escape }}"
+              data-break-morning="{{ dept.shift_1_break_bands|default:''|escape }}"
+              data-shift-1-break-bands="{{ dept.shift_1_break_bands|default:''|escape }}"
+              data-shift-2-break-bands="{{ dept.shift_2_break_bands|default:''|escape }}"
+              data-shift-3-break-bands="{{ dept.shift_3_break_bands|default:''|escape }}"
               data-break-noon="{{ dept.break_noon|default:''|escape }}"
               data-break-evening="{{ dept.break_evening|default:''|escape }}"
             >フォームで編集 →</button>
@@ -1417,7 +1420,8 @@
     document.getElementById("dept_shift_1_time").value = btn.getAttribute("data-shift-1-time") || "";
     document.getElementById("dept_shift_2_time").value = btn.getAttribute("data-shift-2-time") || "";
     document.getElementById("dept_shift_3_time").value = btn.getAttribute("data-shift-3-time") || "";
-    document.getElementById("dept_break_morning").value = btn.getAttribute("data-break-morning") || "";
+    var b1 = btn.getAttribute("data-shift-1-break-bands") || btn.getAttribute("data-break-morning") || "";
+    document.getElementById("dept_break_morning").value = b1;
     document.getElementById("dept_break_noon").value = btn.getAttribute("data-break-noon") || "";
     document.getElementById("dept_break_evening").value = btn.getAttribute("data-break-evening") || "";
 
