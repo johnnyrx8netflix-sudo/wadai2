@@ -805,30 +805,30 @@
             </div>
             <div class="time-range-row">
               <span class="time-range-label">就業時間</span>
-              <input type="time" class="time-input" id="company_work_start" name="shift_start" step="60">
+              <input type="time" class="time-input" id="company_work_start" name="shift_start" step="60" value="{{ editing_client.shift_start|default:''|slice:":5" }}">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_work_end" name="shift_end" step="60">
+              <input type="time" class="time-input" id="company_work_end" name="shift_end" step="60" value="{{ editing_client.shift_end|default:''|slice:":5" }}">
               <button type="button" class="time-clear-btn" data-company-clear="work">クリア</button>
             </div>
             <div class="time-range-row">
               <span class="time-range-label">休憩①</span>
-              <input type="time" class="time-input" id="company_break1_start" name="break_1_start" step="60">
+              <input type="time" class="time-input" id="company_break1_start" name="break_1_start" step="60" value="{{ editing_client.break_1_start|default:''|slice:":5" }}">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_break1_end" name="break_1_end" step="60">
+              <input type="time" class="time-input" id="company_break1_end" name="break_1_end" step="60" value="{{ editing_client.break_1_end|default:''|slice:":5" }}">
               <button type="button" class="time-clear-btn" data-company-clear="break1">クリア</button>
             </div>
             <div class="time-range-row">
               <span class="time-range-label">休憩②</span>
-              <input type="time" class="time-input" id="company_break2_start" name="break_2_start" step="60">
+              <input type="time" class="time-input" id="company_break2_start" name="break_2_start" step="60" value="{{ editing_client.break_2_start|default:''|slice:":5" }}">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_break2_end" name="break_2_end" step="60">
+              <input type="time" class="time-input" id="company_break2_end" name="break_2_end" step="60" value="{{ editing_client.break_2_end|default:''|slice:":5" }}">
               <button type="button" class="time-clear-btn" data-company-clear="break2">クリア</button>
             </div>
             <div class="time-range-row">
               <span class="time-range-label">休憩③</span>
-              <input type="time" class="time-input" id="company_break3_start" name="break_3_start" step="60">
+              <input type="time" class="time-input" id="company_break3_start" name="break_3_start" step="60" value="{{ editing_client.break_3_start|default:''|slice:":5" }}">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_break3_end" name="break_3_end" step="60">
+              <input type="time" class="time-input" id="company_break3_end" name="break_3_end" step="60" value="{{ editing_client.break_3_end|default:''|slice:":5" }}">
               <button type="button" class="time-clear-btn" data-company-clear="break3">クリア</button>
             </div>
             <div class="shift-preview" id="companyShiftPreview">未設定</div>
