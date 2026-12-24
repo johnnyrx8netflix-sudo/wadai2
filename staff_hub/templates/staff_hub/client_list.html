@@ -805,30 +805,30 @@
             </div>
             <div class="time-range-row">
               <span class="time-range-label">就業時間</span>
-              <input type="time" class="time-input" id="company_work_start" name="shift_start" step="60" value="{{ editing_client.shift_start|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_work_start" name="shift_start" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.shift_start|default:''|slice:":5" }}">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_work_end" name="shift_end" step="60" value="{{ editing_client.shift_end|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_work_end" name="shift_end" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.shift_end|default:''|slice:":5" }}">
               <button type="button" class="time-clear-btn" data-company-clear="work">クリア</button>
             </div>
             <div class="time-range-row">
               <span class="time-range-label">休憩①</span>
-              <input type="time" class="time-input" id="company_break1_start" name="break_1_start" step="60" value="{{ editing_client.break_1_start|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_break1_start" name="break_1_start" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_1_start|default:''|slice:":5" }}">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_break1_end" name="break_1_end" step="60" value="{{ editing_client.break_1_end|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_break1_end" name="break_1_end" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_1_end|default:''|slice:":5" }}">
               <button type="button" class="time-clear-btn" data-company-clear="break1">クリア</button>
             </div>
             <div class="time-range-row">
               <span class="time-range-label">休憩②</span>
-              <input type="time" class="time-input" id="company_break2_start" name="break_2_start" step="60" value="{{ editing_client.break_2_start|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_break2_start" name="break_2_start" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_2_start|default:''|slice:":5" }}">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_break2_end" name="break_2_end" step="60" value="{{ editing_client.break_2_end|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_break2_end" name="break_2_end" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_2_end|default:''|slice:":5" }}">
               <button type="button" class="time-clear-btn" data-company-clear="break2">クリア</button>
             </div>
             <div class="time-range-row">
               <span class="time-range-label">休憩③</span>
-              <input type="time" class="time-input" id="company_break3_start" name="break_3_start" step="60" value="{{ editing_client.break_3_start|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_break3_start" name="break_3_start" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_3_start|default:''|slice:":5" }}">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_break3_end" name="break_3_end" step="60" value="{{ editing_client.break_3_end|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_break3_end" name="break_3_end" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_3_end|default:''|slice:":5" }}">
               <button type="button" class="time-clear-btn" data-company-clear="break3">クリア</button>
             </div>
             <div class="shift-preview" id="companyShiftPreview">未設定</div>
@@ -1517,6 +1517,37 @@
 
     e.preventDefault();
     e.stopPropagation();
+  }, true);
+})();
+</script>
+
+<script id="wadaiTimeTextNormalize">
+(function() {
+  if (window.__wadaiTimeTextInit) return;
+  window.__wadaiTimeTextInit = true;
+  function fmtTime(raw) {
+    var v = (raw || "").trim().replace(/[??]/g, ":").replace(/[^0-9:]/g, "");
+    if (!v) return "";
+    var h = "", m = "";
+    if (v.indexOf(":") !== -1) {
+      var parts = v.split(":");
+      h = parts[0] || "";
+      m = (parts[1] || "").slice(0, 2);
+    } else if (v.length <= 2) {
+      h = v; m = "00";
+    } else if (v.length === 3) {
+      h = v.slice(0, 1); m = v.slice(1, 3);
+    } else {
+      h = v.slice(0, 2); m = v.slice(2, 4);
+    }
+    var hn = parseInt(h, 10), mn = parseInt(m, 10);
+    if (isNaN(hn) || isNaN(mn) || hn < 0 || hn > 29 || mn < 0 || mn > 59) return raw.trim();
+    return String(hn).padStart(2, "0") + ":" + String(mn).padStart(2, "0");
+  }
+  document.addEventListener("blur", function(e) {
+    var el = e.target;
+    if (!el || !el.classList || !el.classList.contains("wadai-time-text")) return;
+    el.value = fmtTime(el.value);
   }, true);
 })();
 </script>
