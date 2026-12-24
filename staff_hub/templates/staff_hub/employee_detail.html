@@ -1210,7 +1210,7 @@ button.burger img.wadai-all-logo-img,
           <div class="nav-title">設定</div>
           <a href="{% url 'staff_hub:pin_setup' %}" class="nav-link{% if active_menu == 'pin' or request.resolver_match.url_name == 'pin_setup' %} active{% endif %}" style="padding-left:20px;"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>暗証番号設定</a>
         </div>
-              <div class="nav-sec wadai-logout-wrap"><form method="post" action="/logout/" style="margin:0;">{% csrf_token %}<button type="submit" class="wadai-logout-btn"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>ログアウト</span></button></form></div>
+        <div class="nav-sec wadai-logout-wrap"><form method="post" action="/logout/" style="margin:0;">{% csrf_token %}<button type="submit" class="wadai-logout-btn"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span>ログアウト</span></button></form></div>
       </nav>
     </div>
     <div class="side-foot">従業員データは安全に管理されています</div>
@@ -1245,13 +1245,8 @@ button.burger img.wadai-all-logo-img,
         <div class="hero-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button type="button" onclick="document.getElementById('contractSetupModal').style.display='flex'" class="btn btn-primary">労働条件通知書</button>
           <button type="button" onclick="openDispatchModal()" class="btn btn-outline" style="white-space:nowrap;">個別契約書</button>
-          <a href="{% url 'staff_hub:employee_agency_ledger' emp.pk %}" class="btn btn-outline" style="white-space:nowrap;">派遣元管理台帳</a>
-          <a href="{% url 'staff_hub:employee_client_ledger' emp.pk %}" class="btn btn-outline" style="white-space:nowrap;">派遣先管理台帳</a>
           <a href="{% url 'staff_hub:employee_edit' emp.pk %}" class="btn btn-primary" style="white-space:nowrap;">訂正</a>
-          <form method="post" action="{% url 'staff_hub:employee_quit' emp.pk %}" onsubmit="return confirm('退社処理を実行しますか？');" style="display:inline-flex;align-items:center;margin:0;padding:0;border:none;">
-            {% csrf_token %}
-            <button type="submit" class="btn btn-danger" style="white-space:nowrap;">退社処理</button>
-          </form>
+          <button type="button" onclick="openQuitModal()" class="btn btn-danger" style="white-space:nowrap;">退社 / 移動処理</button>
           <span class="status-chip" style="white-space:nowrap;">{{ emp.get_status_display }}</span>
         </div>
       </div>
@@ -1531,6 +1526,88 @@ button.burger img.wadai-all-logo-img,
   </div>
 </div>
 
+<div id="quitModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this)closeQuitModal()">
+  <div style="background:#fff; width:100%; max-width:500px; border-radius:14px; padding:24px; box-shadow:0 20px 45px rgba(0,0,0,0.22);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 style="margin:0; font-size:18px; color:#111827;">退社 / 社内移動（{{ emp.name }}）</h3>
+      <button type="button" onclick="closeQuitModal()" style="border:none; background:#f3f4f6; width:32px; height:32px; border-radius:8px; cursor:pointer; font-size:18px;">&times;</button>
+    </div>
+
+    <form method="post" action="{% url 'staff_hub:employee_quit' emp.pk %}">
+      {% csrf_token %}
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;">
+        <label style="display:flex; align-items:center; justify-content:center; gap:6px; padding:10px; border:1px solid #d1d5db; border-radius:8px; cursor:pointer; font-weight:700;">
+          <input type="radio" name="action_type" value="quit" checked onchange="toggleActionType()">
+          退社
+        </label>
+        <label style="display:flex; align-items:center; justify-content:center; gap:6px; padding:10px; border:1px solid #d1d5db; border-radius:8px; cursor:pointer; font-weight:700;">
+          <input type="radio" name="action_type" value="transfer" onchange="toggleActionType()">
+          社内移動（配置転換）
+        </label>
+      </div>
+
+      <div id="quitFieldsWrap">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">退社日 <span style="color:#dc2626;">*</span></label>
+          <input type="date" name="quit_date" id="id_quit_date" value="{{ emp.quit_date|date:'Y-m-d'|default:'' }}" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">有給消化日</label>
+          <input type="date" name="quit_leave_date" value="{{ emp.quit_leave_date|date:'Y-m-d'|default:'' }}" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">社会保険喪失日</label>
+          <input type="date" name="shakai_hoken_loss_date" value="{{ emp.shakai_hoken_loss_date|date:'Y-m-d'|default:'' }}" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">退社理由 <span style="color:#dc2626;">*</span></label>
+          <select name="quit_reason" id="id_quit_reason" onchange="toggleQuitReasonNote()" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+            <option value="">選択してください</option>
+            <option value="self" {% if emp.quit_reason == "self" %}selected{% endif %}>自己都合</option>
+            <option value="contract_end" {% if emp.quit_reason == "contract_end" %}selected{% endif %}>契約満了</option>
+            <option value="encouraged" {% if emp.quit_reason == "encouraged" %}selected{% endif %}>退職勧奨</option>
+            <option value="dismissal" {% if emp.quit_reason == "dismissal" %}selected{% endif %}>解雇</option>
+            <option value="other" {% if emp.quit_reason == "other" %}selected{% endif %}>その他</option>
+          </select>
+        </div>
+
+        <div id="quitReasonNoteWrap" style="margin-bottom:16px; display:{% if emp.quit_reason == 'other' %}block{% else %}none{% endif %};">
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">その他の理由（詳細）</label>
+          <input type="text" name="quit_reason_note" value="{{ emp.quit_reason_note|default:'' }}" placeholder="理由を入力" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+        </div>
+      </div>
+
+      <div id="transferFieldsWrap" style="display:none;">
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">移動先の派遣先会社 <span style="color:#dc2626;">*</span></label>
+          <select name="new_client_company" id="id_new_client_company" onchange="loadTransferDepts(this.value)" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+            <option value="">選択してください</option>
+            {% for c in clients %}
+              <option value="{{ c.pk }}" {% if emp.client_company_id == c.pk %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">移動先の部署</label>
+          <select name="new_client_department" id="id_new_client_department" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+            <option value="">未選択</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" onclick="closeQuitModal()" class="btn btn-outline">キャンセル</button>
+        <button type="submit" id="quitSubmitBtn" class="btn btn-danger">退社処理を登録</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 function toggleNav(force) {
   var sb = document.getElementById("sidebar");
@@ -1573,12 +1650,81 @@ function closeDispatchModal() {
   var el = document.getElementById("dispatchContractModal");
   if (el) el.style.display = "none";
 }
+function openQuitModal() {
+  var m = document.getElementById("quitModal");
+  if (m) m.style.display = "flex";
+  toggleActionType();
+  toggleQuitReasonNote();
+}
+function closeQuitModal() {
+  var m = document.getElementById("quitModal");
+  if (m) m.style.display = "none";
+}
+function toggleActionType() {
+  var checked = document.querySelector("input[name='action_type']:checked");
+  var mode = checked ? checked.value : "quit";
+  var quitWrap = document.getElementById("quitFieldsWrap");
+  var transferWrap = document.getElementById("transferFieldsWrap");
+  var btn = document.getElementById("quitSubmitBtn");
+  var quitDate = document.getElementById("id_quit_date");
+  var quitReason = document.getElementById("id_quit_reason");
+  var newClient = document.getElementById("id_new_client_company");
+
+  if (mode === "transfer") {
+    quitWrap.style.display = "none";
+    transferWrap.style.display = "block";
+    btn.textContent = "移動を登録";
+    btn.style.background = "#2563eb";
+    btn.style.borderColor = "#2563eb";
+    btn.style.color = "#ffffff";
+    if (quitDate) quitDate.required = false;
+    if (quitReason) quitReason.required = false;
+    if (newClient) {
+      newClient.required = true;
+      if (newClient.value) loadTransferDepts(newClient.value);
+    }
+  } else {
+    quitWrap.style.display = "block";
+    transferWrap.style.display = "none";
+    btn.textContent = "退社処理を登録";
+    btn.style.background = "#dc2626";
+    btn.style.borderColor = "#dc2626";
+    btn.style.color = "#ffffff";
+    if (quitDate) quitDate.required = true;
+    if (quitReason) quitReason.required = true;
+    if (newClient) newClient.required = false;
+  }
+}
+function toggleQuitReasonNote() {
+  var sel = document.getElementById("id_quit_reason");
+  var wrap = document.getElementById("quitReasonNoteWrap");
+  if (!sel || !wrap) return;
+  wrap.style.display = sel.value === "other" ? "block" : "none";
+}
+function loadTransferDepts(clientId) {
+  var deptSel = document.getElementById("id_new_client_department");
+  if (!deptSel) return;
+  deptSel.innerHTML = '<option value="">未選択</option>';
+  if (!clientId) return;
+  fetch(`/hub/clients/${clientId}/departments/json/`)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      (data.departments || []).forEach(function(d) {
+        var opt = document.createElement("option");
+        opt.value = d.id;
+        opt.textContent = d.name;
+        deptSel.appendChild(opt);
+      });
+    })
+    .catch(function() {});
+}
 document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") {
     document.querySelectorAll(".app-modal-backdrop.is-open").forEach(function(m) {
       m.classList.remove("is-open");
     });
     closeDispatchModal();
+    closeQuitModal();
     document.body.style.overflow = "";
   }
 });
@@ -2080,4 +2226,3 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 </body>
 </html>
-```[cite: 9]
