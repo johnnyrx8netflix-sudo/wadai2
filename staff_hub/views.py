@@ -461,7 +461,6 @@ def client_list(request):
         form = ClientCompanyForm(request.POST, instance=editing_client)
         if form.is_valid():
             company = form.save()
-            print('[WADAI_CLIENT_POST]', dict(request.POST.lists()))
             _save_company_shift_fields(company, request.POST)
             if editing_client:
                 messages.success(request, f"派遣先「{editing_client.name}」を更新しました。")
