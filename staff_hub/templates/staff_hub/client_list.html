@@ -735,7 +735,7 @@
 
             <div style="display:flex;gap:8px;justify-content:flex-end;">
               <button type="button" class="btn-secondary" id="cancelDeptEditBtn">閉じる</button>
-              <button type="submit" class="btn-primary" id="deptSubmitBtn">部署を保存</button>
+              <button type="submit" class="btn-primary" id="deptSubmitBtn" form="deptEditorForm">部署を保存</button>
             </div>
           <div id="wadaiCompanyShiftHiddenInputs" style="display:none;">
   <input type="hidden" name="shift_start" id="id_hidden_shift_start" value="{{ editing_client.shift_start|default:''|escape }}">
