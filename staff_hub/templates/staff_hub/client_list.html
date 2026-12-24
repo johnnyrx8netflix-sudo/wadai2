@@ -1510,5 +1510,43 @@
     });
   });
 })();
+
+/* WADAI_BREAK_SYNC_V2 */
+(function() {
+  var form = document.getElementById("deptEditorForm");
+  if (!form) return;
+  form.addEventListener("submit", function() {
+    var card1 = document.querySelector('.shift-card[data-shift-group="1"]');
+    if (!card1) return;
+    var bands = [];
+    [1, 2, 3].forEach(function(n) {
+      var stEl = card1.querySelector('[data-role="break' + n + '-start"]');
+      var enEl = card1.querySelector('[data-role="break' + n + '-end"]');
+      var st = stEl ? (stEl.value || "").trim() : "";
+      var en = enEl ? (enEl.value || "").trim() : "";
+      function setHid(name, val) {
+        var hid = form.querySelector('input[type="hidden"][name="' + name + '"]');
+        if (!hid) {
+          hid = document.createElement("input");
+          hid.type = "hidden";
+          hid.name = name;
+          form.appendChild(hid);
+        }
+        hid.value = val;
+      }
+      setHid("break_" + n + "_start", st);
+      setHid("break_" + n + "_end", en);
+      if (st || en) bands.push(st && en ? (st + "-" + en) : (st || en));
+    });
+    var bandsHid = form.querySelector('input[type="hidden"][name="shift_1_break_bands"]');
+    if (!bandsHid) {
+      bandsHid = document.createElement("input");
+      bandsHid.type = "hidden";
+      bandsHid.name = "shift_1_break_bands";
+      form.appendChild(bandsHid);
+    }
+    bandsHid.value = bands.join(" / ");
+  }, true);
+})();
 </script>
 {% endblock %}
