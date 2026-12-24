@@ -1189,7 +1189,7 @@
     var s1 = (document.getElementById("dept_shift_1_time") || {}).value || "";
     var s2 = (document.getElementById("dept_shift_2_time") || {}).value || "";
     var s3 = (document.getElementById("dept_shift_3_time") || {}).value || "";
-    var bMorning = (document.getElementById("dept_break_morning") || {}).value || "";
+    var bMorning = (document.getElementById("dept_shift_1_break_bands") || document.getElementById("dept_break_morning") || {}).value || "";
     var bNoon = (document.getElementById("dept_break_noon") || {}).value || "";
     var bEvening = (document.getElementById("dept_break_evening") || {}).value || "";
 
@@ -1442,23 +1442,30 @@
     applyBandsToCard(1, b1);
     applyBandsToCard(2, btn.getAttribute("data-shift-2-break-bands") || "");
     applyBandsToCard(3, btn.getAttribute("data-shift-3-break-bands") || "");
+    
     (function() {
       var card1 = document.querySelector('.shift-card[data-shift-group="1"]');
-      if (!card1 || !b1) return;
-      var parts = b1.split("/").map(function(s){ return s.trim(); }).filter(Boolean);
+      if (!card1) return;
+      var parts = (b1 || "").split("/").map(function(x){ return x.trim(); }).filter(Boolean);
       [1, 2, 3].forEach(function(n, idx) {
-        var seg = parts[idx] || "";
-        var se = seg.split("-");
-        var st = card1.querySelector('[name="break_' + n + '_start"]');
-        var en = card1.querySelector('[name="break_' + n + '_end"]');
-        if (st && se[0]) st.value = se[0].trim();
-        if (en && se[1]) en.value = se[1].trim();
+        var seg = (parts[idx] || "").split("-");
+        var st = card1.querySelector('[data-role="break' + n + '-start"]');
+        var en = card1.querySelector('[data-role="break' + n + '-end"]');
+        if (st) st.value = (seg[0] || "").trim();
+        if (en) en.value = (seg[1] || "").trim();
       });
+      var preview = card1.querySelector(".shift-preview");
+      if (preview) {
+        var w = (document.getElementById("dept_shift_1_time") || {}).value || "";
+        var pParts = [];
+        if (w) pParts.push("??: " + w);
+        parts.forEach(function(seg, i) {
+          if (seg) pParts.push("??" + (["?","?","?"][i] || (i+1)) + ": " + seg);
+        });
+        preview.textContent = pParts.length ? pParts.join(" / ") : "???";
+      }
     })();
-    document.getElementById("dept_break_noon").value = btn.getAttribute("data-break-noon") || "";
-    document.getElementById("dept_break_evening").value = btn.getAttribute("data-break-evening") || "";
 
-    loadHiddenIntoShiftCards();
 
     var displayLabel = deptName || jobDesc || "部署未設定";
     if (deptTitle) deptTitle.textContent = "部署「" + displayLabel + "」を編集";
@@ -1511,7 +1518,8 @@
   });
 })();
 
-/* WADAI_BREAK_SYNC_V2 */
+
+/* WADAI_BREAK_SYNC_V3 */
 (function() {
   var form = document.getElementById("deptEditorForm");
   if (!form) return;
@@ -1524,7 +1532,7 @@
       var enEl = card1.querySelector('[data-role="break' + n + '-end"]');
       var st = stEl ? (stEl.value || "").trim() : "";
       var en = enEl ? (enEl.value || "").trim() : "";
-      function setHid(name, val) {
+      function setFormHidden(name, val) {
         var hid = form.querySelector('input[type="hidden"][name="' + name + '"]');
         if (!hid) {
           hid = document.createElement("input");
@@ -1534,10 +1542,13 @@
         }
         hid.value = val;
       }
-      setHid("break_" + n + "_start", st);
-      setHid("break_" + n + "_end", en);
-      if (st || en) bands.push(st && en ? (st + "-" + en) : (st || en));
+      setFormHidden("break_" + n + "_start", st);
+      setFormHidden("break_" + n + "_end", en);
+      if (st || en) {
+        bands.push((st && en) ? (st + "-" + en) : (st || en));
+      }
     });
+    var merged = bands.join(" / ");
     var bandsHid = form.querySelector('input[type="hidden"][name="shift_1_break_bands"]');
     if (!bandsHid) {
       bandsHid = document.createElement("input");
@@ -1545,7 +1556,9 @@
       bandsHid.name = "shift_1_break_bands";
       form.appendChild(bandsHid);
     }
-    bandsHid.value = bands.join(" / ");
+    bandsHid.value = merged;
+    var morningHid = document.getElementById("dept_break_morning");
+    if (morningHid) morningHid.value = merged;
   }, true);
 })();
 </script>
