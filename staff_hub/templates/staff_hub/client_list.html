@@ -1652,8 +1652,8 @@
 </datalist>
 <script id="wadaiDeptSaveAndSelectFix">
 (function() {
-  if (window.__wadaiDeptSaveAndSelectFixV2) return;
-  window.__wadaiDeptSaveAndSelectFixV2 = true;
+  if (window.__wadaiDeptSaveAndSelectFixV3) return;
+  window.__wadaiDeptSaveAndSelectFixV3 = true;
 
   function fmtTime(raw) {
     var v = (raw || "").trim().replace(/[??]/g, ":").replace(/[^0-9:]/g, "");
@@ -1675,7 +1675,7 @@
     return String(hn).padStart(2, "0") + ":" + String(mn).padStart(2, "0");
   }
 
-  function buildSelectOptions() {
+  function buildOptions() {
     var out = '<option value="">??</option>';
     for (var h = 0; h < 24; h++) {
       for (var m = 0; m < 60; m += 15) {
@@ -1687,17 +1687,13 @@
   }
 
   function attachSelects(root) {
-    var opts = buildSelectOptions();
+    var opts = buildOptions();
     var nodes = (root || document).querySelectorAll("input.time-input, input.wadai-time-text");
     nodes.forEach(function(inp) {
       if (inp.type === "hidden") return;
       inp.classList.add("wadai-time-text");
-      if (inp.dataset.wadaiSelectDone === "1") return;
       var next = inp.nextElementSibling;
-      if (next && next.classList && next.classList.contains("wadai-time-select")) {
-        inp.dataset.wadaiSelectDone = "1";
-        return;
-      }
+      if (next && next.classList && next.classList.contains("wadai-time-select")) return;
       var sel = document.createElement("select");
       sel.className = "wadai-time-select";
       sel.setAttribute("aria-label", "?????");
@@ -1718,83 +1714,74 @@
       });
       inp.addEventListener("blur", function() {
         inp.value = fmtTime(inp.value);
-        var v = inp.value;
-        if (!v) { sel.value = ""; return; }
-        var matched = false;
-        for (var i = 0; i < sel.options.length; i++) {
-          if (sel.options[i].value === v) { sel.selectedIndex = i; matched = true; break; }
-        }
-        if (!matched) sel.value = "";
       });
       inp.insertAdjacentElement("afterend", sel);
-      inp.dataset.wadaiSelectDone = "1";
     });
   }
 
-  function syncDeptFields(form) {
+  function readRange(form, grp, role) {
+    var card = form.querySelector('[data-shift-group="' + grp + '"]') || document.querySelector('[data-shift-group="' + grp + '"]');
+    if (!card) return "";
+    var sEl = card.querySelector('[data-role="' + role + '-start"]');
+    var eEl = card.querySelector('[data-role="' + role + '-end"]');
+    var s = sEl ? fmtTime(sEl.value || "") : "";
+    var e = eEl ? fmtTime(eEl.value || "") : "";
+    if (s && e) return s + "-" + e;
+    return s || e || "";
+  }
+
+  function setHidden(form, id, name, val) {
+    var el = document.getElementById(id) || form.querySelector('[name="' + name + '"]');
+    if (!el) {
+      el = document.createElement("input");
+      el.type = "hidden";
+      el.id = id;
+      el.name = name;
+      form.appendChild(el);
+    }
+    el.value = val || "";
+  }
+
+  function forceSyncDept(form) {
     if (!form) return;
     form.querySelectorAll("input.wadai-time-text").forEach(function(inp) {
       inp.value = fmtTime(inp.value);
     });
-    function rangeOf(role, grp) {
-      var sEl = form.querySelector('[data-shift-group="' + grp + '"] [data-role="' + role + '-start"]');
-      var eEl = form.querySelector('[data-shift-group="' + grp + '"] [data-role="' + role + '-end"]');
-      var s = sEl ? fmtTime(sEl.value || "") : "";
-      var e = eEl ? fmtTime(eEl.value || "") : "";
-      if (s && e) return s + "-" + e;
-      return s || e || "";
-    }
-    var map = {
-      shift_1_time: rangeOf("work", "1"),
-      shift_2_time: rangeOf("work", "2"),
-      shift_3_time: rangeOf("work", "3"),
-      break_morning: rangeOf("break1", "1"),
-      break_noon: rangeOf("break2", "1"),
-      break_evening: rangeOf("break3", "1")
-    };
-    Object.keys(map).forEach(function(name) {
-      var val = map[name];
-      var els = form.querySelectorAll('[name="' + name + '"]');
-      if (els.length) {
-        els.forEach(function(el) {
-          if (val) el.value = val;
-        });
-      } else if (val) {
-        var h = document.createElement("input");
-        h.type = "hidden";
-        h.name = name;
-        h.value = val;
-        form.appendChild(h);
-      }
-    });
-    var editingId = form.dataset.editingDeptId || form.getAttribute("data-editing-dept-id") || "";
-    var base = form.getAttribute("data-update-base") || "";
-    if (editingId && base && (!form.action || form.action.indexOf("/departments/") === -1)) {
-      form.action = base.replace(/\/?$/, "/") + editingId + "/";
-    }
+    var s1 = readRange(form, "1", "work");
+    var s2 = readRange(form, "2", "work");
+    var s3 = readRange(form, "3", "work");
+    var b1 = readRange(form, "1", "break1");
+    var b2 = readRange(form, "1", "break2");
+    var b3 = readRange(form, "1", "break3");
+
+    setHidden(form, "dept_shift_1_time", "shift_1_time", s1);
+    setHidden(form, "dept_shift_2_time", "shift_2_time", s2);
+    setHidden(form, "dept_shift_3_time", "shift_3_time", s3);
+    setHidden(form, "dept_break_morning", "break_morning", b1);
+    setHidden(form, "dept_break_noon", "break_noon", b2);
+    setHidden(form, "dept_break_evening", "break_evening", b3);
   }
 
-  function bindAll() {
+  function init() {
     attachSelects(document);
     var form = document.getElementById("deptEditorForm");
-    if (form && !form.dataset.wadaiSyncV2) {
-      form.dataset.wadaiSyncV2 = "1";
-      form.addEventListener("submit", function() { syncDeptFields(form); }, true);
+    if (form && !form.dataset.wadaiV3Bound) {
+      form.dataset.wadaiV3Bound = "1";
+      form.addEventListener("submit", function() { forceSyncDept(form); }, true);
     }
     var btn = document.getElementById("deptSubmitBtn");
-    if (btn && !btn.dataset.wadaiSyncBtnV2) {
-      btn.dataset.wadaiSyncBtnV2 = "1";
+    if (btn && !btn.dataset.wadaiV3BtnBound) {
+      btn.dataset.wadaiV3BtnBound = "1";
       btn.addEventListener("click", function() {
-        var f = document.getElementById("deptEditorForm");
-        syncDeptFields(f);
+        forceSyncDept(document.getElementById("deptEditorForm"));
       }, true);
     }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bindAll);
+    document.addEventListener("DOMContentLoaded", init);
   } else {
-    bindAll();
+    init();
   }
   if (document.body) {
     new MutationObserver(function(muts) {
