@@ -1615,7 +1615,7 @@ button.burger img.wadai-all-logo-img,
   <div id="rehireDetailsWrap" style="display:none;">
     <div style="margin-bottom:10px;">
       <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">派遣先会社</label>
-      <select name="new_client_company" id="id_rehire_client_company" onchange="if (typeof loadTransferDepts === 'function') loadTransferDepts(this.value, '', 'id_rehire_client_department');" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+      <select name="new_client_company" id="id_rehire_client_company" onchange="loadTransferDepts(this.value, '', 'id_rehire_client_department')" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
         <option value="">未選択</option>
         {% for c in clients %}
           <option value="{{ c.pk }}" {% if emp.client_company_id == c.pk %}selected{% endif %}>{{ c.name }}</option>
@@ -1938,8 +1938,9 @@ function toggleQuitReasonNote() {
   if (!sel || !wrap) return;
   wrap.style.display = sel.value === "other" ? "block" : "none";
 }
-function loadTransferDepts(clientId, selectedDeptId) {
-  var deptSel = document.getElementById("id_new_client_department");
+function loadTransferDepts(clientId, selectedDeptId, targetSelectId) {
+  var selId = targetSelectId || "id_new_client_department";
+  var deptSel = document.getElementById(selId);
   if (!deptSel) return;
   deptSel.innerHTML = '<option value="">未選択</option>';
   if (!clientId) return;
@@ -1960,7 +1961,7 @@ function loadTransferDepts(clientId, selectedDeptId) {
       });
     })
     .catch(function(err) {
-      console.error("loadTransferDepts error:", err);
+      console.error("loadTransferDepts error:", selId, err);
     });
 }
 document.addEventListener("keydown", function(e) {
