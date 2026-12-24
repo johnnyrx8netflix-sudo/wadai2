@@ -125,5 +125,63 @@
     function toggleAll(checked) { document.querySelectorAll(".emp-check").forEach(el => { el.checked = checked; }); }
     function selectUrgent() { document.querySelectorAll(".emp-check").forEach(el => { el.checked = el.dataset.urgent === "1"; }); }
   </script>
+<script id="wadaiFormModalGuard">
+(function() {
+  if (window.__wadaiFormModalGuardInstalled) return;
+  window.__wadaiFormModalGuardInstalled = true;
+
+  // 1. 背景（オーバーレイ）クリックでモーダルを閉じない
+  document.addEventListener("click", function(e) {
+    var target = e.target;
+    if (!target || !(target instanceof Element)) return;
+    var backdrop = target.closest("[data-modal-backdrop], .modal-backdrop, .modal-overlay");
+    if (backdrop && target === backdrop) {
+      e.stopPropagation();
+    }
+  }, true);
+
+  // Bootstrap / 独自モーダルの外側クリック閉じを抑制
+  var origAddEventListener = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function(type, listener, options) {
+    if (type === "click" && typeof listener === "function") {
+      var src = listener.toString();
+      var looksLikeBackdropClose =
+        (src.includes("target") && src.includes("modal") && (src.includes("none") || src.includes("close") || src.includes("classList.remove"))) ||
+        (src.includes("e.currentTarget") && src.includes("e.target"));
+      if (looksLikeBackdropClose) {
+        var wrapped = function(ev) {
+          var el = ev.target;
+          if (el && el.closest && el.closest("form, .modal-content, .modal-dialog, [role='dialog']")) {
+            return;
+          }
+          if (el === this && (this.matches && this.matches(".modal, .modal-backdrop, .modal-overlay, [id*='modal' i], [id*='Modal' i]"))) {
+            return;
+          }
+          return listener.apply(this, arguments);
+        };
+        return origAddEventListener.call(this, type, wrapped, options);
+      }
+    }
+    return origAddEventListener.call(this, type, listener, options);
+  };
+
+  // 2. フォーム内の Enter キーで送信・閉じない（textarea と submit ボタン自体は許可）
+  document.addEventListener("keydown", function(e) {
+    if (e.key !== "Enter" || e.isComposing) return;
+    var el = e.target;
+    if (!el || !(el instanceof Element)) return;
+    var form = el.closest("form");
+    if (!form) return;
+
+    var tag = el.tagName.toLowerCase();
+    if (tag === "textarea") return;
+    if (tag === "button" && (el.type === "submit" || !el.type)) return;
+    if (tag === "input" && el.type === "submit") return;
+
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+})();
+</script>
 </body>
 </html>
