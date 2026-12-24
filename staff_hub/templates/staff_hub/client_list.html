@@ -746,7 +746,7 @@
   <input type="hidden" name="break_2_end" id="id_hidden_break_2_end" value="{{ editing_client.break_2_end|default:''|escape }}">
   <input type="hidden" name="break_3_start" id="id_hidden_break_3_start" value="{{ editing_client.break_3_start|default:''|escape }}">
   <input type="hidden" name="break_3_end" id="id_hidden_break_3_end" value="{{ editing_client.break_3_end|default:''|escape }}">
-  <div id="id_hidden_work_days_wrap"></div>
+  <div id="id_hidden_work_days_wrap" data-initial-work-days="{{ editing_client.work_days|default:''|escape }}"></div>
 </div>
 </form>
         </div>
