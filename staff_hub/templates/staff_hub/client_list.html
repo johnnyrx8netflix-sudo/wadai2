@@ -805,30 +805,30 @@
             </div>
             <div class="time-range-row">
               <span class="time-range-label">就業時間</span>
-              <input type="time" class="time-input" id="company_work_start" step="60">
+              <input type="time" class="time-input" id="company_work_start" name="shift_start" step="60">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_work_end" step="60">
+              <input type="time" class="time-input" id="company_work_end" name="shift_end" step="60">
               <button type="button" class="time-clear-btn" data-company-clear="work">クリア</button>
             </div>
             <div class="time-range-row">
               <span class="time-range-label">休憩①</span>
-              <input type="time" class="time-input" id="company_break1_start" step="60">
+              <input type="time" class="time-input" id="company_break1_start" name="break_1_start" step="60">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_break1_end" step="60">
+              <input type="time" class="time-input" id="company_break1_end" name="break_1_end" step="60">
               <button type="button" class="time-clear-btn" data-company-clear="break1">クリア</button>
             </div>
             <div class="time-range-row">
               <span class="time-range-label">休憩②</span>
-              <input type="time" class="time-input" id="company_break2_start" step="60">
+              <input type="time" class="time-input" id="company_break2_start" name="break_2_start" step="60">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_break2_end" step="60">
+              <input type="time" class="time-input" id="company_break2_end" name="break_2_end" step="60">
               <button type="button" class="time-clear-btn" data-company-clear="break2">クリア</button>
             </div>
             <div class="time-range-row">
               <span class="time-range-label">休憩③</span>
-              <input type="time" class="time-input" id="company_break3_start" step="60">
+              <input type="time" class="time-input" id="company_break3_start" name="break_3_start" step="60">
               <span class="time-range-sep">〜</span>
-              <input type="time" class="time-input" id="company_break3_end" step="60">
+              <input type="time" class="time-input" id="company_break3_end" name="break_3_end" step="60">
               <button type="button" class="time-clear-btn" data-company-clear="break3">クリア</button>
             </div>
             <div class="shift-preview" id="companyShiftPreview">未設定</div>
@@ -1331,16 +1331,23 @@
       if (!card1) return;
 
       var pairs = [
-        ["work", "company_work_start", "company_work_end"],
-        ["break1", "company_break1_start", "company_break1_end"],
-        ["break2", "company_break2_start", "company_break2_end"],
-        ["break3", "company_break3_start", "company_break3_end"]
+        ["work", "company_work_start", "company_work_end", "id_hidden_shift_start", "id_hidden_shift_end"],
+        ["break1", "company_break1_start", "company_break1_end", "id_hidden_break_1_start", "id_hidden_break_1_end"],
+        ["break2", "company_break2_start", "company_break2_end", "id_hidden_break_2_start", "id_hidden_break_2_end"],
+        ["break3", "company_break3_start", "company_break3_end", "id_hidden_break_3_start", "id_hidden_break_3_end"]
       ];
-
+      function readTime(ids) {
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById(ids[i]);
+          var v = el && el.value ? el.value.trim() : "";
+          if (v) return v.slice(0, 5);
+        }
+        return "";
+      }
       var copied = false;
       pairs.forEach(function(item) {
-        var sVal = ((document.getElementById(item[1]) || {}).value || "").trim();
-        var eVal = ((document.getElementById(item[2]) || {}).value || "").trim();
+        var sVal = readTime([item[1], item[3]]);
+        var eVal = readTime([item[2], item[4]]);
         setCardVal(card1, item[0] + "-start", sVal);
         setCardVal(card1, item[0] + "-end", eVal);
         if (sVal || eVal) copied = true;
