@@ -344,14 +344,26 @@ def employee_quit(request, pk):
     if action_type == "rehire":
         rehire_mode = (request.POST.get("rehire_mode") or "mistake").strip()
         rehire_date_str = (request.POST.get("rehire_date") or "").strip()
+        social_ins_str = (request.POST.get("social_insurance_date") or "").strip()
+        employ_ins_str = (request.POST.get("employment_insurance_date") or "").strip()
         new_client_id = (request.POST.get("new_client_company") or "").strip()
         new_dept_id = (request.POST.get("new_client_department") or "").strip()
+    
         model_fields = {f.name for f in emp._meta.fields}
         update_fields = []
-
+    
+        def _parse_iso(s):
+            s = (s or "").strip().replace("/", "-")
+            if not s:
+                return None
+            try:
+                return date.fromisoformat(s)
+            except ValueError:
+                return None
+    
         emp.status = "active"
         update_fields.append("status")
-
+    
         if "quit_date" in model_fields:
             emp.quit_date = None
             update_fields.append("quit_date")
@@ -361,21 +373,45 @@ def employee_quit(request, pk):
         if "is_active" in model_fields:
             emp.is_active = True
             update_fields.append("is_active")
-
-        if rehire_mode == "rehire" and rehire_date_str and "hire_date" in model_fields:
-            try:
-                emp.hire_date = date.fromisoformat(rehire_date_str)
+    
+        if rehire_mode == "rehire":
+            dt_hire = _parse_iso(rehire_date_str)
+            if dt_hire and "hire_date" in model_fields:
+                emp.hire_date = dt_hire
                 update_fields.append("hire_date")
-            except ValueError:
-                pass
-
-        if new_client_id and "client_company_id" in model_fields:
-            emp.client_company_id = int(new_client_id)
-            update_fields.append("client_company")
+    
+        dt_shakai = _parse_iso(social_ins_str)
+        if dt_shakai:
+            if "shakai_hoken_date" in model_fields:
+                emp.shakai_hoken_date = dt_shakai
+                update_fields.append("shakai_hoken_date")
+            if "shakai_hoken" in model_fields:
+                emp.shakai_hoken = True
+                update_fields.append("shakai_hoken")
+    
+        dt_koyo = _parse_iso(employ_ins_str)
+        if dt_koyo:
+            if "koyo_hoken_date" in model_fields:
+                emp.koyo_hoken_date = dt_koyo
+                update_fields.append("koyo_hoken_date")
+            if "koyo_hoken" in model_fields:
+                emp.koyo_hoken = True
+                update_fields.append("koyo_hoken")
+    
+        if new_client_id:
+            for cfield in ("client_company_id", "client_id"):
+                if cfield in model_fields:
+                    setattr(emp, cfield, int(new_client_id))
+                    update_fields.append(cfield.replace("_id", ""))
+                    break
+    
         if "client_department_id" in model_fields:
             emp.client_department_id = int(new_dept_id) if new_dept_id else None
             update_fields.append("client_department")
-
+        elif "department_id" in model_fields:
+            emp.department_id = int(new_dept_id) if new_dept_id else None
+            update_fields.append("department")
+    
         emp.save(update_fields=list(dict.fromkeys(update_fields)))
         messages.success(request, "在籍状態に復活しました。")
         return redirect("staff_hub:employee_detail", pk=emp.pk)
