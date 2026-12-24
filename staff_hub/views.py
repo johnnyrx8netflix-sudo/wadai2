@@ -65,20 +65,35 @@ def _apply_dept_shift_and_breaks(dept, post_data):
         if k in fields and k in post_data:
             setattr(dept, k, (post_data.get(k) or "").strip())
 
-    # 3?????????????????? (shift_*_break_bands) ???
-    breaks = [
-        (post_data.get("break_morning") or "").strip(),
-        (post_data.get("break_noon") or "").strip(),
-        (post_data.get("break_evening") or "").strip(),
-    ]
-    merged = " / ".join([b for b in breaks if b])
-    if "shift_1_break_bands" in fields and (
-        merged or any(k in post_data for k in ("break_morning", "break_noon", "break_evening", "shift_1_break_bands"))
-    ):
-        val = (post_data.get("shift_1_break_bands") or "").strip() or merged
-        dept.shift_1_break_bands = val
+    # ????? break_1_start/end ? break_3_start/end ???????
+    bands = []
+    for i in (1, 2, 3):
+        s = (post_data.get(f"break_{i}_start") or "").strip()
+        e = (post_data.get(f"break_{i}_end") or "").strip()
+        if s or e:
+            bands.append(f"{s}-{e}".strip("-"))
 
+    if not bands:
+        legacy = [
+            (post_data.get("break_morning") or "").strip(),
+            (post_data.get("break_noon") or "").strip(),
+            (post_data.get("break_evening") or "").strip(),
+        ]
+        bands = [b for b in legacy if b]
 
+    merged = " / ".join(bands)
+
+    for idx, field_name in enumerate(("shift_1_break_bands", "shift_2_break_bands", "shift_3_break_bands"), start=1):
+        if field_name not in fields:
+            continue
+        explicit = (post_data.get(field_name) or "").strip()
+        if explicit:
+            setattr(dept, field_name, explicit)
+        elif idx == 1 and (merged or any(k in post_data for k in (
+            "break_1_start", "break_1_end", "break_2_start", "break_2_end",
+            "break_3_start", "break_3_end", "break_morning", "break_noon", "break_evening"
+        ))):
+            setattr(dept, field_name, merged)
 def _apply_dept_extra_post(dept, post_data):
     model_fields = {f.name for f in dept._meta.fields}
     updated = []

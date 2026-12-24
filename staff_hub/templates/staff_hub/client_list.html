@@ -1422,6 +1422,19 @@
     document.getElementById("dept_shift_3_time").value = btn.getAttribute("data-shift-3-time") || "";
     var b1 = btn.getAttribute("data-shift-1-break-bands") || btn.getAttribute("data-break-morning") || "";
     document.getElementById("dept_break_morning").value = b1;
+    (function() {
+      var card1 = document.querySelector('.shift-card[data-shift-group="1"]');
+      if (!card1 || !b1) return;
+      var parts = b1.split("/").map(function(s){ return s.trim(); }).filter(Boolean);
+      [1, 2, 3].forEach(function(n, idx) {
+        var seg = parts[idx] || "";
+        var se = seg.split("-");
+        var st = card1.querySelector('[name="break_' + n + '_start"]');
+        var en = card1.querySelector('[name="break_' + n + '_end"]');
+        if (st && se[0]) st.value = se[0].trim();
+        if (en && se[1]) en.value = se[1].trim();
+      });
+    })();
     document.getElementById("dept_break_noon").value = btn.getAttribute("data-break-noon") || "";
     document.getElementById("dept_break_evening").value = btn.getAttribute("data-break-evening") || "";
 
