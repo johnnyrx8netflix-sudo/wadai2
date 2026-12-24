@@ -424,6 +424,16 @@
       grid-column: 1 / -1;
     }
   }
+
+/* WADAI_HIDE_RAW_SHIFT_FIELDS */
+#rawCompanyFormSource p:has([name^="work_days"]),
+#rawCompanyFormSource p:has([name^="shift_"]),
+#rawCompanyFormSource p:has([name^="break_"]),
+.company-slot.slot-items p:has([name^="work_days"]),
+.company-slot.slot-items p:has([name^="shift_"]),
+.company-slot.slot-items p:has([name^="break_"]) {
+  display: none !important;
+}
 </style>
 
 <div class="page-header">
@@ -1578,6 +1588,30 @@
     var morningHid = document.getElementById("dept_break_morning");
     if (morningHid) morningHid.value = merged;
   }, true);
+})();
+
+/* WADAI_HIDE_SHIFT_DUP_JS */
+(function() {
+  function hideDupShiftFields() {
+    var form = document.getElementById("clientCompanyForm");
+    if (!form) return;
+    var keys = ["work_days", "shift_start", "shift_end", "break_1_start", "break_1_end", "break_2_start", "break_2_end", "break_3_start", "break_3_end"];
+    form.querySelectorAll("p, .form-row, .field-group").forEach(function(el) {
+      if (el.closest("#companyShiftPickerCard")) return;
+      var hit = false;
+      keys.forEach(function(k) {
+        if (el.querySelector('[name="' + k + '"], [id="id_' + k + '"], [for="id_' + k + '"]')) {
+          hit = true;
+        }
+      });
+      if (hit) el.style.setProperty("display", "none", "important");
+    });
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() { setTimeout(hideDupShiftFields, 0); });
+  } else {
+    setTimeout(hideDupShiftFields, 0);
+  }
 })();
 </script>
 {% endblock %}
