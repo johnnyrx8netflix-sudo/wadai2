@@ -412,6 +412,36 @@ def client_list(request):
 
 @login_required
 @require_POST
+
+def _wadai_save_client_shift_fields(client, post_data):
+    model_fields = {f.name: f for f in client._meta.fields}
+    updated = []
+    # 曜日チェック系（例: work_days, shift_days, mon..sun）
+    for key in ("work_days", "shift_days", "holidays", "work_weekdays"):
+        if key in model_fields:
+            vals = post_data.getlist(key) if hasattr(post_data, "getlist") else []
+            if vals:
+                setattr(client, key, ",".join(v.strip() for v in vals if v.strip()))
+                updated.append(key)
+    # 時刻・休憩系フィールドを候補名で自動マッピング
+    candidates = [
+        "work_start_time", "work_end_time", "shift_start", "shift_end",
+        "shift_1_start", "shift_1_end", "shift_2_start", "shift_2_end", "shift_3_start", "shift_3_end",
+        "break_1_start", "break_1_end", "break_2_start", "break_2_end", "break_3_start", "break_3_end",
+        "break_morning_start", "break_morning_end", "break_noon_start", "break_noon_end",
+        "break_evening_start", "break_evening_end", "break_morning", "break_noon", "break_evening",
+        "shift_1_time", "shift_2_time", "shift_3_time",
+    ]
+    for fname in candidates:
+        if fname in model_fields and fname in post_data:
+            val = (post_data.get(fname) or "").strip()
+            setattr(client, fname, val or None if model_fields[fname].get_internal_type() in ("TimeField", "DateField") else val)
+            updated.append(fname)
+    if updated:
+        _wadai_save_client_shift_fields(client, request.POST)
+        client.save(update_fields=list(dict.fromkeys(updated)))
+    return updated
+
 def client_department_create(request, client_pk):
     client = get_object_or_404(ClientCompany, pk=client_pk)
     if ClientDepartment is None:
