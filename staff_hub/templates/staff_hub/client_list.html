@@ -1427,6 +1427,21 @@
     document.getElementById("dept_shift_3_time").value = btn.getAttribute("data-shift-3-time") || "";
     var b1 = btn.getAttribute("data-shift-1-break-bands") || btn.getAttribute("data-break-morning") || "";
     document.getElementById("dept_break_morning").value = b1;
+    function applyBandsToCard(groupNo, rawBands) {
+      var card = document.querySelector('.shift-card[data-shift-group="' + groupNo + '"]');
+      if (!card) return;
+      var parts = (rawBands || "").split("/").map(function(x){ return x.trim(); }).filter(Boolean);
+      [1, 2, 3].forEach(function(n, i) {
+        var seg = (parts[i] || "").split("-");
+        var st = card.querySelector('[data-role="break' + n + '-start"]');
+        var en = card.querySelector('[data-role="break' + n + '-end"]');
+        if (st) st.value = (seg[0] || "").trim();
+        if (en) en.value = (seg[1] || "").trim();
+      });
+    }
+    applyBandsToCard(1, b1);
+    applyBandsToCard(2, btn.getAttribute("data-shift-2-break-bands") || "");
+    applyBandsToCard(3, btn.getAttribute("data-shift-3-break-bands") || "");
     (function() {
       var card1 = document.querySelector('.shift-card[data-shift-group="1"]');
       if (!card1 || !b1) return;
@@ -1470,6 +1485,30 @@
   });
 
   loadHiddenIntoShiftCards();
+})();
+
+(function() {
+  var form = document.getElementById("deptEditorForm");
+  if (!form || form.dataset.breakSyncBound) return;
+  form.dataset.breakSyncBound = "1";
+  form.addEventListener("submit", function() {
+    var card1 = document.querySelector('.shift-card[data-shift-group="1"]');
+    if (!card1) return;
+    [1, 2, 3].forEach(function(n) {
+      ["start", "end"].forEach(function(kind) {
+        var srcInput = card1.querySelector('[data-role="break' + n + '-' + kind + '"]');
+        var name = "break_" + n + "_" + kind;
+        var hid = form.querySelector('input[type="hidden"][name="' + name + '"]');
+        if (!hid) {
+          hid = document.createElement("input");
+          hid.type = "hidden";
+          hid.name = name;
+          form.appendChild(hid);
+        }
+        hid.value = srcInput ? (srcInput.value || "").trim() : "";
+      });
+    });
+  });
 })();
 </script>
 {% endblock %}
