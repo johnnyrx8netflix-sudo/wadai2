@@ -1652,8 +1652,8 @@
 </datalist>
 <script id="wadaiDeptSaveAndSelectFix">
 (function() {
-  if (window.__wadaiDeptSaveAndSelectFix) return;
-  window.__wadaiDeptSaveAndSelectFix = true;
+  if (window.__wadaiDeptSaveAndSelectFixV2) return;
+  window.__wadaiDeptSaveAndSelectFixV2 = true;
 
   function fmtTime(raw) {
     var v = (raw || "").trim().replace(/[??]/g, ":").replace(/[^0-9:]/g, "");
@@ -1731,7 +1731,7 @@
     });
   }
 
-  function syncDeptBeforeSubmit(form) {
+  function syncDeptFields(form) {
     if (!form) return;
     form.querySelectorAll("input.wadai-time-text").forEach(function(inp) {
       inp.value = fmtTime(inp.value);
@@ -1754,40 +1754,47 @@
     };
     Object.keys(map).forEach(function(name) {
       var val = map[name];
-      if (!val) return;
-      var inputs = form.querySelectorAll('[name="' + name + '"]');
-      if (!inputs.length) {
+      var els = form.querySelectorAll('[name="' + name + '"]');
+      if (els.length) {
+        els.forEach(function(el) {
+          if (val) el.value = val;
+        });
+      } else if (val) {
         var h = document.createElement("input");
         h.type = "hidden";
         h.name = name;
         h.value = val;
         form.appendChild(h);
-      } else {
-        inputs.forEach(function(el) { el.value = val; });
       }
     });
     var editingId = form.dataset.editingDeptId || form.getAttribute("data-editing-dept-id") || "";
     var base = form.getAttribute("data-update-base") || "";
-    if (editingId && base) {
+    if (editingId && base && (!form.action || form.action.indexOf("/departments/") === -1)) {
       form.action = base.replace(/\/?$/, "/") + editingId + "/";
     }
   }
 
-  function runInit() {
+  function bindAll() {
     attachSelects(document);
     var form = document.getElementById("deptEditorForm");
-    if (form && !form.dataset.wadaiSubmitBound) {
-      form.dataset.wadaiSubmitBound = "1";
-      form.addEventListener("submit", function() {
-        syncDeptBeforeSubmit(form);
+    if (form && !form.dataset.wadaiSyncV2) {
+      form.dataset.wadaiSyncV2 = "1";
+      form.addEventListener("submit", function() { syncDeptFields(form); }, true);
+    }
+    var btn = document.getElementById("deptSubmitBtn");
+    if (btn && !btn.dataset.wadaiSyncBtnV2) {
+      btn.dataset.wadaiSyncBtnV2 = "1";
+      btn.addEventListener("click", function() {
+        var f = document.getElementById("deptEditorForm");
+        syncDeptFields(f);
       }, true);
     }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", runInit);
+    document.addEventListener("DOMContentLoaded", bindAll);
   } else {
-    runInit();
+    bindAll();
   }
   if (document.body) {
     new MutationObserver(function(muts) {
