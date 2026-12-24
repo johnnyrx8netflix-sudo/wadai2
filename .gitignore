@@ -9,3 +9,7 @@ venv/
 staticfiles/
 media/
 .DS_Store
+
+backups/
+*.bak_*
+

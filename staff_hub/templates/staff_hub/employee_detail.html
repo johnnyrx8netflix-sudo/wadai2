@@ -1609,12 +1609,54 @@ button.burger img.wadai-all-logo-img,
     <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">復活区分</label>
     <select name="rehire_mode" id="id_rehire_mode" onchange="toggleRehireMode()" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
       <option value="mistake">誤登録の取消（退社日を解除して在籍戻し）</option>
-      <option value="rehire">再入社（新入社日・派遣先を更新）</option>
+      <option value="rehire">再入社（派遣先・部署・加入日を更新）</option>
     </select>
   </div>
-  <div id="rehireDateWrap" style="display:none;">
-    <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">再入社日</label>
-    <input type="date" name="rehire_date" id="id_rehire_date" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+  <div id="rehireDetailsWrap" style="display:none;">
+    <div style="margin-bottom:10px;">
+      <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">派遣先会社</label>
+      <select name="new_client_company" id="id_rehire_client_company" onchange="if (typeof loadTransferDepts === 'function') loadTransferDepts(this.value, '', 'id_rehire_client_department');" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+        <option value="">未選択</option>
+        {% for c in clients %}
+          <option value="{{ c.pk }}" {% if emp.client_company_id == c.pk %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">部署</label>
+      <select name="new_client_department" id="id_rehire_client_department" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+        <option value="">未選択</option>
+      </select>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:10px;">
+      <div>
+        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">再入社日</label>
+        <input type="date" name="rehire_date" id="id_rehire_date" onchange="renderRehireCal()" style="width:100%; padding:7px 8px; border:1px solid #d1d5db; border-radius:8px; font-size:12px;">
+      </div>
+      <div>
+        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">社会保険加入日</label>
+        <input type="date" name="social_insurance_date" id="id_social_insurance_date" onchange="renderRehireCal()" style="width:100%; padding:7px 8px; border:1px solid #d1d5db; border-radius:8px; font-size:12px;">
+      </div>
+      <div>
+        <label style="display:block; font-size:12px; font-weight:700; margin-bottom:4px;">雇用保険加入日</label>
+        <input type="date" name="employment_insurance_date" id="id_employment_insurance_date" onchange="renderRehireCal()" style="width:100%; padding:7px 8px; border:1px solid #d1d5db; border-radius:8px; font-size:12px;">
+      </div>
+    </div>
+    <div style="border:1px solid #e2e8f0; border-radius:10px; padding:10px; background:#f8fafc;">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" id="rehireCalTargetHire" onclick="setRehireCalTarget('hire')" style="padding:5px 9px; border-radius:7px; font-size:12px; font-weight:700; cursor:pointer;">再入社日を選択</button>
+          <button type="button" id="rehireCalTargetSocial" onclick="setRehireCalTarget('social')" style="padding:5px 9px; border-radius:7px; font-size:12px; font-weight:700; cursor:pointer;">社保加入日を選択</button>
+          <button type="button" id="rehireCalTargetEmploy" onclick="setRehireCalTarget('employ')" style="padding:5px 9px; border-radius:7px; font-size:12px; font-weight:700; cursor:pointer;">雇保加入日を選択</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" onclick="shiftRehireCalMonth(-1)" style="padding:3px 8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer;">&lt;</button>
+          <span id="rehireCalMonthLabel" style="font-size:12px; font-weight:700; min-width:74px; text-align:center;"></span>
+          <button type="button" onclick="shiftRehireCalMonth(1)" style="padding:3px 8px; border:1px solid #cbd5e1; border-radius:6px; background:#fff; cursor:pointer;">&gt;</button>
+        </div>
+      </div>
+      <div id="rehireCalGrid" style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; text-align:center;"></div>
+    </div>
   </div>
 </div>
 <div id="transferFieldsWrap" style="display:none;">
@@ -2541,5 +2583,113 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 
+<script id="wadaiRehireCalScript">
+window.rehireCalTarget = window.rehireCalTarget || "hire";
+window.rehireCalDate = window.rehireCalDate || new Date();
+
+function applyRehireTargetStyles() {
+  var map = [
+    ["hire", "rehireCalTargetHire", "#2563eb", "#eff6ff", "#1d4ed8"],
+    ["social", "rehireCalTargetSocial", "#0d9488", "#f0fdfa", "#0f766e"],
+    ["employ", "rehireCalTargetEmploy", "#d97706", "#fffbeb", "#b45309"]
+  ];
+  map.forEach(function(item) {
+    var btn = document.getElementById(item[1]);
+    if (!btn) return;
+    var active = (window.rehireCalTarget === item[0]);
+    btn.style.setProperty("border", active ? ("1.5px solid " + item[2]) : "1px solid #cbd5e1", "important");
+    btn.style.setProperty("background", active ? item[3] : "#ffffff", "important");
+    btn.style.setProperty("color", active ? item[4] : "#334155", "important");
+  });
+}
+
+function setRehireCalTarget(target) {
+  window.rehireCalTarget = target || "hire";
+  applyRehireTargetStyles();
+  renderRehireCal();
+}
+
+function shiftRehireCalMonth(delta) {
+  window.rehireCalDate = new Date(window.rehireCalDate.getFullYear(), window.rehireCalDate.getMonth() + delta, 1);
+  renderRehireCal();
+}
+
+function toggleRehireMode() {
+  var sel = document.getElementById("id_rehire_mode");
+  var details = document.getElementById("rehireDetailsWrap");
+  if (!sel || !details) return;
+  var isRehire = (sel.value === "rehire");
+  details.style.display = isRehire ? "block" : "none";
+  if (isRehire) {
+    var cSel = document.getElementById("id_rehire_client_company");
+    if (cSel && cSel.value && typeof loadTransferDepts === "function") {
+      loadTransferDepts(cSel.value, "{{ emp.client_department_id|default:'' }}", "id_rehire_client_department");
+    }
+    renderRehireCal();
+  }
+}
+
+function renderRehireCal() {
+  var grid = document.getElementById("rehireCalGrid");
+  var lbl = document.getElementById("rehireCalMonthLabel");
+  if (!grid || !lbl) return;
+  var y = window.rehireCalDate.getFullYear();
+  var m = window.rehireCalDate.getMonth();
+  lbl.textContent = y + "年" + (m + 1) + "月";
+
+  var vHire = (document.getElementById("id_rehire_date")?.value || "").replaceAll("/", "-");
+  var vSocial = (document.getElementById("id_social_insurance_date")?.value || "").replaceAll("/", "-");
+  var vEmploy = (document.getElementById("id_employment_insurance_date")?.value || "").replaceAll("/", "-");
+
+  grid.innerHTML = "";
+  ["日","月","火","水","木","金","土"].forEach(function(d) {
+    var h = document.createElement("div");
+    h.textContent = d;
+    h.style.fontSize = "11px";
+    h.style.fontWeight = "700";
+    h.style.color = "#64748b";
+    grid.appendChild(h);
+  });
+
+  var first = new Date(y, m, 1).getDay();
+  var last = new Date(y, m + 1, 0).getDate();
+  for (var i = 0; i < first; i++) grid.appendChild(document.createElement("div"));
+
+  for (var day = 1; day <= last; day++) {
+    var ymd = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = day;
+    btn.style.padding = "5px 0";
+    btn.style.borderRadius = "6px";
+    btn.style.fontSize = "12px";
+    btn.style.fontWeight = "700";
+    btn.style.cursor = "pointer";
+    btn.style.border = "1px solid #e2e8f0";
+    btn.style.background = "#ffffff";
+    btn.style.color = "#0f172a";
+    if (ymd === vHire) { btn.style.background = "#dbeafe"; btn.style.borderColor = "#2563eb"; btn.style.color = "#1d4ed8"; }
+    if (ymd === vSocial) { btn.style.background = "#ccfbf1"; btn.style.borderColor = "#0d9488"; btn.style.color = "#0f766e"; }
+    if (ymd === vEmploy) { btn.style.background = "#fef3c7"; btn.style.borderColor = "#d97706"; btn.style.color = "#b45309"; }
+    (function(picked) {
+      btn.addEventListener("click", function() {
+        var idMap = {
+          hire: "id_rehire_date",
+          social: "id_social_insurance_date",
+          employ: "id_employment_insurance_date"
+        };
+        var inp = document.getElementById(idMap[window.rehireCalTarget] || "id_rehire_date");
+        if (inp) {
+          inp.value = picked;
+          inp.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        renderRehireCal();
+      });
+    })(ymd);
+    grid.appendChild(btn);
+  }
+  applyRehireTargetStyles();
+}
+</script>
 </body>
 </html>
