@@ -282,6 +282,8 @@ def employee_detail(request, pk):
             "booked_advance_dates_json": booked_advance_dates_json,
             "can_access_mynumber": can_access_mynumber,
             "is_unlocked": is_unlocked,
+            "clients": ClientCompany.objects.order_by("name"),
+        
         },
     )
 
@@ -338,12 +340,40 @@ def employee_edit(request, pk):
 def employee_quit(request, pk):
     emp = get_object_or_404(Employee, pk=pk)
     if request.method == "POST":
+        action_type = (request.POST.get("action_type") or "quit").strip()
+        if action_type == "transfer":
+            client_id = (request.POST.get("new_client_company") or "").strip()
+            dept_id = (request.POST.get("new_client_department") or "").strip()
+            old_quit = (request.POST.get("old_client_quit_date") or "").strip()
+            new_hire = (request.POST.get("new_client_hire_date") or "").strip()
+
+            update_fields = []
+            if client_id and hasattr(emp, "client_company_id"):
+                emp.client_company_id = int(client_id)
+                update_fields.append("client_company")
+            if hasattr(emp, "client_department_id"):
+                emp.client_department_id = int(dept_id) if dept_id else None
+                update_fields.append("client_department")
+            if old_quit and hasattr(emp, "quit_date"):
+                emp.quit_date = date.fromisoformat(old_quit)
+                update_fields.append("quit_date")
+            if new_hire and hasattr(emp, "hire_date"):
+                emp.hire_date = date.fromisoformat(new_hire)
+                update_fields.append("hire_date")
+            if hasattr(emp, "status"):
+                emp.status = "active"
+                update_fields.append("status")
+            if update_fields:
+                emp.save(update_fields=update_fields)
+            messages.success(request, f"{emp.name} さんの社内移動を登録しました。")
+            return redirect("staff_hub:employee_detail", pk=emp.pk)
+
+        q_date = (request.POST.get("quit_date") or "").strip()
         emp.status = "retired"
-        emp.quit_date = date.today()
+        emp.quit_date = date.fromisoformat(q_date) if q_date else date.today()
         emp.save(update_fields=["status", "quit_date"])
         messages.success(request, f"{emp.name} さんを退社処理しました。")
     return redirect("staff_hub:employee_detail", pk=emp.pk)
-
 
 @login_required
 def client_list(request):

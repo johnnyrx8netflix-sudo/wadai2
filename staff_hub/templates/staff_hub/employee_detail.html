@@ -1180,6 +1180,21 @@ button.burger img.wadai-all-logo-img,
   }
 })();
 </script>
+<style id="wadaiHeroActionsPolish">
+  .hero-right { display:flex !important; align-items:center !important; gap:8px !important; flex-wrap:wrap !important; }
+  .hero-right .btn, .hero-right a.btn, .hero-right button {
+    height:36px !important; padding:0 14px !important; border-radius:9px !important;
+    font-size:13px !important; font-weight:700 !important; line-height:1 !important;
+    display:inline-flex !important; align-items:center !important; justify-content:center !important;
+    white-space:nowrap !important; text-decoration:none !important;
+  }
+  .hero-right .btn-primary { background:#2563eb !important; border:1px solid #2563eb !important; color:#fff !important; }
+  .hero-right .btn-outline { background:#fff !important; border:1px solid #cbd5e1 !important; color:#0f172a !important; }
+  .hero-right .btn-edit-soft { background:#eff6ff !important; border:1px solid #93c5fd !important; color:#1d4ed8 !important; }
+  .hero-right .btn-danger { background:#fef2f2 !important; border:1px solid #fca5a5 !important; color:#b91c1c !important; }
+  .hero-right .hero-status-sep { width:1px !important; height:22px !important; background:#cbd5e1 !important; margin:0 2px !important; }
+  .hero-right .status-chip { height:36px !important; padding:0 13px !important; display:inline-flex !important; align-items:center !important; }
+</style>
 </head>
 <body>
 <div class="shell">
@@ -1242,12 +1257,13 @@ button.burger img.wadai-all-logo-img,
             </div>
           </div>
         </div>
-        <div class="hero-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div class="hero-right">
           <button type="button" onclick="document.getElementById('contractSetupModal').style.display='flex'" class="btn btn-primary">労働条件通知書</button>
-          <button type="button" onclick="openDispatchModal()" class="btn btn-outline" style="white-space:nowrap;">個別契約書</button>
-          <a href="{% url 'staff_hub:employee_edit' emp.pk %}" class="btn btn-primary" style="white-space:nowrap;">訂正</a>
-          <button type="button" onclick="openQuitModal()" class="btn btn-danger" style="white-space:nowrap;">退社 / 移動処理</button>
-          <span class="status-chip" style="white-space:nowrap;">{{ emp.get_status_display }}</span>
+          <button type="button" onclick="openDispatchModal()" class="btn btn-outline">個別契約書</button>
+          <a href="{% url 'staff_hub:employee_edit' emp.pk %}" class="btn btn-edit-soft btn-edit-soft btn-edit-soft">訂正</a>
+          <button type="button" onclick="openQuitModal()" class="btn btn-danger">退社 / 移動処理</button>
+          <span class="hero-status-sep" aria-hidden="true"></span>
+          <span class="status-chip">{{ emp.get_status_display }}</span>
         </div>
       </div>
 
@@ -1527,7 +1543,7 @@ button.burger img.wadai-all-logo-img,
 </div>
 
 <div id="quitModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:9999; align-items:center; justify-content:center; padding:16px;" onclick="if(event.target===this)closeQuitModal()">
-  <div style="background:#fff; width:100%; max-width:500px; border-radius:14px; padding:24px; box-shadow:0 20px 45px rgba(0,0,0,0.22);">
+  <div style="background:#fff; width:100%; max-width:540px; max-height:92dvh; overflow-y:auto; border-radius:14px; padding:24px; box-shadow:0 20px 45px rgba(0,0,0,0.22);">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
       <h3 style="margin:0; font-size:18px; color:#111827;">退社 / 社内移動（{{ emp.name }}）</h3>
       <button type="button" onclick="closeQuitModal()" style="border:none; background:#f3f4f6; width:32px; height:32px; border-radius:8px; cursor:pointer; font-size:18px;">&times;</button>
@@ -1581,26 +1597,55 @@ button.burger img.wadai-all-logo-img,
         </div>
       </div>
 
-      <div id="transferFieldsWrap" style="display:none;">
-        <div style="margin-bottom:12px;">
-          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">移動先の派遣先会社 <span style="color:#dc2626;">*</span></label>
-          <select name="new_client_company" id="id_new_client_company" onchange="loadTransferDepts(this.value)" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
-            <option value="">選択してください</option>
-            {% for c in clients %}
-              <option value="{{ c.pk }}" {% if emp.client_company_id == c.pk %}selected{% endif %}>{{ c.name }}</option>
-            {% endfor %}
-          </select>
-        </div>
+      
 
-        <div style="margin-bottom:16px;">
-          <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">移動先の部署</label>
-          <select name="new_client_department" id="id_new_client_department" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
-            <option value="">未選択</option>
-          </select>
-        </div>
+      
+
+<div id="transferFieldsWrap" style="display:none;">
+  <div style="margin-bottom:12px;">
+    <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">移動先の派遣先会社 <span style="color:#dc2626;">*</span></label>
+    <select name="new_client_company" id="id_new_client_company" onchange="loadTransferDepts(this.value)" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+      <option value="">選択してください</option>
+      {% for c in clients %}<option value="{{ c.pk }}" {% if emp.client_company_id == c.pk %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+    {% if not clients %}<div style="font-size:12px; color:#b45309; margin-top:4px;">派遣先マスタが未登録です（左メニュー「派遣先追加・編集」から登録してください）。</div>{% endif %}
+  </div>
+  <div style="margin-bottom:12px;">
+    <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">移動先の部署</label>
+    <select name="new_client_department" id="id_new_client_department" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+      <option value="">未選択</option>
+    </select>
+  </div>
+<div id="wadaiTransferDatesBlock" style="margin-top:12px;">
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
+    <div>
+      <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">旧派遣先退社日 <span style="color:#dc2626;">*</span></label>
+      <input type="date" name="old_client_quit_date" id="id_old_client_quit_date" value="{{ emp.quit_date|date:'Y-m-d'|default:'' }}" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+    </div>
+    <div>
+      <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">新派遣先入社日 <span style="color:#dc2626;">*</span></label>
+      <input type="date" name="new_client_hire_date" id="id_new_client_hire_date" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+    </div>
+  </div>
+  <div style="border:1px solid #e2e8f0; background:#f8fafc; border-radius:10px; padding:10px; margin-bottom:14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+      <div style="display:inline-flex; gap:6px;">
+        <button type="button" id="trCalTargetOld" onclick="setTransferCalTarget('old')" style="padding:4px 10px; border-radius:7px; border:1px solid #2563eb; background:#eff6ff; color:#1d4ed8; font-size:12px; font-weight:700; cursor:pointer;">旧退社日を選択</button>
+        <button type="button" id="trCalTargetNew" onclick="setTransferCalTarget('new')" style="padding:4px 10px; border-radius:7px; border:1px solid #cbd5e1; background:#fff; color:#334155; font-size:12px; font-weight:700; cursor:pointer;">新入社日を選択</button>
       </div>
+      <div style="display:inline-flex; align-items:center; gap:4px;">
+        <button type="button" onclick="shiftTransferCalMonth(-1)" style="padding:3px 8px; border:1px solid #cbd5e1; background:#fff; border-radius:6px; cursor:pointer; font-size:12px;">&lt;</button>
+        <span id="trCalMonthLabel" style="font-size:12.5px; font-weight:700; min-width:86px; text-align:center;"></span>
+        <button type="button" onclick="shiftTransferCalMonth(1)" style="padding:3px 8px; border:1px solid #cbd5e1; background:#fff; border-radius:6px; cursor:pointer; font-size:12px;">&gt;</button>
+      </div>
+    </div>
+    <div id="trCalGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; font-size:12px;"></div>
+  </div>
+</div>
 
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
+</div>
+
+<div style="display:flex; justify-content:flex-end; gap:8px;">
         <button type="button" onclick="closeQuitModal()" class="btn btn-outline">キャンセル</button>
         <button type="submit" id="quitSubmitBtn" class="btn btn-danger">退社処理を登録</button>
       </div>
@@ -1609,6 +1654,9 @@ button.burger img.wadai-all-logo-img,
 </div>
 
 <script>
+var trCalTarget = "old";
+var trCalDate = new Date();
+
 function toggleNav(force) {
   var sb = document.getElementById("sidebar");
   var bd = document.getElementById("backdrop");
@@ -1660,6 +1708,102 @@ function closeQuitModal() {
   var m = document.getElementById("quitModal");
   if (m) m.style.display = "none";
 }
+function setTransferCalTarget(target) {
+  trCalTarget = target;
+  var btnOld = document.getElementById("trCalTargetOld");
+  var btnNew = document.getElementById("trCalTargetNew");
+  if (btnOld && btnNew) {
+    if (target === "old") {
+      btnOld.style.borderColor = "#2563eb";
+      btnOld.style.background = "#eff6ff";
+      btnOld.style.color = "#1d4ed8";
+      btnNew.style.borderColor = "#cbd5e1";
+      btnNew.style.background = "#fff";
+      btnNew.style.color = "#334155";
+    } else {
+      btnNew.style.borderColor = "#2563eb";
+      btnNew.style.background = "#eff6ff";
+      btnNew.style.color = "#1d4ed8";
+      btnOld.style.borderColor = "#cbd5e1";
+      btnOld.style.background = "#fff";
+      btnOld.style.color = "#334155";
+    }
+  }
+  renderTransferCal();
+}
+function shiftTransferCalMonth(delta) {
+  trCalDate = new Date(trCalDate.getFullYear(), trCalDate.getMonth() + delta, 1);
+  renderTransferCal();
+}
+function renderTransferCal() {
+  var grid = document.getElementById("trCalGrid");
+  var label = document.getElementById("trCalMonthLabel");
+  if (!grid || !label) return;
+
+  var y = trCalDate.getFullYear();
+  var m = trCalDate.getMonth();
+  label.textContent = y + "年" + (m + 1) + "月";
+
+  var oldVal = document.getElementById("id_old_client_quit_date")?.value || "";
+  var newVal = document.getElementById("id_new_client_hire_date")?.value || "";
+
+  grid.innerHTML = "";
+  ["日", "月", "火", "水", "木", "金", "土"].forEach(function(d) {
+    var h = document.createElement("div");
+    h.textContent = d;
+    h.style.fontWeight = "700";
+    h.style.color = "#64748b";
+    h.style.padding = "2px 0";
+    grid.appendChild(h);
+  });
+
+  var firstDow = new Date(y, m, 1).getDay();
+  var lastDay = new Date(y, m + 1, 0).getDate();
+  for (var i = 0; i < firstDow; i++) {
+    grid.appendChild(document.createElement("div"));
+  }
+
+  for (var day = 1; day <= lastDay; day++) {
+    var ymd = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = day;
+    b.style.padding = "6px 0";
+    b.style.borderRadius = "6px";
+    b.style.fontSize = "12px";
+    b.style.fontWeight = "700";
+    b.style.cursor = "pointer";
+    b.style.border = "1px solid #e2e8f0";
+    b.style.background = "#fff";
+    b.style.color = "#0f172a";
+
+    if (ymd === oldVal) {
+      b.style.background = "#fee2e2";
+      b.style.borderColor = "#ef4444";
+      b.style.color = "#b91c1c";
+    }
+    if (ymd === newVal) {
+      b.style.background = "#dbeafe";
+      b.style.borderColor = "#2563eb";
+      b.style.color = "#1d4ed8";
+    }
+
+    (function(picked) {
+      b.addEventListener("click", function() {
+        var targetInput = document.getElementById(
+          trCalTarget === "old" ? "id_old_client_quit_date" : "id_new_client_hire_date"
+        );
+        if (targetInput) {
+          targetInput.value = picked;
+          targetInput.dispatchEvent(new Event("change"));
+        }
+        renderTransferCal();
+      });
+    })(ymd);
+
+    grid.appendChild(b);
+  }
+}
 function toggleActionType() {
   var checked = document.querySelector("input[name='action_type']:checked");
   var mode = checked ? checked.value : "quit";
@@ -1669,8 +1813,11 @@ function toggleActionType() {
   var quitDate = document.getElementById("id_quit_date");
   var quitReason = document.getElementById("id_quit_reason");
   var newClient = document.getElementById("id_new_client_company");
+  var oldQuitDate = document.getElementById("id_old_client_quit_date");
+  var newHireDate = document.getElementById("id_new_client_hire_date");
 
   if (mode === "transfer") {
+    if (typeof renderTransferCal === "function") { setTimeout(renderTransferCal, 20); }
     quitWrap.style.display = "none";
     transferWrap.style.display = "block";
     btn.textContent = "移動を登録";
@@ -1679,10 +1826,13 @@ function toggleActionType() {
     btn.style.color = "#ffffff";
     if (quitDate) quitDate.required = false;
     if (quitReason) quitReason.required = false;
+    if (oldQuitDate) oldQuitDate.required = true;
+    if (newHireDate) newHireDate.required = true;
     if (newClient) {
       newClient.required = true;
       if (newClient.value) loadTransferDepts(newClient.value);
     }
+    setTransferCalTarget(trCalTarget);
   } else {
     quitWrap.style.display = "block";
     transferWrap.style.display = "none";
@@ -1692,6 +1842,8 @@ function toggleActionType() {
     btn.style.color = "#ffffff";
     if (quitDate) quitDate.required = true;
     if (quitReason) quitReason.required = true;
+    if (oldQuitDate) oldQuitDate.required = false;
+    if (newHireDate) newHireDate.required = false;
     if (newClient) newClient.required = false;
   }
 }
@@ -2224,5 +2376,42 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 })();
 </script>
+
+
+<script id="wadaiTransferCalScript">
+var trCalTarget = "old", trCalDate = new Date();
+function setTransferCalTarget(t){ trCalTarget=t; renderTransferCal(); }
+function shiftTransferCalMonth(d){ trCalDate = new Date(trCalDate.getFullYear(), trCalDate.getMonth()+d, 1); renderTransferCal(); }
+function renderTransferCal(){
+  var g = document.getElementById("trCalGrid"), lbl = document.getElementById("trCalMonthLabel");
+  if(!g || !lbl) return;
+  var y = trCalDate.getFullYear(), m = trCalDate.getMonth();
+  lbl.textContent = y + "年" + (m+1) + "月";
+  var oV = document.getElementById("id_old_client_quit_date")?.value || "";
+  var nV = document.getElementById("id_new_client_hire_date")?.value || "";
+  g.innerHTML = "";
+  ["日","月","火","水","木","金","土"].forEach(function(d){ var h=document.createElement("div"); h.textContent=d; h.style.fontWeight="700"; h.style.color="#64748b"; g.appendChild(h); });
+  var first = new Date(y,m,1).getDay(), last = new Date(y,m+1,0).getDate();
+  for(var i=0;i<first;i++) g.appendChild(document.createElement("div"));
+  for(var day=1;day<=last;day++){
+    var ymd = y+"-"+String(m+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+    var b = document.createElement("button"); b.type="button"; b.textContent=day;
+    b.style.padding="6px 0"; b.style.borderRadius="6px"; b.style.fontSize="12px"; b.style.fontWeight="700";
+    b.style.cursor="pointer"; b.style.border="1px solid #e2e8f0"; b.style.background="#fff"; b.style.color="#0f172a";
+    if(ymd===oV){ b.style.background="#fee2e2"; b.style.borderColor="#ef4444"; b.style.color="#b91c1c"; }
+    if(ymd===nV){ b.style.background="#dbeafe"; b.style.borderColor="#2563eb"; b.style.color="#1d4ed8"; }
+    (function(picked){
+      b.addEventListener("click", function(){
+        var inp = document.getElementById(trCalTarget==="old" ? "id_old_client_quit_date" : "id_new_client_hire_date");
+        if(inp){ inp.value=picked; inp.dispatchEvent(new Event("change")); }
+        renderTransferCal();
+      });
+    })(ymd);
+    g.appendChild(b);
+  }
+}
+document.addEventListener("DOMContentLoaded", function(){ setTimeout(renderTransferCal, 50); });
+</script>
+
 </body>
 </html>
