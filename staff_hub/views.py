@@ -341,6 +341,45 @@ def employee_quit(request, pk):
     emp = get_object_or_404(Employee, pk=pk)
     if request.method == "POST":
         action_type = (request.POST.get("action_type") or "quit").strip()
+    if action_type == "rehire":
+        rehire_mode = (request.POST.get("rehire_mode") or "mistake").strip()
+        rehire_date_str = (request.POST.get("rehire_date") or "").strip()
+        new_client_id = (request.POST.get("new_client_company") or "").strip()
+        new_dept_id = (request.POST.get("new_client_department") or "").strip()
+        model_fields = {f.name for f in emp._meta.fields}
+        update_fields = []
+
+        emp.status = "active"
+        update_fields.append("status")
+
+        if "quit_date" in model_fields:
+            emp.quit_date = None
+            update_fields.append("quit_date")
+        if "quit_reason" in model_fields and rehire_mode == "mistake":
+            emp.quit_reason = ""
+            update_fields.append("quit_reason")
+        if "is_active" in model_fields:
+            emp.is_active = True
+            update_fields.append("is_active")
+
+        if rehire_mode == "rehire" and rehire_date_str and "hire_date" in model_fields:
+            try:
+                emp.hire_date = date.fromisoformat(rehire_date_str)
+                update_fields.append("hire_date")
+            except ValueError:
+                pass
+
+        if new_client_id and "client_company_id" in model_fields:
+            emp.client_company_id = int(new_client_id)
+            update_fields.append("client_company")
+        if "client_department_id" in model_fields:
+            emp.client_department_id = int(new_dept_id) if new_dept_id else None
+            update_fields.append("client_department")
+
+        emp.save(update_fields=list(dict.fromkeys(update_fields)))
+        messages.success(request, "在籍状態に復活しました。")
+        return redirect("staff_hub:employee_detail", pk=emp.pk)
+
         if action_type == "transfer":
             client_id = (request.POST.get("new_client_company") or "").strip()
             dept_id = (request.POST.get("new_client_department") or "").strip()

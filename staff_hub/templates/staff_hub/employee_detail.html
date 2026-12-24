@@ -1561,6 +1561,9 @@ button.burger img.wadai-all-logo-img,
           <input type="radio" name="action_type" value="transfer" onchange="toggleActionType()">
           社内移動（配置転換）
         </label>
+  <label style="flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:10px; border:1px solid #d1d5db; border-radius:10px; cursor:pointer; font-weight:700;">
+    <input type="radio" name="action_type" value="rehire" onchange="toggleActionType()"> 復活・再入社
+  </label>
       </div>
 
       <div id="quitFieldsWrap">
@@ -1601,6 +1604,19 @@ button.burger img.wadai-all-logo-img,
 
       
 
+<div id="rehireFieldsWrap" style="display:none; margin-bottom:12px;">
+  <div style="margin-bottom:10px;">
+    <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">復活区分</label>
+    <select name="rehire_mode" id="id_rehire_mode" onchange="toggleRehireMode()" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+      <option value="mistake">誤登録の取消（退社日を解除して在籍戻し）</option>
+      <option value="rehire">再入社（新入社日・派遣先を更新）</option>
+    </select>
+  </div>
+  <div id="rehireDateWrap" style="display:none;">
+    <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">再入社日</label>
+    <input type="date" name="rehire_date" id="id_rehire_date" style="width:100%; padding:8px 10px; border:1px solid #d1d5db; border-radius:8px;">
+  </div>
+</div>
 <div id="transferFieldsWrap" style="display:none;">
   <div style="margin-bottom:12px;">
     <label style="display:block; font-size:13px; font-weight:700; margin-bottom:4px;">移動先の派遣先会社 <span style="color:#dc2626;">*</span></label>
@@ -1804,11 +1820,20 @@ function renderTransferCal() {
     grid.appendChild(b);
   }
 }
+
+function toggleRehireMode() {
+  var sel = document.getElementById("id_rehire_mode");
+  var wrap = document.getElementById("rehireDateWrap");
+  if (!sel || !wrap) return;
+  wrap.style.display = (sel.value === "rehire") ? "block" : "none";
+}
+
 function toggleActionType() {
   var checked = document.querySelector("input[name='action_type']:checked");
   var mode = checked ? checked.value : "quit";
   var quitWrap = document.getElementById("quitFieldsWrap");
   var transferWrap = document.getElementById("transferFieldsWrap");
+  var rehireWrap = document.getElementById("rehireFieldsWrap");
   var btn = document.getElementById("quitSubmitBtn");
   var quitDate = document.getElementById("id_quit_date");
   var quitReason = document.getElementById("id_quit_reason");
@@ -1816,6 +1841,24 @@ function toggleActionType() {
   var oldQuitDate = document.getElementById("id_old_client_quit_date");
   var newHireDate = document.getElementById("id_new_client_hire_date");
 
+  if (rehireWrap) rehireWrap.style.display = (mode === "rehire") ? "block" : "none";
+  if (mode === "rehire") {
+    if (quitWrap) quitWrap.style.display = "none";
+    if (transferWrap) transferWrap.style.display = "none";
+    if (quitDate) quitDate.required = false;
+    if (quitReason) quitReason.required = false;
+    if (newClient) newClient.required = false;
+    if (oldQuitDate) oldQuitDate.required = false;
+    if (newHireDate) newHireDate.required = false;
+    toggleRehireMode();
+    if (btn) {
+      btn.textContent = "在籍に復活";
+      btn.style.background = "#059669";
+      btn.style.borderColor = "#059669";
+      btn.style.color = "#ffffff";
+    }
+    return;
+  }
   if (mode === "transfer") {
     if (typeof renderTransferCal === "function") { setTimeout(renderTransferCal, 20); }
     quitWrap.style.display = "none";
