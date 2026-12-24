@@ -1650,3 +1650,153 @@
   <option value="23:30">
   <option value="23:45">
 </datalist>
+<script id="wadaiDeptSaveAndSelectFix">
+(function() {
+  if (window.__wadaiDeptSaveAndSelectFix) return;
+  window.__wadaiDeptSaveAndSelectFix = true;
+
+  function fmtTime(raw) {
+    var v = (raw || "").trim().replace(/[??]/g, ":").replace(/[^0-9:]/g, "");
+    if (!v) return "";
+    var h = "", m = "";
+    if (v.indexOf(":") !== -1) {
+      var parts = v.split(":");
+      h = parts[0] || "";
+      m = (parts[1] || "").slice(0, 2);
+    } else if (v.length <= 2) {
+      h = v; m = "00";
+    } else if (v.length === 3) {
+      h = v.slice(0, 1); m = v.slice(1, 3);
+    } else {
+      h = v.slice(0, 2); m = v.slice(2, 4);
+    }
+    var hn = parseInt(h, 10), mn = parseInt(m, 10);
+    if (isNaN(hn) || isNaN(mn) || hn < 0 || hn > 29 || mn < 0 || mn > 59) return raw.trim();
+    return String(hn).padStart(2, "0") + ":" + String(mn).padStart(2, "0");
+  }
+
+  function buildSelectOptions() {
+    var out = '<option value="">??</option>';
+    for (var h = 0; h < 24; h++) {
+      for (var m = 0; m < 60; m += 15) {
+        var t = String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+        out += '<option value="' + t + '">' + t + '</option>';
+      }
+    }
+    return out;
+  }
+
+  function attachSelects(root) {
+    var opts = buildSelectOptions();
+    var nodes = (root || document).querySelectorAll("input.time-input, input.wadai-time-text");
+    nodes.forEach(function(inp) {
+      if (inp.type === "hidden") return;
+      inp.classList.add("wadai-time-text");
+      if (inp.dataset.wadaiSelectDone === "1") return;
+      var next = inp.nextElementSibling;
+      if (next && next.classList && next.classList.contains("wadai-time-select")) {
+        inp.dataset.wadaiSelectDone = "1";
+        return;
+      }
+      var sel = document.createElement("select");
+      sel.className = "wadai-time-select";
+      sel.setAttribute("aria-label", "?????");
+      sel.style.cssText = "margin-left:6px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:13px;flex:0 0 auto;";
+      sel.innerHTML = opts;
+      var cur = fmtTime(inp.value || "");
+      if (cur) {
+        var opt = document.createElement("option");
+        opt.value = cur; opt.textContent = cur;
+        sel.appendChild(opt);
+        sel.value = cur;
+      }
+      sel.addEventListener("change", function() {
+        if (!sel.value) return;
+        inp.value = sel.value;
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      inp.addEventListener("blur", function() {
+        inp.value = fmtTime(inp.value);
+        var v = inp.value;
+        if (!v) { sel.value = ""; return; }
+        var matched = false;
+        for (var i = 0; i < sel.options.length; i++) {
+          if (sel.options[i].value === v) { sel.selectedIndex = i; matched = true; break; }
+        }
+        if (!matched) sel.value = "";
+      });
+      inp.insertAdjacentElement("afterend", sel);
+      inp.dataset.wadaiSelectDone = "1";
+    });
+  }
+
+  function syncDeptBeforeSubmit(form) {
+    if (!form) return;
+    form.querySelectorAll("input.wadai-time-text").forEach(function(inp) {
+      inp.value = fmtTime(inp.value);
+    });
+    function rangeOf(role, grp) {
+      var sEl = form.querySelector('[data-shift-group="' + grp + '"] [data-role="' + role + '-start"]');
+      var eEl = form.querySelector('[data-shift-group="' + grp + '"] [data-role="' + role + '-end"]');
+      var s = sEl ? fmtTime(sEl.value || "") : "";
+      var e = eEl ? fmtTime(eEl.value || "") : "";
+      if (s && e) return s + "-" + e;
+      return s || e || "";
+    }
+    var map = {
+      shift_1_time: rangeOf("work", "1"),
+      shift_2_time: rangeOf("work", "2"),
+      shift_3_time: rangeOf("work", "3"),
+      break_morning: rangeOf("break1", "1"),
+      break_noon: rangeOf("break2", "1"),
+      break_evening: rangeOf("break3", "1")
+    };
+    Object.keys(map).forEach(function(name) {
+      var val = map[name];
+      if (!val) return;
+      var inputs = form.querySelectorAll('[name="' + name + '"]');
+      if (!inputs.length) {
+        var h = document.createElement("input");
+        h.type = "hidden";
+        h.name = name;
+        h.value = val;
+        form.appendChild(h);
+      } else {
+        inputs.forEach(function(el) { el.value = val; });
+      }
+    });
+    var editingId = form.dataset.editingDeptId || form.getAttribute("data-editing-dept-id") || "";
+    var base = form.getAttribute("data-update-base") || "";
+    if (editingId && base) {
+      form.action = base.replace(/\/?$/, "/") + editingId + "/";
+    }
+  }
+
+  function runInit() {
+    attachSelects(document);
+    var form = document.getElementById("deptEditorForm");
+    if (form && !form.dataset.wadaiSubmitBound) {
+      form.dataset.wadaiSubmitBound = "1";
+      form.addEventListener("submit", function() {
+        syncDeptBeforeSubmit(form);
+      }, true);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", runInit);
+  } else {
+    runInit();
+  }
+  if (document.body) {
+    new MutationObserver(function(muts) {
+      muts.forEach(function(m) {
+        m.addedNodes.forEach(function(n) {
+          if (n && n.nodeType === 1) attachSelects(n);
+        });
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+})();
+</script>
