@@ -206,7 +206,7 @@ def employee_create(request):
         form = EmployeeForm(request.POST, request.FILES)
         if form.is_valid():
             emp = form.save()
-            messages.success(request, f"{emp.name} さんを登録しました。")
+            messages.success(request, f"{emp.name} さんを登録しました。"?bands={dept.shift_1_break_bands}?)
             return redirect("staff_hub:employee_detail", pk=emp.pk)
         else:
             messages.error(request, f"入力内容を確認してください：{form.errors.as_text()}")
