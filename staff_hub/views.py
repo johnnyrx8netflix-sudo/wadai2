@@ -65,35 +65,40 @@ def _apply_dept_shift_and_breaks(dept, post_data):
         if k in fields and k in post_data:
             setattr(dept, k, (post_data.get(k) or "").strip())
 
-    # ????? break_1_start/end ? break_3_start/end ???????
-    bands = []
-    for i in (1, 2, 3):
-        s = (post_data.get(f"break_{i}_start") or "").strip()
-        e = (post_data.get(f"break_{i}_end") or "").strip()
-        if s or e:
-            bands.append(f"{s}-{e}".strip("-"))
+    # 1??3?????? break_1..3_start/end ???????/??????
+    def _collect_bands(prefix=""):
+        bands = []
+        for i in (1, 2, 3):
+            s = (post_data.get(f"{prefix}break_{i}_start") or "").strip()
+            e = (post_data.get(f"{prefix}break_{i}_end") or "").strip()
+            if s or e:
+                bands.append(f"{s}-{e}".strip("-"))
+        return " / ".join(bands)
 
-    if not bands:
+    merged_1 = _collect_bands("")
+    if not merged_1:
         legacy = [
             (post_data.get("break_morning") or "").strip(),
             (post_data.get("break_noon") or "").strip(),
             (post_data.get("break_evening") or "").strip(),
         ]
-        bands = [b for b in legacy if b]
+        merged_1 = " / ".join([b for b in legacy if b])
 
-    merged = " / ".join(bands)
-
-    for idx, field_name in enumerate(("shift_1_break_bands", "shift_2_break_bands", "shift_3_break_bands"), start=1):
-        if field_name not in fields:
-            continue
-        explicit = (post_data.get(field_name) or "").strip()
-        if explicit:
-            setattr(dept, field_name, explicit)
-        elif idx == 1 and (merged or any(k in post_data for k in (
+    if "shift_1_break_bands" in fields:
+        explicit_1 = (post_data.get("shift_1_break_bands") or "").strip()
+        if explicit_1:
+            dept.shift_1_break_bands = explicit_1
+        elif merged_1 or any(k in post_data for k in (
             "break_1_start", "break_1_end", "break_2_start", "break_2_end",
-            "break_3_start", "break_3_end", "break_morning", "break_noon", "break_evening"
-        ))):
-            setattr(dept, field_name, merged)
+            "break_3_start", "break_3_end", "break_morning", "break_noon", "break_evening",
+        )):
+            dept.shift_1_break_bands = merged_1
+
+    for idx in (2, 3):
+        fname = f"shift_{idx}_break_bands"
+        if fname in fields and fname in post_data:
+            setattr(dept, fname, (post_data.get(fname) or "").strip())
+
 def _apply_dept_extra_post(dept, post_data):
     model_fields = {f.name for f in dept._meta.fields}
     updated = []
