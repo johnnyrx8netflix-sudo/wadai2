@@ -1701,7 +1701,7 @@ function closeDispatchModal() {
 function openQuitModal() {
   var m = document.getElementById("quitModal");
   if (m) m.style.display = "flex";
-  toggleActionType();
+  toggleActionType(); var _trSel = document.getElementById("id_new_client_company"); if (_trSel && _trSel.value) { loadTransferDepts(_trSel.value, "{{ emp.client_department_id|default:'' }}"); }
   toggleQuitReasonNote();
 }
 function closeQuitModal() {
@@ -1853,22 +1853,30 @@ function toggleQuitReasonNote() {
   if (!sel || !wrap) return;
   wrap.style.display = sel.value === "other" ? "block" : "none";
 }
-function loadTransferDepts(clientId) {
+function loadTransferDepts(clientId, selectedDeptId) {
   var deptSel = document.getElementById("id_new_client_department");
   if (!deptSel) return;
   deptSel.innerHTML = '<option value="">未選択</option>';
   if (!clientId) return;
-  fetch(`/hub/clients/${clientId}/departments/json/`)
-    .then(function(r) { return r.json(); })
+
+  var url = "{% url 'staff_hub:client_departments_json' 0 %}".replace("/0/", "/" + encodeURIComponent(clientId) + "/");
+  fetch(url, { headers: { "X-Requested-With": "XMLHttpRequest" } })
+    .then(function(res) { return res.ok ? res.json() : Promise.reject(res.status); })
     .then(function(data) {
-      (data.departments || []).forEach(function(d) {
+      var list = (data && Array.isArray(data.departments)) ? data.departments : [];
+      list.forEach(function(d) {
         var opt = document.createElement("option");
-        opt.value = d.id;
-        opt.textContent = d.name;
+        opt.value = String(d.id != null ? d.id : (d.pk != null ? d.pk : ""));
+        opt.textContent = d.name || ("部署#" + opt.value);
+        if (selectedDeptId && String(selectedDeptId) === opt.value) {
+          opt.selected = true;
+        }
         deptSel.appendChild(opt);
       });
     })
-    .catch(function() {});
+    .catch(function(err) {
+      console.error("loadTransferDepts error:", err);
+    });
 }
 document.addEventListener("keydown", function(e) {
   if (e.key === "Escape") {
