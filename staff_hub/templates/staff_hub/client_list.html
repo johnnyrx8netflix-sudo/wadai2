@@ -805,30 +805,30 @@
             </div>
             <div class="time-range-row">
               <span class="time-range-label">就業時間</span>
-              <input type="text" class="time-input wadai-time-text" id="company_work_start" name="shift_start" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.shift_start|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_work_start" name="shift_start" list="wadaiTimeOptions" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.shift_start|default:''|slice:":5" }}">
               <span class="time-range-sep">〜</span>
-              <input type="text" class="time-input wadai-time-text" id="company_work_end" name="shift_end" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.shift_end|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_work_end" name="shift_end" list="wadaiTimeOptions" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.shift_end|default:''|slice:":5" }}">
               <button type="button" class="time-clear-btn" data-company-clear="work">クリア</button>
             </div>
             <div class="time-range-row">
               <span class="time-range-label">休憩①</span>
-              <input type="text" class="time-input wadai-time-text" id="company_break1_start" name="break_1_start" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_1_start|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_break1_start" name="break_1_start" list="wadaiTimeOptions" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_1_start|default:''|slice:":5" }}">
               <span class="time-range-sep">〜</span>
-              <input type="text" class="time-input wadai-time-text" id="company_break1_end" name="break_1_end" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_1_end|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_break1_end" name="break_1_end" list="wadaiTimeOptions" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_1_end|default:''|slice:":5" }}">
               <button type="button" class="time-clear-btn" data-company-clear="break1">クリア</button>
             </div>
             <div class="time-range-row">
               <span class="time-range-label">休憩②</span>
-              <input type="text" class="time-input wadai-time-text" id="company_break2_start" name="break_2_start" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_2_start|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_break2_start" name="break_2_start" list="wadaiTimeOptions" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_2_start|default:''|slice:":5" }}">
               <span class="time-range-sep">〜</span>
-              <input type="text" class="time-input wadai-time-text" id="company_break2_end" name="break_2_end" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_2_end|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_break2_end" name="break_2_end" list="wadaiTimeOptions" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_2_end|default:''|slice:":5" }}">
               <button type="button" class="time-clear-btn" data-company-clear="break2">クリア</button>
             </div>
             <div class="time-range-row">
               <span class="time-range-label">休憩③</span>
-              <input type="text" class="time-input wadai-time-text" id="company_break3_start" name="break_3_start" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_3_start|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_break3_start" name="break_3_start" list="wadaiTimeOptions" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_3_start|default:''|slice:":5" }}">
               <span class="time-range-sep">〜</span>
-              <input type="text" class="time-input wadai-time-text" id="company_break3_end" name="break_3_end" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_3_end|default:''|slice:":5" }}">
+              <input type="text" class="time-input wadai-time-text" id="company_break3_end" name="break_3_end" list="wadaiTimeOptions" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" value="{{ editing_client.break_3_end|default:''|slice:":5" }}">
               <button type="button" class="time-clear-btn" data-company-clear="break3">クリア</button>
             </div>
             <div class="shift-preview" id="companyShiftPreview">未設定</div>
@@ -1551,3 +1551,102 @@
   }, true);
 })();
 </script>
+
+<datalist id="wadaiTimeOptions">
+  <option value="00:00">
+  <option value="00:15">
+  <option value="00:30">
+  <option value="00:45">
+  <option value="01:00">
+  <option value="01:15">
+  <option value="01:30">
+  <option value="01:45">
+  <option value="02:00">
+  <option value="02:15">
+  <option value="02:30">
+  <option value="02:45">
+  <option value="03:00">
+  <option value="03:15">
+  <option value="03:30">
+  <option value="03:45">
+  <option value="04:00">
+  <option value="04:15">
+  <option value="04:30">
+  <option value="04:45">
+  <option value="05:00">
+  <option value="05:15">
+  <option value="05:30">
+  <option value="05:45">
+  <option value="06:00">
+  <option value="06:15">
+  <option value="06:30">
+  <option value="06:45">
+  <option value="07:00">
+  <option value="07:15">
+  <option value="07:30">
+  <option value="07:45">
+  <option value="08:00">
+  <option value="08:15">
+  <option value="08:30">
+  <option value="08:45">
+  <option value="09:00">
+  <option value="09:15">
+  <option value="09:30">
+  <option value="09:45">
+  <option value="10:00">
+  <option value="10:15">
+  <option value="10:30">
+  <option value="10:45">
+  <option value="11:00">
+  <option value="11:15">
+  <option value="11:30">
+  <option value="11:45">
+  <option value="12:00">
+  <option value="12:15">
+  <option value="12:30">
+  <option value="12:45">
+  <option value="13:00">
+  <option value="13:15">
+  <option value="13:30">
+  <option value="13:45">
+  <option value="14:00">
+  <option value="14:15">
+  <option value="14:30">
+  <option value="14:45">
+  <option value="15:00">
+  <option value="15:15">
+  <option value="15:30">
+  <option value="15:45">
+  <option value="16:00">
+  <option value="16:15">
+  <option value="16:30">
+  <option value="16:45">
+  <option value="17:00">
+  <option value="17:15">
+  <option value="17:30">
+  <option value="17:45">
+  <option value="18:00">
+  <option value="18:15">
+  <option value="18:30">
+  <option value="18:45">
+  <option value="19:00">
+  <option value="19:15">
+  <option value="19:30">
+  <option value="19:45">
+  <option value="20:00">
+  <option value="20:15">
+  <option value="20:30">
+  <option value="20:45">
+  <option value="21:00">
+  <option value="21:15">
+  <option value="21:30">
+  <option value="21:45">
+  <option value="22:00">
+  <option value="22:15">
+  <option value="22:30">
+  <option value="22:45">
+  <option value="23:00">
+  <option value="23:15">
+  <option value="23:30">
+  <option value="23:45">
+</datalist>
