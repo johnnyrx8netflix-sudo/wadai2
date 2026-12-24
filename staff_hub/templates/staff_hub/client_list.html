@@ -1435,16 +1435,25 @@
       if (!card1) return;
 
       var pairs = [
-        ["work", "company_work_start", "company_work_end"],
-        ["break1", "company_break1_start", "company_break1_end"],
-        ["break2", "company_break2_start", "company_break2_end"],
-        ["break3", "company_break3_start", "company_break3_end"]
+        ["work", "company_work_start", "company_work_end", "id_hidden_shift_start", "id_hidden_shift_end", "work-start", "work-end"],
+        ["break1", "company_break1_start", "company_break1_end", "id_hidden_break_1_start", "id_hidden_break_1_end", "break1-start", "break1-end"],
+        ["break2", "company_break2_start", "company_break2_end", "id_hidden_break_2_start", "id_hidden_break_2_end", "break2-start", "break2-end"],
+        ["break3", "company_break3_start", "company_break3_end", "id_hidden_break_3_start", "id_hidden_break_3_end", "break3-start", "break3-end"]
       ];
+
+      function pickVal(ids, role) {
+        for (var i = 0; i < ids.length; i++) {
+          var el = document.getElementById(ids[i]);
+          if (el && (el.value || "").trim()) return (el.value || "").trim().slice(0, 5);
+        }
+        var roleEl = document.querySelector('[data-role="' + role + '"]');
+        return roleEl ? (roleEl.value || "").trim().slice(0, 5) : "";
+      }
 
       var copied = false;
       pairs.forEach(function(item) {
-        var sVal = ((document.getElementById(item[1]) || {}).value || "").trim();
-        var eVal = ((document.getElementById(item[2]) || {}).value || "").trim();
+        var sVal = pickVal([item[1], item[3]], item[5]);
+        var eVal = pickVal([item[2], item[4]], item[6]);
         setCardVal(card1, item[0] + "-start", sVal);
         setCardVal(card1, item[0] + "-end", eVal);
         if (sVal || eVal) copied = true;
@@ -1615,5 +1624,36 @@
     e.preventDefault();
     e.stopPropagation();
   }, true);
+})();
+</script>
+<script id="wadaiCompanyShiftBridgeFix">
+(function() {
+  function syncBridge() {
+    var map = [
+      ["company_work_start", "id_hidden_shift_start", "work-start"],
+      ["company_work_end", "id_hidden_shift_end", "work-end"],
+      ["company_break1_start", "id_hidden_break_1_start", "break1-start"],
+      ["company_break1_end", "id_hidden_break_1_end", "break1-end"],
+      ["company_break2_start", "id_hidden_break_2_start", "break2-start"],
+      ["company_break2_end", "id_hidden_break_2_end", "break2-end"],
+      ["company_break3_start", "id_hidden_break_3_start", "break3-start"],
+      ["company_break3_end", "id_hidden_break_3_end", "break3-end"]
+    ];
+    map.forEach(function(row) {
+      var cEl = document.getElementById(row[0]);
+      var hEl = document.getElementById(row[1]);
+      var rEl = document.querySelector('[data-role="' + row[2] + '"]');
+      var val = (rEl && rEl.value ? rEl.value : (hEl && hEl.value ? hEl.value : (cEl && cEl.value ? cEl.value : ""))).trim().slice(0, 5);
+      if (!val) return;
+      if (hEl && !hEl.value) hEl.value = val;
+      if (cEl && !cEl.value) cEl.value = val;
+      if (rEl && !rEl.value) rEl.value = val;
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function() {
+    syncBridge();
+    var form = document.getElementById("clientModalForm") || document.querySelector("#clientModalBackdrop form");
+    if (form) form.addEventListener("submit", syncBridge, true);
+  });
 })();
 </script>
