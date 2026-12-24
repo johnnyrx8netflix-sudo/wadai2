@@ -1047,9 +1047,7 @@
   if (closeBtn) closeBtn.addEventListener("click", closeModal);
   if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
   if (backdrop) {
-    backdrop.addEventListener("click", function(e) {
-      if (e.target === backdrop) closeModal();
-    });
+
   }
   if (newClientBtn) {
     newClientBtn.addEventListener("click", function() {
