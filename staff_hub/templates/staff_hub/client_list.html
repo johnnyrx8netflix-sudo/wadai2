@@ -1440,6 +1440,24 @@
       });
     }
     applyBandsToCard(1, b1);
+    (function() {
+      var pairs = [
+        ["1", "dept_shift_1_time"],
+        ["2", "dept_shift_2_time"],
+        ["3", "dept_shift_3_time"]
+      ];
+      pairs.forEach(function(pair) {
+        var card = document.querySelector('.shift-card[data-shift-group="' + pair[0] + '"]');
+        var el = document.getElementById(pair[1]);
+        if (!card || !el) return;
+        var raw = (el.value || "").trim();
+        var m = raw.match(/(\d{1,2}[:?]\d{2})\s*[-?~]\s*(\d{1,2}[:?]\d{2})/);
+        var st = card.querySelector('[data-role="work-start"]');
+        var en = card.querySelector('[data-role="work-end"]');
+        if (st) st.value = m ? m[1].replace("?", ":") : "";
+        if (en) en.value = m ? m[2].replace("?", ":") : "";
+      });
+    })();
     applyBandsToCard(2, btn.getAttribute("data-shift-2-break-bands") || "");
     applyBandsToCard(3, btn.getAttribute("data-shift-3-break-bands") || "");
     
@@ -1458,11 +1476,11 @@
       if (preview) {
         var w = (document.getElementById("dept_shift_1_time") || {}).value || "";
         var pParts = [];
-        if (w) pParts.push("??: " + w);
+        if (w) pParts.push("就業: " + w);
         parts.forEach(function(seg, i) {
-          if (seg) pParts.push("??" + (["?","?","?"][i] || (i+1)) + ": " + seg);
+          if (seg) var labels = ["①", "②", "③"]; pParts.push("休憩" + (labels[i] || (i + 1)) + ": " + seg);
         });
-        preview.textContent = pParts.length ? pParts.join(" / ") : "???";
+        preview.textContent = pParts.length ? pParts.join(" / ") : "未設定";
       }
     })();
 
