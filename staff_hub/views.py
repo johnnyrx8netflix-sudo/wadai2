@@ -624,7 +624,9 @@ def client_department_update(request, client_pk, dept_pk):
     _apply_dept_extra_post(dept, request.POST)
     dept.save()
 
-    messages.success(request, f"部署「{dept.name}」を更新しました。")
+    b2 = request.POST.get("break_2_start", "")
+    b3 = request.POST.get("break_3_start", "")
+    messages.success(request, f"部署「{dept.name}」を更新しました。（bands={dept.shift_1_break_bands} / p2={b2} / p3={b3}）")
     return redirect(f"/hub/clients/?edit={client.pk}")
 
 
