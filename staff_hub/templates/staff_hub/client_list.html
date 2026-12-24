@@ -737,7 +737,18 @@
               <button type="button" class="btn-secondary" id="cancelDeptEditBtn">閉じる</button>
               <button type="submit" class="btn-primary" id="deptSubmitBtn">部署を保存</button>
             </div>
-          </form>
+          <div id="wadaiCompanyShiftHiddenInputs" style="display:none;">
+  <input type="hidden" name="shift_start" id="id_hidden_shift_start" value="{{ editing_client.shift_start|default:''|escape }}">
+  <input type="hidden" name="shift_end" id="id_hidden_shift_end" value="{{ editing_client.shift_end|default:''|escape }}">
+  <input type="hidden" name="break_1_start" id="id_hidden_break_1_start" value="{{ editing_client.break_1_start|default:''|escape }}">
+  <input type="hidden" name="break_1_end" id="id_hidden_break_1_end" value="{{ editing_client.break_1_end|default:''|escape }}">
+  <input type="hidden" name="break_2_start" id="id_hidden_break_2_start" value="{{ editing_client.break_2_start|default:''|escape }}">
+  <input type="hidden" name="break_2_end" id="id_hidden_break_2_end" value="{{ editing_client.break_2_end|default:''|escape }}">
+  <input type="hidden" name="break_3_start" id="id_hidden_break_3_start" value="{{ editing_client.break_3_start|default:''|escape }}">
+  <input type="hidden" name="break_3_end" id="id_hidden_break_3_end" value="{{ editing_client.break_3_end|default:''|escape }}">
+  <div id="id_hidden_work_days_wrap"></div>
+</div>
+</form>
         </div>
       </div>
       {% endif %}
