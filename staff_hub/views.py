@@ -58,6 +58,27 @@ DEPT_EXTRA_FIELDS = (
 )
 
 
+
+def _apply_dept_shift_and_breaks(dept, post_data):
+    fields = {f.name for f in dept._meta.fields}
+    for k in ("shift_1_time", "shift_2_time", "shift_3_time"):
+        if k in fields and k in post_data:
+            setattr(dept, k, (post_data.get(k) or "").strip())
+
+    # 3?????????????????? (shift_*_break_bands) ???
+    breaks = [
+        (post_data.get("break_morning") or "").strip(),
+        (post_data.get("break_noon") or "").strip(),
+        (post_data.get("break_evening") or "").strip(),
+    ]
+    merged = " / ".join([b for b in breaks if b])
+    if "shift_1_break_bands" in fields and (
+        merged or any(k in post_data for k in ("break_morning", "break_noon", "break_evening", "shift_1_break_bands"))
+    ):
+        val = (post_data.get("shift_1_break_bands") or "").strip() or merged
+        dept.shift_1_break_bands = val
+
+
 def _apply_dept_extra_post(dept, post_data):
     model_fields = {f.name for f in dept._meta.fields}
     updated = []
@@ -543,9 +564,7 @@ def client_department_create(request, client_pk):
         shift_1_time=(request.POST.get("shift_1_time") or "").strip(),
         shift_2_time=(request.POST.get("shift_2_time") or "").strip(),
         shift_3_time=(request.POST.get("shift_3_time") or "").strip(),
-        break_morning=(request.POST.get("break_morning") or "").strip(),
-        break_noon=(request.POST.get("break_noon") or "").strip(),
-        break_evening=(request.POST.get("break_evening") or "").strip(),
+
     )
     _apply_dept_extra_post(dept, request.POST)
     dept.save()
@@ -581,12 +600,7 @@ def client_department_update(request, client_pk, dept_pk):
         dept.contract_start_date = _parse_date_or_none(request.POST.get("contract_start_date"))
     if "contract_end_date" in request.POST:
         dept.contract_end_date = _parse_date_or_none(request.POST.get("contract_end_date"))
-    dept.shift_1_time = (request.POST.get("shift_1_time") or "").strip()
-    dept.shift_2_time = (request.POST.get("shift_2_time") or "").strip()
-    dept.shift_3_time = (request.POST.get("shift_3_time") or "").strip()
-    dept.break_morning = (request.POST.get("break_morning") or "").strip()
-    dept.break_noon = (request.POST.get("break_noon") or "").strip()
-    dept.break_evening = (request.POST.get("break_evening") or "").strip()
+    _apply_dept_shift_and_breaks(dept, request.POST)
     _apply_dept_extra_post(dept, request.POST)
     dept.save()
 
