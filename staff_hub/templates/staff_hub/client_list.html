@@ -747,110 +747,6 @@
   <input type="hidden" name="break_3_start" id="id_hidden_break_3_start" value="{{ editing_client.break_3_start|default:''|escape }}">
   <input type="hidden" name="break_3_end" id="id_hidden_break_3_end" value="{{ editing_client.break_3_end|default:''|escape }}">
   <div id="id_hidden_work_days_wrap" data-initial-work-days="{{ editing_client.work_days|default:''|escape }}"></div>
-<script id="wadaiCompanyShiftSyncScript">
-(function(){
-  function root(){
-    return document.querySelector('[data-tab-panel="shifts"],#tab-shifts,[data-tab="shifts"].tab-pane,[data-tab="shifts"].modal-tab-panel')
-      || document.querySelector('.shift-card')?.closest('.tab-pane,.tab-content,[role="tabpanel"]')
-      || document.getElementById("clientModalBackdrop") || document;
-  }
-  function roleEl(role){
-    var r = root(), c = r.querySelector('.shift-card[data-shift-group="1"]') || r.querySelector('[data-shift-group="1"]') || r;
-    return c.querySelector('[data-role="'+role+'"]') || r.querySelector('[data-role="'+role+'"]') || document.querySelector('[data-role="'+role+'"]');
-  }
-  function days(){
-    var r = root(), out = [], valid = ["月","火","水","木","金","土","日","祝"];
-    r.querySelectorAll('input[type="checkbox"]').forEach(function(cb){
-      if(!cb.checked) return;
-      var t = (cb.closest("label") ? cb.closest("label").textContent : cb.value || "").trim();
-      var d = valid.find(function(x){ return t.indexOf(x)!==-1 || cb.value===x; }) || (cb.value||t);
-      if(d && out.indexOf(d)===-1) out.push(d);
-    });
-    r.querySelectorAll("button,[role='checkbox'],.day-btn,.weekday-btn").forEach(function(el){
-      var a = el.classList.contains("active")||el.classList.contains("is-active")||el.classList.contains("selected")||el.getAttribute("aria-pressed")==="true"||el.getAttribute("aria-checked")==="true";
-      if(!a) return;
-      var t = (el.textContent||"").trim();
-      var d = valid.find(function(x){ return t===x || t.indexOf(x)===0; });
-      if(d && out.indexOf(d)===-1) out.push(d);
-    });
-    return out;
-  }
-  function sync(){
-    var m = {
-      id_hidden_shift_start:"work-start",
-      id_hidden_shift_end:"work-end",
-      id_hidden_break_1_start:"break1-start",
-      id_hidden_break_1_end:"break1-end",
-      id_hidden_break_2_start:"break2-start",
-      id_hidden_break_2_end:"break2-end",
-      id_hidden_break_3_start:"break3-start",
-      id_hidden_break_3_end:"break3-end"
-    };
-    Object.keys(m).forEach(function(k){
-      var h = document.getElementById(k), e = roleEl(m[k]);
-      if(h && e) h.value = (e.value || "").trim();
-    });
-    var w = document.getElementById("id_hidden_work_days_wrap");
-    if(w){
-      var init = w.getAttribute("data-initial-work-days") || "";
-      w.innerHTML = "";
-      w.setAttribute("data-initial-work-days", init);
-      days().forEach(function(d){
-        var inp = document.createElement("input");
-        inp.type = "hidden";
-        inp.name = "work_days";
-        inp.value = d;
-        w.appendChild(inp);
-      });
-    }
-  }
-  function restore(){
-    var pairs = [
-      ["work-start","id_hidden_shift_start"],
-      ["work-end","id_hidden_shift_end"],
-      ["break1-start","id_hidden_break_1_start"],
-      ["break1-end","id_hidden_break_1_end"],
-      ["break2-start","id_hidden_break_2_start"],
-      ["break2-end","id_hidden_break_2_end"],
-      ["break3-start","id_hidden_break_3_start"],
-      ["break3-end","id_hidden_break_3_end"]
-    ];
-    pairs.forEach(function(x){
-      var h = document.getElementById(x[1]), e = roleEl(x[0]);
-      if(h && h.value && e && !e.value) e.value = String(h.value).slice(0,5);
-    });
-    var w = document.getElementById("id_hidden_work_days_wrap");
-    var raw = w ? (w.getAttribute("data-initial-work-days") || "") : "";
-    if(raw){
-      var want = raw.split(",").map(function(s){ return s.trim(); }).filter(Boolean);
-      var r = root();
-      r.querySelectorAll('input[type="checkbox"]').forEach(function(cb){
-        var t = (cb.closest("label") ? cb.closest("label").textContent : cb.value || "").trim();
-        if(want.some(function(d){ return t.indexOf(d)!==-1 || cb.value===d; })) cb.checked = true;
-      });
-    }
-    sync();
-  }
-  document.addEventListener("DOMContentLoaded", function(){
-    restore();
-    var f = document.getElementById("clientModalForm") || document.querySelector("#clientModalBackdrop form");
-    if(f) f.addEventListener("submit", sync, true);
-    document.addEventListener("click", function(e){
-      var t = e.target && e.target.closest ? e.target.closest('[data-tab="shifts"],#clientModalBackdrop button,#clientModalBackdrop label') : null;
-      if(t) setTimeout(function(){
-        if(t.matches && t.matches('[data-tab="shifts"]')) restore();
-        else sync();
-      }, 0);
-    }, true);
-    ["input","change"].forEach(function(ev){
-      document.addEventListener(ev, function(e){
-        if(e.target && e.target.closest && e.target.closest("#clientModalBackdrop")) sync();
-      }, true);
-    });
-  });
-})();
-</script>
-
 </div>
 </form>
         </div>
@@ -1435,25 +1331,16 @@
       if (!card1) return;
 
       var pairs = [
-        ["work", "company_work_start", "company_work_end", "id_hidden_shift_start", "id_hidden_shift_end", "work-start", "work-end"],
-        ["break1", "company_break1_start", "company_break1_end", "id_hidden_break_1_start", "id_hidden_break_1_end", "break1-start", "break1-end"],
-        ["break2", "company_break2_start", "company_break2_end", "id_hidden_break_2_start", "id_hidden_break_2_end", "break2-start", "break2-end"],
-        ["break3", "company_break3_start", "company_break3_end", "id_hidden_break_3_start", "id_hidden_break_3_end", "break3-start", "break3-end"]
+        ["work", "company_work_start", "company_work_end"],
+        ["break1", "company_break1_start", "company_break1_end"],
+        ["break2", "company_break2_start", "company_break2_end"],
+        ["break3", "company_break3_start", "company_break3_end"]
       ];
-
-      function pickVal(ids, role) {
-        for (var i = 0; i < ids.length; i++) {
-          var el = document.getElementById(ids[i]);
-          if (el && (el.value || "").trim()) return (el.value || "").trim().slice(0, 5);
-        }
-        var roleEl = document.querySelector('[data-role="' + role + '"]');
-        return roleEl ? (roleEl.value || "").trim().slice(0, 5) : "";
-      }
 
       var copied = false;
       pairs.forEach(function(item) {
-        var sVal = pickVal([item[1], item[3]], item[5]);
-        var eVal = pickVal([item[2], item[4]], item[6]);
+        var sVal = ((document.getElementById(item[1]) || {}).value || "").trim();
+        var eVal = ((document.getElementById(item[2]) || {}).value || "").trim();
         setCardVal(card1, item[0] + "-start", sVal);
         setCardVal(card1, item[0] + "-end", eVal);
         if (sVal || eVal) copied = true;
@@ -1624,36 +1511,5 @@
     e.preventDefault();
     e.stopPropagation();
   }, true);
-})();
-</script>
-<script id="wadaiCompanyShiftBridgeFix">
-(function() {
-  function syncBridge() {
-    var map = [
-      ["company_work_start", "id_hidden_shift_start", "work-start"],
-      ["company_work_end", "id_hidden_shift_end", "work-end"],
-      ["company_break1_start", "id_hidden_break_1_start", "break1-start"],
-      ["company_break1_end", "id_hidden_break_1_end", "break1-end"],
-      ["company_break2_start", "id_hidden_break_2_start", "break2-start"],
-      ["company_break2_end", "id_hidden_break_2_end", "break2-end"],
-      ["company_break3_start", "id_hidden_break_3_start", "break3-start"],
-      ["company_break3_end", "id_hidden_break_3_end", "break3-end"]
-    ];
-    map.forEach(function(row) {
-      var cEl = document.getElementById(row[0]);
-      var hEl = document.getElementById(row[1]);
-      var rEl = document.querySelector('[data-role="' + row[2] + '"]');
-      var val = (rEl && rEl.value ? rEl.value : (hEl && hEl.value ? hEl.value : (cEl && cEl.value ? cEl.value : ""))).trim().slice(0, 5);
-      if (!val) return;
-      if (hEl && !hEl.value) hEl.value = val;
-      if (cEl && !cEl.value) cEl.value = val;
-      if (rEl && !rEl.value) rEl.value = val;
-    });
-  }
-  document.addEventListener("DOMContentLoaded", function() {
-    syncBridge();
-    var form = document.getElementById("clientModalForm") || document.querySelector("#clientModalBackdrop form");
-    if (form) form.addEventListener("submit", syncBridge, true);
-  });
 })();
 </script>
