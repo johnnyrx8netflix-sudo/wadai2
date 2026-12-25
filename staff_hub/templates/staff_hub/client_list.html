@@ -2555,11 +2555,59 @@ form textarea.is-filled {
     body.appendChild(actions);
   }
 
+
+  function ensureFormSubmitSync() {
+    var form = document.getElementById("deptEditorForm");
+    if (!form || form.dataset.wadaiSubmitBound === "1") return;
+    form.dataset.wadaiSubmitBound = "1";
+
+    form.addEventListener("submit", function () {
+      var startInp = document.getElementById(START_ID) || document.querySelector('[name="dept_contract_start_date"]');
+      var endInp = document.getElementById(END_ID) || document.querySelector('[name="dept_contract_end_date"]');
+
+      [
+        [startInp, "dept_contract_start_date"],
+        [endInp, "dept_contract_end_date"]
+      ].forEach(function (pair) {
+        var inp = pair[0];
+        var expectedName = pair[1];
+        if (!inp) return;
+        inp.disabled = false;
+        if (!inp.getAttribute("name")) inp.setAttribute("name", expectedName);
+
+        // ?? form ????? form ?? hidden ????????? name ????????? hidden ????
+        var syncId = "wadai_sync_" + expectedName;
+        var syncEl = document.getElementById(syncId);
+        if (!form.contains(inp)) {
+          if (!syncEl) {
+            syncEl = document.createElement("input");
+            syncEl.type = "hidden";
+            syncEl.id = syncId;
+            syncEl.name = expectedName;
+            form.appendChild(syncEl);
+          }
+          syncEl.value = inp.value || "";
+        } else if (syncEl) {
+          syncEl.remove();
+        }
+      });
+
+      var fd = new FormData(form);
+      console.log("[WADAI_DEPT_SUBMIT]", {
+        dept_contract_start_date: fd.get("dept_contract_start_date"),
+        dept_contract_end_date: fd.get("dept_contract_end_date"),
+        billing_rate: fd.get("billing_rate"),
+        payment_terms: fd.get("payment_terms")
+      });
+    }, true);
+  }
+
   function mountDualCalendar() {
     var form = document.getElementById("deptEditorForm");
     var startInp = document.getElementById(START_ID);
     var endInp = document.getElementById(END_ID);
     if (!form || !startInp || !endInp) return;
+    ensureFormSubmitSync();
 
     var host = document.getElementById("wadai_dual_range_cal_host");
     var panel;
