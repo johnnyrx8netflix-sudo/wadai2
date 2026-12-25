@@ -1973,6 +1973,7 @@ form textarea.is-filled {
 
 
 
+
 <!-- WADAI_DEPT_UNIFIED -->
 <script>
 (function () {
@@ -1991,23 +1992,24 @@ form textarea.is-filled {
     var form = document.getElementById("deptEditorForm");
     if (!form) return;
 
+    var sub = form.querySelector('button[type="submit"]');
+    var footer = sub ? (sub.closest(".modal-footer, .actions, .form-actions, .btn-row") || sub.parentElement) : null;
+
+    var wrap = form.querySelector("#wadai_dept_extra_row");
     var rInp = form.querySelector("#dept_billing_rate");
     var tInp = form.querySelector("#dept_payment_terms");
 
-    if (!rInp || !tInp) {
-      var wrap = document.createElement("div");
-      wrap.style.display = "grid";
-      wrap.style.gridTemplateColumns = "1fr 1fr";
-      wrap.style.gap = "12px";
-      wrap.style.margin = "0 0 14px 0";
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "wadai_dept_extra_row";
+      wrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;padding:12px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafc;";
 
       var rBox = document.createElement("div");
-      rBox.style.display = "flex";
-      rBox.style.flexDirection = "column";
-      rBox.style.gap = "6px";
+      rBox.style.cssText = "display:flex;flex-direction:column;gap:6px;";
       var rLbl = document.createElement("label");
       rLbl.htmlFor = "dept_billing_rate";
-      rLbl.textContent = "\u8acb\u6c42\u5358\u4fa1 (\u5186/h):";
+      rLbl.textContent = "\u8acb\u6c42\u5358\u4fa1 (\u5186/h)";
+      rLbl.style.cssText = "font-size:13px;font-weight:600;";
       rInp = document.createElement("input");
       rInp.type = "number";
       rInp.step = "0.01";
@@ -2015,26 +2017,33 @@ form textarea.is-filled {
       rInp.id = "dept_billing_rate";
       rInp.name = "billing_rate";
       rInp.placeholder = "\u4f8b: 1800";
+      rInp.style.cssText = "height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;";
       rBox.append(rLbl, rInp);
 
       var tBox = document.createElement("div");
-      tBox.style.display = "flex";
-      tBox.style.flexDirection = "column";
-      tBox.style.gap = "6px";
+      tBox.style.cssText = "display:flex;flex-direction:column;gap:6px;";
       var tLbl = document.createElement("label");
       tLbl.htmlFor = "dept_payment_terms";
-      tLbl.textContent = "\u7cbe\u7b97\u30fb\u652f\u6255\u3044\u6761\u4ef6:";
+      tLbl.textContent = "\u7cbe\u7b97\u30fb\u652f\u6255\u3044\u6761\u4ef6";
+      tLbl.style.cssText = "font-size:13px;font-weight:600;";
       tInp = document.createElement("input");
       tInp.type = "text";
       tInp.id = "dept_payment_terms";
       tInp.name = "payment_terms";
       tInp.placeholder = "\u4f8b: 15\u5206\u5358\u4f4d";
+      tInp.style.cssText = "height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;";
       tBox.append(tLbl, tInp);
 
       wrap.append(rBox, tBox);
-      var sub = form.querySelector('button[type="submit"]');
-      if (sub && sub.parentElement) sub.parentElement.insertBefore(wrap, sub);
-      else form.appendChild(wrap);
+    }
+
+    // ?????????????????????????????????
+    if (footer && footer.parentElement) {
+      if (wrap.nextElementSibling !== footer) {
+        footer.parentElement.insertBefore(wrap, footer);
+      }
+    } else if (wrap.parentElement !== form) {
+      form.appendChild(wrap);
     }
 
     var id = deptIdOf(form);
@@ -2070,6 +2079,9 @@ form textarea.is-filled {
         init.body.set("payment_terms", (form.querySelector("#dept_payment_terms") || {}).value || "");
       }
       return origFetch.apply(this, arguments).then(function (res) {
+        if (url.indexOf("/departments") !== -1 && init && String(init.method || "GET").toUpperCase() === "POST") {
+          window.__wadaiLastDeptSaveStatus = res.status;
+        }
         if (url.indexOf("departments.json") !== -1) {
           res.clone().json().then(function (data) {
             var rows = Array.isArray(data) ? data : (data && data.departments) || [];
