@@ -2351,7 +2351,7 @@ form textarea.is-filled {
     var iStart = document.createElement("input");
     iStart.type = "text";
     iStart.placeholder = "yyyy/mm/dd";
-    iStart.value = fmtSlash(sObj);
+    iStart.value = fmtSlash(sObj) || (startInp.value || "");
     iStart.onchange = function () {
       var parsed = parseDate(iStart.value);
       if (parsed) {
@@ -2462,6 +2462,7 @@ form textarea.is-filled {
           var formatted = fmtJp(state.viewY, state.viewM, dayNum);
           var target = state.mode === "start" ? startInp : endInp;
           target.value = formatted;
+          target.setAttribute("value", formatted);
           target.dispatchEvent(new Event("input", { bubbles: true }));
           target.dispatchEvent(new Event("change", { bubbles: true }));
           if (state.mode === "start") state.mode = "end";
@@ -2499,11 +2500,31 @@ form textarea.is-filled {
     panel.appendChild(actions);
   }
 
+
+  function bindSourceInputs() {
+    [START_ID, END_ID].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el.dataset.wadaiCalBound === "1") return;
+      el.dataset.wadaiCalBound = "1";
+      var handler = function () {
+        state.lastSig = "";
+        syncView(
+          document.getElementById(START_ID) || el,
+          document.getElementById(END_ID) || el
+        );
+        mountDualCalendar();
+      };
+      el.addEventListener("input", handler);
+      el.addEventListener("change", handler);
+    });
+  }
+
   function mountDualCalendar() {
     var form = document.getElementById("deptEditorForm");
     var startInp = document.getElementById(START_ID);
     var endInp = document.getElementById(END_ID);
     if (!form || !startInp || !endInp) return;
+    bindSourceInputs();
 
     var host = document.getElementById("wadai_dual_range_cal_host");
     var panel;
@@ -2534,7 +2555,9 @@ form textarea.is-filled {
 
     var active = document.activeElement;
     var typingInside = active && panel.contains(active) && active.tagName === "INPUT";
-    var sig = [startInp.value, endInp.value, state.mode, state.viewY, state.viewM].join("|");
+    var curS = panel.querySelectorAll('.wadai-range-inputs input')[0];
+    var curE = panel.querySelectorAll('.wadai-range-inputs input')[1];
+    var sig = [startInp.value, endInp.value, curS ? curS.value : '', curE ? curE.value : '', state.mode, state.viewY, state.viewM].join("|");
     if (!typingInside && (sig !== state.lastSig || !panel.children.length)) {
       state.lastSig = sig;
       renderPanel(panel, startInp, endInp);
