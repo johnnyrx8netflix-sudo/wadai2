@@ -600,7 +600,18 @@ def client_department_create(request, client_pk):
     )
     _apply_dept_extra_post(dept, request.POST)
     dept.save()
-            # WADAI_SAVE_DEPT_BILLING_RATE
+    # WADAI_SAVE_DEPT_BILLING_RATE
+    _raw_rate = (request.POST.get("billing_rate") or "").replace(",", "").strip()
+    if hasattr(dept, "billing_rate"):
+        if _raw_rate == "":
+            dept.billing_rate = None
+        else:
+            try:
+                from decimal import Decimal
+                dept.billing_rate = Decimal(_raw_rate)
+            except Exception:
+                pass
+        dept.save(update_fields=["billing_rate"])
             _raw_rate = (request.POST.get("billing_rate") or request.POST.get("billing_rate") or "").replace(",", "").strip()
             if hasattr(dept, "billing_rate"):
                 if _raw_rate == "":
@@ -612,40 +623,18 @@ def client_department_create(request, client_pk):
                     except Exception:
                         pass
                 dept.save(update_fields=["billing_rate"])
-    messages.success(request, f"部署「{dept.name}」を追加しました。")
-    return redirect(f"/hub/clients/?edit={client.pk}")
-
-
-@login_required
-@require_POST
-def client_department_update(request, client_pk, dept_pk):
-    client = get_object_or_404(ClientCompany, pk=client_pk)
-    if ClientDepartment is None:
-        messages.error(request, "ClientDepartment モデルが未追加のため、先にモデル追加とマイグレーションを行ってください。")
-        return redirect(f"/hub/clients/?edit={client.pk}")
-
-    dept = get_object_or_404(ClientDepartment, pk=dept_pk, client=client)
-    name = (request.POST.get("name") or "").strip()
-    if not name:
-        messages.error(request, "部署・ライン名を入力してください。")
-        return redirect(f"/hub/clients/?edit={client.pk}")
-
-    dept.name = name
-    dept.job_description = (request.POST.get("job_description") or "").strip()
-    dept.workplace_name = (request.POST.get("workplace_name") or "").strip()
-    dept.workplace_address = (request.POST.get("workplace_address") or "").strip()
-    dept.workplace_phone = (request.POST.get("workplace_phone") or "").strip()
-    dept.client_manager_name = (request.POST.get("client_manager_name") or "").strip()
-    dept.commander_name = (request.POST.get("commander_name") or "").strip()
-    if "conflict_date" in request.POST:
-        dept.conflict_date = (request.POST.get("conflict_date") or "").strip()
-        dept.contract_start_date = _parse_date_or_none(request.POST.get("contract_start_date"))
-    if "contract_end_date" in request.POST:
-        dept.contract_end_date = _parse_date_or_none(request.POST.get("contract_end_date"))
-    _apply_dept_shift_and_breaks(dept, request.POST)
-    _apply_dept_extra_post(dept, request.POST)
-    dept.save()
-            # WADAI_SAVE_DEPT_BILLING_RATE
+                # WADAI_SAVE_DEPT_BILLING_RATE
+                _raw_rate = (request.POST.get("billing_rate") or "").replace(",", "").strip()
+                if hasattr(dept, "billing_rate"):
+                    if _raw_rate == "":
+                        dept.billing_rate = None
+                    else:
+                        try:
+                            from decimal import Decimal
+                            dept.billing_rate = Decimal(_raw_rate)
+                        except Exception:
+                            pass
+                    dept.save(update_fields=["billing_rate"])
             _raw_rate = (request.POST.get("billing_rate") or request.POST.get("billing_rate") or "").replace(",", "").strip()
             if hasattr(dept, "billing_rate"):
                 if _raw_rate == "":
