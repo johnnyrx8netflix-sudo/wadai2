@@ -612,40 +612,6 @@ def client_department_create(request, client_pk):
             except Exception:
                 pass
         dept.save(update_fields=["billing_rate"])
-            _raw_rate = (request.POST.get("billing_rate") or request.POST.get("billing_rate") or "").replace(",", "").strip()
-            if hasattr(dept, "billing_rate"):
-                if _raw_rate == "":
-                    setattr(dept, "billing_rate", None)
-                else:
-                    try:
-                        from decimal import Decimal
-                        setattr(dept, "billing_rate", Decimal(_raw_rate))
-                    except Exception:
-                        pass
-                dept.save(update_fields=["billing_rate"])
-                # WADAI_SAVE_DEPT_BILLING_RATE
-                _raw_rate = (request.POST.get("billing_rate") or "").replace(",", "").strip()
-                if hasattr(dept, "billing_rate"):
-                    if _raw_rate == "":
-                        dept.billing_rate = None
-                    else:
-                        try:
-                            from decimal import Decimal
-                            dept.billing_rate = Decimal(_raw_rate)
-                        except Exception:
-                            pass
-                    dept.save(update_fields=["billing_rate"])
-            _raw_rate = (request.POST.get("billing_rate") or request.POST.get("billing_rate") or "").replace(",", "").strip()
-            if hasattr(dept, "billing_rate"):
-                if _raw_rate == "":
-                    setattr(dept, "billing_rate", None)
-                else:
-                    try:
-                        from decimal import Decimal
-                        setattr(dept, "billing_rate", Decimal(_raw_rate))
-                    except Exception:
-                        pass
-                dept.save(update_fields=["billing_rate"])
 
     b2 = request.POST.get("break_2_start", "")
     b3 = request.POST.get("break_3_start", "")
