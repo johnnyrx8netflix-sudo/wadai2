@@ -2084,13 +2084,18 @@ form textarea.is-filled {
     }
 
     var id = deptIdOf(form);
-    if (id && CACHE[id]) {
-      if (document.activeElement !== rInp) {
-        rInp.value = CACHE[id].billing_rate == null ? "" : String(CACHE[id].billing_rate);
-      }
-      if (document.activeElement !== tInp) {
-        tInp.value = CACHE[id].payment_terms == null ? "" : String(CACHE[id].payment_terms);
-      }
+    var btn = id ? document.querySelector('.edit-dept-btn[data-dept-id="' + String(id).replace(/"/g, '') + '"]') : null;
+    var cachedRate = (id && CACHE[id] && CACHE[id].billing_rate != null) ? String(CACHE[id].billing_rate) : "";
+    var cachedTerms = (id && CACHE[id] && CACHE[id].payment_terms != null) ? String(CACHE[id].payment_terms) : "";
+    var attrRate = btn ? (btn.getAttribute("data-billing-rate") || "") : "";
+    var attrTerms = btn ? (btn.getAttribute("data-payment-terms") || "") : "";
+    var finalRate = cachedRate !== "" ? cachedRate : attrRate;
+    var finalTerms = cachedTerms !== "" ? cachedTerms : attrTerms;
+    if (rInp && document.activeElement !== rInp) {
+      rInp.value = finalRate;
+    }
+    if (tInp && document.activeElement !== tInp) {
+      tInp.value = finalTerms;
     }
   }
 
