@@ -1748,6 +1748,7 @@ form textarea.is-filled {
 </script>
 
 
+
 <!-- WADAI_COMPANY_SIGNED_DATE_TOP -->
 <script>
 (function () {
@@ -1780,7 +1781,8 @@ form textarea.is-filled {
   function cleanupButtonsAndBindInput(row) {
     if (!row) return;
     row.querySelectorAll("button").forEach(function (btn) {
-      if ((btn.textContent || "").indexOf("?????") !== -1 || btn.closest(".flatpickr-wrapper")) {
+      var t = btn.textContent || "";
+      if (t.indexOf("\u30ab\u30ec\u30f3\u30c0\u30fc") !== -1 || t.indexOf("?") !== -1 || btn.closest(".flatpickr-wrapper")) {
         var parent = btn.parentElement;
         btn.remove();
         if (parent && parent !== row && parent.children.length === 0 && !parent.querySelector("input")) {
@@ -1789,13 +1791,16 @@ form textarea.is-filled {
       }
     });
 
+    var lbl = row.querySelector("label");
+    if (lbl) lbl.textContent = "\u5951\u7d04\u7de0\u7d50\u65e5:";
+
     var inp = row.querySelector('[name="contract_signed_date"]');
     if (!inp) return;
 
     if (inp.type === "date") {
       inp.type = "text";
-      inp.placeholder = "? / ? / ????";
     }
+    inp.placeholder = "\u5e74 / \u6708 / \u65e5\u3092\u9078\u629e";
     inp.style.width = "100%";
     inp.style.cursor = "pointer";
 
@@ -1842,7 +1847,7 @@ form textarea.is-filled {
 
       var lbl = document.createElement("label");
       lbl.setAttribute("for", "id_contract_signed_date");
-      lbl.textContent = "?????:";
+      lbl.textContent = "\u5951\u7d04\u7de0\u7d50\u65e5:";
       lbl.style.fontSize = "12.5px";
       lbl.style.fontWeight = "700";
       lbl.style.color = "#334155";
@@ -1852,7 +1857,7 @@ form textarea.is-filled {
       inp.id = "id_contract_signed_date";
       inp.name = "contract_signed_date";
       inp.value = initialVal;
-      inp.placeholder = "? / ? / ????";
+      inp.placeholder = "\u5e74 / \u6708 / \u65e5\u3092\u9078\u629e";
       inp.autocomplete = "off";
 
       row.append(lbl, inp);
