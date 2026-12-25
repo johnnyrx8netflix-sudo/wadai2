@@ -1974,6 +1974,7 @@ form textarea.is-filled {
 
 
 
+
 <!-- WADAI_DEPT_UNIFIED -->
 <script>
 (function () {
@@ -1988,12 +1989,21 @@ form textarea.is-filled {
     return h && h.value ? String(h.value) : "";
   }
 
+  function findContractAnchor(form) {
+    var labels = form.querySelectorAll("label, .form-label, div, span");
+    for (var i = 0; i < labels.length; i++) {
+      var txt = (labels[i].textContent || "").trim();
+      if (txt.indexOf("?????") !== -1 && txt.length < 40) {
+        var box = labels[i].closest(".mb-3, .form-group, .field, .card, .section, tr") || labels[i].parentElement;
+        if (box && form.contains(box)) return box;
+      }
+    }
+    return null;
+  }
+
   function ensureInputs() {
     var form = document.getElementById("deptEditorForm");
     if (!form) return;
-
-    var sub = form.querySelector('button[type="submit"]');
-    var footer = sub ? (sub.closest(".modal-footer, .actions, .form-actions, .btn-row") || sub.parentElement) : null;
 
     var wrap = form.querySelector("#wadai_dept_extra_row");
     var rInp = form.querySelector("#dept_billing_rate");
@@ -2002,10 +2012,10 @@ form textarea.is-filled {
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.id = "wadai_dept_extra_row";
-      wrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;padding:12px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafc;";
+      wrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;padding:12px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafc;width:100%;box-sizing:border-box;";
 
       var rBox = document.createElement("div");
-      rBox.style.cssText = "display:flex;flex-direction:column;gap:6px;";
+      rBox.style.cssText = "display:flex;flex-direction:column;gap:6px;min-width:0;";
       var rLbl = document.createElement("label");
       rLbl.htmlFor = "dept_billing_rate";
       rLbl.textContent = "\u8acb\u6c42\u5358\u4fa1 (\u5186/h)";
@@ -2017,11 +2027,11 @@ form textarea.is-filled {
       rInp.id = "dept_billing_rate";
       rInp.name = "billing_rate";
       rInp.placeholder = "\u4f8b: 1800";
-      rInp.style.cssText = "height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;";
+      rInp.style.cssText = "height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;width:100%;box-sizing:border-box;";
       rBox.append(rLbl, rInp);
 
       var tBox = document.createElement("div");
-      tBox.style.cssText = "display:flex;flex-direction:column;gap:6px;";
+      tBox.style.cssText = "display:flex;flex-direction:column;gap:6px;min-width:0;";
       var tLbl = document.createElement("label");
       tLbl.htmlFor = "dept_payment_terms";
       tLbl.textContent = "\u7cbe\u7b97\u30fb\u652f\u6255\u3044\u6761\u4ef6";
@@ -2031,16 +2041,16 @@ form textarea.is-filled {
       tInp.id = "dept_payment_terms";
       tInp.name = "payment_terms";
       tInp.placeholder = "\u4f8b: 15\u5206\u5358\u4f4d";
-      tInp.style.cssText = "height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;";
+      tInp.style.cssText = "height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;width:100%;box-sizing:border-box;";
       tBox.append(tLbl, tInp);
 
       wrap.append(rBox, tBox);
     }
 
-    // ?????????????????????????????????
-    if (footer && footer.parentElement) {
-      if (wrap.nextElementSibling !== footer) {
-        footer.parentElement.insertBefore(wrap, footer);
+    var anchor = findContractAnchor(form);
+    if (anchor && anchor.parentElement) {
+      if (anchor.nextElementSibling !== wrap) {
+        anchor.parentElement.insertBefore(wrap, anchor.nextSibling);
       }
     } else if (wrap.parentElement !== form) {
       form.appendChild(wrap);
