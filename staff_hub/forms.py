@@ -99,6 +99,7 @@ class ClientCompanyForm(forms.ModelForm):
             "complaint_agency_tel",
         ]
         widgets = {
+            "contract_signed_date": _date_widget(),
             "name": forms.TextInput(attrs={"placeholder": "例：株式会社レイズ・CWP"}),
             "postal_code": forms.TextInput(attrs={"id": "id_postal_code", "placeholder": "例：4313121"}),
             "address": forms.TextInput(attrs={"id": "id_address", "placeholder": "例：静岡県浜松市中央区..."}),

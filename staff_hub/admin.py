@@ -14,7 +14,7 @@ from .models import (
 
 @admin.register(ClientCompany)
 class ClientCompanyAdmin(admin.ModelAdmin):
-    list_display = ("name", "phone")
+    list_display = ("name", "contract_signed_date", "phone")
     search_fields = ("name", "address", "workplace_name")
 
 

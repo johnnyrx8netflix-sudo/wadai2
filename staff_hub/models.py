@@ -20,6 +20,7 @@ class ClientCompany(models.Model):
     postal_code = models.CharField("郵便番号", max_length=10, blank=True, default="")
     address = models.CharField("派遣先事業所 所在地", max_length=255, blank=True, default="")
     phone = models.CharField("派遣先事業所 電話", max_length=50, blank=True, default="")
+    contract_signed_date = models.DateField("?????", null=True, blank=True)
 
     # 会社共通：就業日・シフト・休憩（6. シフト・休憩 モーダル用）
     work_days = models.CharField("就業曜日", max_length=100, blank=True, default="月,火,水,木,金")
