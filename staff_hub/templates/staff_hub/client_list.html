@@ -2362,6 +2362,7 @@ form textarea.is-filled {
         state.viewM = parsed.m;
       }
       renderPanel(panel, startInp, endInp);
+      relocateContractInputsToCalendar(panel, startInp, endInp);
     };
     fStart.append(lStart, iStart);
 
@@ -2498,6 +2499,7 @@ form textarea.is-filled {
     };
     actions.append(clearBtn, syncBtn);
     panel.appendChild(actions);
+    relocateContractInputsToCalendar(panel, startInp, endInp);
   }
 
 
@@ -2517,6 +2519,45 @@ form textarea.is-filled {
       el.addEventListener("input", handler);
       el.addEventListener("change", handler);
     });
+  }
+
+
+  function relocateContractInputsToCalendar(panel, startInp, endInp) {
+    var inputsRow = panel.querySelector(".wadai-range-inputs");
+    if (!inputsRow || !startInp || !endInp) return;
+
+    var fields = inputsRow.querySelectorAll(".wadai-range-field");
+    var fStart = fields[0];
+    var fEnd = fields[1];
+    if (!fStart || !fEnd) return;
+
+    var sWrap = startInp.closest(".form-group, .field, .col, [data-field]") || startInp.parentElement;
+    var eWrap = endInp.closest(".form-group, .field, .col, [data-field]") || endInp.parentElement;
+
+    if (sWrap && sWrap.dataset) sWrap.dataset.wadaiOrigParent = sWrap.dataset.wadaiOrigParent || "";
+    if (startInp.parentElement !== fStart) {
+      var oldS = fStart.querySelector("input");
+      if (oldS && oldS !== startInp) oldS.remove();
+      fStart.appendChild(startInp);
+    }
+    if (endInp.parentElement !== fEnd) {
+      var oldE = fEnd.querySelector("input");
+      if (oldE && oldE !== endInp) oldE.remove();
+      fEnd.appendChild(endInp);
+    }
+
+    // ??????????????????????????
+    [sWrap, eWrap].forEach(function (w) {
+      if (!w || w === fStart || w === fEnd || w.contains(panel)) return;
+      if (!w.querySelector("input, select, textarea")) {
+        w.style.display = "none";
+      }
+    });
+
+    startInp.style.width = "100%";
+    endInp.style.width = "100%";
+    startInp.style.background = "#f8fafc";
+    endInp.style.background = "#f8fafc";
   }
 
   function mountDualCalendar() {
