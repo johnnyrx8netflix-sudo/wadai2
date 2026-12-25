@@ -2558,78 +2558,32 @@ form textarea.is-filled {
 
   function normalizeDateForSubmit(val) {
     if (!val) return "";
-    var t = String(val).trim();
-    var m = t.match(/^(\d{4})[\u5e74\/-](\d{1,2})[\u6708\/-](\d{1,2})\u65e5?$/);
-    if (!m) return t;
+    var m = String(val).trim().match(/^(\d{4})[\u5e74\/-](\d{1,2})[\u6708\/-](\d{1,2})\u65e5?$/);
+    if (!m) return String(val).trim();
     return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
-  }
-
-  function syncContractFieldsIntoForm(form) {
-    if (!form) return;
-    var pairs = [
-      ["contract_start_date", START_ID],
-      ["contract_end_date", END_ID]
-    ];
-    pairs.forEach(function (pair) {
-      var fieldName = pair[0];
-      var elId = pair[1];
-      var inp = document.getElementById(elId) || form.querySelector('[name="' + fieldName + '"]') || document.querySelector('[name="' + fieldName + '"]');
-      if (!inp) return;
-
-      var normVal = normalizeDateForSubmit(inp.value);
-      inp.disabled = false;
-      inp.name = fieldName;
-
-      form.querySelectorAll('input[type="hidden"][name="dept_' + fieldName + '"], input[type="hidden"][name="' + fieldName + '"]').forEach(function (h) {
-        h.remove();
-      });
-
-      if (normVal && /^\d{4}-\d{2}-\d{2}$/.test(normVal)) {
-        if (inp.type === "date") {
-          inp.value = normVal;
-        }
-      }
-
-      if (!form.contains(inp)) {
-        var hidden = document.createElement("input");
-        hidden.type = "hidden";
-        hidden.name = fieldName;
-        hidden.value = normVal || inp.value || "";
-        form.appendChild(hidden);
-      }
-    });
   }
 
   function ensureFormSubmitSync() {
     var form = document.getElementById("deptEditorForm");
-    if (form && form.dataset.wadaiSubmitBound !== "1") {
-      form.dataset.wadaiSubmitBound = "1";
-      form.addEventListener("submit", function () {
-        syncContractFieldsIntoForm(form);
-      }, true);
-    }
+    if (!form || form.dataset.wadaiSubmitBound === "1") return;
+    form.dataset.wadaiSubmitBound = "1";
 
-    if (!window.__wadaiFetchPatched && typeof window.fetch === "function") {
-      window.__wadaiFetchPatched = true;
-      var origFetch = window.fetch.bind(window);
-      window.fetch = function (input, init) {
-        try {
-          var f = document.getElementById("deptEditorForm");
-          if (f && init && init.body instanceof FormData) {
-            syncContractFieldsIntoForm(f);
-            var sEl = document.getElementById(START_ID);
-            var eEl = document.getElementById(END_ID);
-            var sVal = sEl ? normalizeDateForSubmit(sEl.value) : "";
-            var eVal = eEl ? normalizeDateForSubmit(eEl.value) : "";
-            init.body.delete("dept_contract_start_date");
-            init.body.delete("dept_contract_end_date");
-            if (sVal) init.body.set("contract_start_date", sVal);
-            if (eVal) init.body.set("contract_end_date", eVal);
-          }
-        } catch (_) {}
-        return origFetch(input, init);
-      };
-    }
+    form.addEventListener("submit", function () {
+      var pairs = [
+        [START_ID, "contract_start_date"],
+        [END_ID, "contract_end_date"]
+      ];
+      pairs.forEach(function (pair) {
+        var inp = document.getElementById(pair[0]) || form.querySelector('[name="' + pair[1] + '"]');
+        if (!inp) return;
+        inp.disabled = false;
+        inp.name = pair[1];
+        var norm = normalizeDateForSubmit(inp.value);
+        if (norm && /^\d{4}-\d{2}-\d{2}$/.test(norm)) {
+          inp.dataset.wadaiIsoValue = norm;
+        }
+      });
+    }, true);
   }
 
   function mountDualCalendar() {
