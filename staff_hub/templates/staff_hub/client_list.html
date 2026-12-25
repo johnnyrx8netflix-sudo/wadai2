@@ -444,70 +444,14 @@ form textarea.is-filled {
   border-color: #93c5fd !important;
 }
 
-/* WADAI_MODAL_POLISH_V2 */
-.modal-pane.company-slot .slot-items:empty::before,
-.modal-pane.company-slot .slot-items.is-empty::before {
-  content: "該当項目はありません（部署単位の設定を利用してください）。";
-  display: block;
-  padding: 14px 16px;
-  border: 1px dashed #cbd5e1;
-  border-radius: 10px;
-  background: #f8fafc;
-  color: #64748b;
-  font-size: 13px;
-}
-.modal-pane.company-slot .slot-items > p {
-  margin: 0 0 12px;
-}
-#companyShiftPickerCard .shift-preview {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #f1f5f9;
-  color: #334155;
-  font-size: 13px;
-}
-#clientCompanyForm .modal-footer {
-  display: flex !important;
-  gap: 10px !important;
-  justify-content: flex-end;
-  align-items: center;
-  padding-top: 14px;
-}
 
-/* WADAI_FILLED_BLUE_V4 */
-.field-group input.is-filled,
-.field-group select.is-filled,
-.field-group textarea.is-filled,
-.time-input.is-filled,
-#deptEditorForm input.is-filled,
-#deptEditorForm select.is-filled,
-#deptEditorForm textarea.is-filled,
-#clientCompanyForm input.is-filled,
-#clientCompanyForm select.is-filled,
-#clientCompanyForm textarea.is-filled {
-  background-color: #dbeafe !important;
-  background: #dbeafe !important;
-  border-color: #60a5fa !important;
+/* WADAI_SIMPLE_FILLED */
+form :is(input, select, textarea).is-filled:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]) {
+  background: #eff6ff !important;
+  border-color: #93c5fd !important;
 }
-#clientCompanyForm .modal-footer,
-#deptEditorForm .modal-footer,
-.modal-footer {
-  display: flex !important;
-  gap: 12px !important;
-  justify-content: flex-end !important;
-  align-items: center !important;
-}
+.modal-footer { display: flex; gap: 12px; justify-content: flex-end; }
 
-/* WADAI_FILLED_BLUE_V5 */
-form :is(input, select, textarea).is-filled:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]),
-#deptEditorForm :is(input, select, textarea).is-filled,
-#clientCompanyForm :is(input, select, textarea).is-filled,
-#clientCompanyForm .company-slot :is(input, select, textarea).is-filled {
-  background-color: #dbeafe !important;
-  background: #dbeafe !important;
-  border-color: #60a5fa !important;
-}
 </style>
 
 <div class="page-header">
@@ -1726,118 +1670,20 @@ form :is(input, select, textarea).is-filled:not([type="checkbox"]):not([type="ra
   setInterval(syncAllFormsFilledHighlight, 400);
 })();
 
-/* WADAI_SLOT_POLISH_JS */
-(function() {
-  function polishCompanyModal() {
-    var form = document.getElementById("clientCompanyForm");
-    if (!form) return;
 
-    // ?????????????????
-    var seenLabels = new Set();
-    form.querySelectorAll(".modal-pane.company-slot .slot-items > p").forEach(function(p) {
-      var lbl = p.querySelector("label");
-      var key = (lbl ? lbl.textContent : "").replace(/\s+/g, " ").trim();
-      if (key && seenLabels.has(key)) {
-        p.remove();
-      } else if (key) {
-        seenLabels.add(key);
-      }
+/* WADAI_SIMPLE_FILLED_JS */
+(function () {
+  const sync = () => {
+    document.querySelectorAll("form input, form select, form textarea").forEach((el) => {
+      if (["hidden", "checkbox", "radio", "button", "submit"].includes((el.type || "").toLowerCase())) return;
+      el.classList.toggle("is-filled", String(el.value || "").trim().length > 0);
     });
-
-    // ???????
-    form.querySelectorAll(".modal-pane.company-slot .slot-items").forEach(function(slot) {
-      var visibleChildren = Array.from(slot.children).filter(function(ch) {
-        return getComputedStyle(ch).display !== "none";
-      });
-      slot.classList.toggle("is-empty", visibleChildren.length === 0);
-    });
-
-    // ???????????????
-    var preview = document.getElementById("companyShiftPreview");
-    if (preview) {
-      var days = Array.from(document.querySelectorAll('#companyWeekdayChips input[type="checkbox"]:checked')).map(function(cb) { return cb.value; });
-      var ws = (document.getElementById("company_work_start") || {}).value || "";
-      var we = (document.getElementById("company_work_end") || {}).value || "";
-      var parts = [];
-      if (days.length) parts.push(days.join("?"));
-      if (ws || we) parts.push((ws || "--:--") + "?" + (we || "--:--"));
-      [1, 2, 3].forEach(function(n) {
-        var bs = (document.getElementById("company_break" + n + "_start") || {}).value || "";
-        var be = (document.getElementById("company_break" + n + "_end") || {}).value || "";
-        if (bs || be) parts.push("??" + n + " " + (bs || "--:--") + "?" + (be || "--:--"));
-      });
-      preview.textContent = parts.length ? parts.join(" / ") : "???";
-    }
-  }
-
-  document.addEventListener("input", function(e) {
-    if (e.target && e.target.closest && e.target.closest("#clientCompanyForm")) {
-      polishCompanyModal();
-    }
-  });
-  document.addEventListener("change", function(e) {
-    if (e.target && e.target.closest && e.target.closest("#clientCompanyForm")) {
-      polishCompanyModal();
-    }
-  });
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function() { setTimeout(polishCompanyModal, 180); });
-  } else {
-    setTimeout(polishCompanyModal, 180);
-  }
+  };
+  document.addEventListener("input", sync, true);
+  document.addEventListener("change", sync, true);
+  document.addEventListener("DOMContentLoaded", () => setTimeout(sync, 100));
+  window.addEventListener("load", () => setTimeout(sync, 200));
 })();
 
-/* WADAI_FILLED_BLUE_JS_V4 */
-(function() {
-  function syncFilled() {
-    var els = document.querySelectorAll("form input, form select, form textarea");
-    els.forEach(function(el) {
-      var t = (el.type || "").toLowerCase();
-      if (t === "hidden" || t === "checkbox" || t === "radio" || t === "button" || t === "submit") return;
-      var raw = (el.value == null ? "" : String(el.value)).trim();
-      var hasVal = raw.length > 0;
-      el.classList.toggle("is-filled", hasVal);
-      if (hasVal) {
-        el.style.setProperty("background", "#dbeafe", "important");
-        el.style.setProperty("background-color", "#dbeafe", "important");
-        el.style.setProperty("border-color", "#60a5fa", "important");
-      } else {
-        el.style.removeProperty("background");
-        el.style.removeProperty("background-color");
-        el.style.removeProperty("border-color");
-      }
-    });
-  }
-
-  function dedupBlocks() {
-    document.querySelectorAll(".modal-pane.company-slot .slot-items").forEach(function(slot) {
-      var seen = new Set();
-      Array.from(slot.children).forEach(function(ch) {
-        var text = (ch.innerText || ch.textContent || "").replace(/\s+/g, " ").trim();
-        if (!text) return;
-        if (seen.has(text)) {
-          ch.remove();
-        } else {
-          seen.add(text);
-        }
-      });
-    });
-  }
-
-  function runAll() {
-    dedupBlocks();
-    syncFilled();
-  }
-
-  ["input", "change", "focusin", "click"].forEach(function(ev) {
-    document.addEventListener(ev, function() { setTimeout(syncFilled, 30); }, true);
-  });
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function() { setTimeout(runAll, 220); });
-  } else {
-    setTimeout(runAll, 220);
-  }
-  setInterval(syncFilled, 400);
-})();
 </script>
 {% endblock %}
