@@ -2162,20 +2162,8 @@ form textarea.is-filled {
   width: 100%;
   margin: 10px 0 14px;
 }
-.wadai-range-triggers {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-items: stretch;
-}
-.wadai-range-triggers .wadai-range-tab {
-  width: 100%;
-  min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-}
+
+
 .wadai-range-cal {
   margin-top: 10px;
   padding: 16px;
@@ -2320,7 +2308,7 @@ form textarea.is-filled {
 (function () {
   var START_ID = "dept_contract_start_date";
   var END_ID = "dept_contract_end_date";
-  var state = { mode: "start", viewY: 2027, viewM: 1, open: false };
+  var state = { mode: "start", viewY: 2027, viewM: 1, open: true };
 
   function parseDate(val) {
     if (!val) return null;
@@ -2503,7 +2491,7 @@ form textarea.is-filled {
     closeBtn.type = "button";
     closeBtn.className = "wadai-range-btn-close";
     closeBtn.textContent = "閉じる";
-    closeBtn.onclick = function () { state.open = false; renderPanel(panel, startInp, endInp); };
+    closeBtn.onclick = function () { syncView(startInp, endInp); renderPanel(panel, startInp, endInp); };
     actions.append(clearBtn, closeBtn);
     panel.appendChild(actions);
   }
@@ -2519,42 +2507,8 @@ form textarea.is-filled {
       host = document.createElement("div");
       host.id = "wadai_dual_range_cal_host";
 
-      var triggers = document.createElement("div");
-      triggers.className = "wadai-range-triggers";
-
-      var btnStart = document.createElement("button");
-      btnStart.type = "button";
-      btnStart.className = "wadai-range-tab is-active";
-      btnStart.textContent = "開始日カレンダー";
-
-      var btnEnd = document.createElement("button");
-      btnEnd.type = "button";
-      btnEnd.className = "wadai-range-tab";
-      btnEnd.textContent = "終了日カレンダー";
-
-      var panel = document.createElement("div");
-      panel.className = "wadai-range-cal";
-      panel.style.display = "none";
-
-      btnStart.onclick = function () {
-        state.mode = "start";
-        state.open = true;
-        btnStart.classList.add("is-active");
-        btnEnd.classList.remove("is-active");
-        syncView(startInp, endInp);
-        renderPanel(panel, startInp, endInp);
-      };
-      btnEnd.onclick = function () {
-        state.mode = "end";
-        state.open = true;
-        btnEnd.classList.add("is-active");
-        btnStart.classList.remove("is-active");
-        syncView(startInp, endInp);
-        renderPanel(panel, startInp, endInp);
-      };
-
-      triggers.append(btnStart, btnEnd);
-      host.append(triggers, panel);
+      host.append(panel);
+      renderPanel(panel, startInp, endInp);
     }
 
     var extra = document.getElementById("wadai_dept_extra_row");
