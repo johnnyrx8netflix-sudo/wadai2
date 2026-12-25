@@ -654,7 +654,8 @@ form textarea.is-filled {
               data-shift-3-break-bands="{{ dept.shift_3_break_bands|default:''|escape }}"
               data-break-noon="{{ dept.break_noon|default:''|escape }}"
               data-break-evening="{{ dept.break_evening|default:''|escape }}"
-             data-billing-rate="{{ dept.billing_rate|default:'' }} data-payment-terms="{{ dept.payment_terms|default:'' }}">フォームで編集 →</button>
+             data-billing-rate="{{ dept.billing_rate|default:'' }}"
+              data-payment-terms="{{ dept.payment_terms|default:'' }}">フォームで編集 →</button>
           </div>
           {% empty %}
           <div style="padding:16px;border:1px dashed #cbd5e1;border-radius:10px;color:#64748b;">
