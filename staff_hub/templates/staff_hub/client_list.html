@@ -2049,6 +2049,47 @@ form textarea.is-filled {
 })();
 </script>
 
+
+<!-- WADAI_DEPT_RATE_SYNC -->
+<script>
+(function () {
+  window.__wadaiDeptRates = window.__wadaiDeptRates || {};
+  var origFetch = window.fetch;
+  if (origFetch && !origFetch._wadaiDeptPatched) {
+    window.fetch = function (input, init) {
+      var url = typeof input === "string" ? input : (input && input.url) || "";
+      if (url.indexOf("/departments") !== -1 && init && init.body instanceof FormData) {
+        var form = document.getElementById("deptEditorForm");
+        var rateInp = form && form.querySelector("#dept_billing_rate");
+        if (rateInp && !init.body.has("billing_rate")) {
+          init.body.set("billing_rate", rateInp.value || "");
+        }
+      }
+      return origFetch.apply(this, arguments).then(function (res) {
+        if (url.indexOf("departments.json") !== -1) {
+          res.clone().json().then(function (data) {
+            var list = Array.isArray(data) ? data : (data.departments || data.items || []);
+            list.forEach(function (d) {
+              if (d && d.id != null && "billing_rate" in d) {
+                window.__wadaiDeptRates[String(d.id)] = d.billing_rate == null ? "" : String(d.billing_rate);
+              }
+            });
+            var form = document.getElementById("deptEditorForm");
+            var rateInp = form && form.querySelector("#dept_billing_rate");
+            var curId = (form && (form.dataset.deptId || (form.querySelector('[name="dept_id"], [name="department_id"]') || {}).value)) || "";
+            if (rateInp && curId && window.__wadaiDeptRates[String(curId)] !== undefined) {
+              rateInp.value = window.__wadaiDeptRates[String(curId)];
+            }
+          }).catch(function () {});
+        }
+        return res;
+      });
+    };
+    window.fetch._wadaiDeptPatched = true;
+  }
+})();
+</script>
+
 {% endblock %}
 
 
