@@ -2339,6 +2339,7 @@ form textarea.is-filled {
     var sKey = toKey(sObj);
     var eKey = toKey(eObj);
 
+    stashContractInputs(startInp, endInp);
     panel.innerHTML = "";
 
     var inputsRow = document.createElement("div");
@@ -2521,6 +2522,51 @@ form textarea.is-filled {
     });
   }
 
+  function ensureStash() {
+    var stash = document.getElementById("wadai_cal_input_stash");
+    if (!stash) {
+      stash = document.createElement("div");
+      stash.id = "wadai_cal_input_stash";
+      stash.style.display = "none";
+      document.body.appendChild(stash);
+    }
+    return stash;
+  }
+
+  function stashContractInputs(startInp, endInp) {
+    var stash = ensureStash();
+    [startInp, endInp].forEach(function (inp) {
+      if (inp && inp.parentElement && inp.parentElement !== stash) {
+        stash.appendChild(inp);
+      }
+    });
+  }
+
+  function hideDuplicateWrappers(panel, startInp, endInp) {
+    var form = document.getElementById("deptEditorForm");
+    [startInp, endInp].forEach(function (inp) {
+      if (!inp) return;
+      var stash = document.getElementById("wadai_cal_input_stash");
+      var origParent = inp.dataset.wadaiOrigParentId ? document.getElementById(inp.dataset.wadaiOrigParentId) : null;
+      var candidates = [];
+      if (origParent) candidates.push(origParent);
+      if (form) {
+        form.querySelectorAll("div, label, .form-group, .field, .col").forEach(function (el) {
+          if (el.contains(panel) || panel.contains(el)) return;
+          var t = (el.textContent || "").trim();
+          if ((t.indexOf("\u500b\u5225\u5951\u7d04\u671f\u9593") !== -1) && !el.querySelector("input, select, textarea")) {
+            candidates.push(el);
+          }
+        });
+      }
+      candidates.forEach(function (el) {
+        if (el && el !== stash && !el.contains(panel)) {
+          el.style.setProperty("display", "none", "important");
+        }
+      });
+    });
+  }
+
   function relocateContractInputsToCalendar(panel, startInp, endInp) {
     var inputsRow = panel.querySelector(".wadai-range-inputs");
     if (!inputsRow || !startInp || !endInp) return;
@@ -2530,16 +2576,14 @@ form textarea.is-filled {
     var fEnd = fields[1];
     if (!fStart || !fEnd) return;
 
-    var sWrap = startInp.closest(".form-group, .field, .col, [data-field], div");
-    var eWrap = endInp.closest(".form-group, .field, .col, [data-field], div");
-
-    function moveInto(slot, inp, placeholder) {
+    function place(slot, inp) {
+      slot.querySelectorAll("input").forEach(function (el) {
+        if (el !== inp) el.remove();
+      });
       if (inp.parentElement !== slot) {
-        var oldInp = slot.querySelector("input");
-        if (oldInp && oldInp !== inp) oldInp.remove();
         slot.appendChild(inp);
       }
-      inp.placeholder = placeholder;
+      inp.style.setProperty("display", "block", "important");
       inp.style.width = "100%";
       inp.style.padding = "9px 12px";
       inp.style.border = "1px solid #cbd5e1";
@@ -2549,19 +2593,9 @@ form textarea.is-filled {
       inp.style.background = "#ffffff";
     }
 
-    moveInto(fStart, startInp, "yyyy/mm/dd");
-    moveInto(fEnd, endInp, "yyyy/mm/dd");
-
-    [sWrap, eWrap].forEach(function (w) {
-      if (!w || w === fStart || w === fEnd || w.contains(panel) || panel.contains(w)) return;
-      var hasOther = false;
-      w.querySelectorAll("input, select, textarea").forEach(function (el) {
-        if (el !== startInp && el !== endInp) hasOther = true;
-      });
-      if (!hasOther) {
-        w.style.display = "none";
-      }
-    });
+    place(fStart, startInp);
+    place(fEnd, endInp);
+    hideDuplicateWrappers(panel, startInp, endInp);
   }
 
 
