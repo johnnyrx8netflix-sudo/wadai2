@@ -2160,12 +2160,21 @@ form textarea.is-filled {
 #wadai_dual_range_cal_host {
   grid-column: 1 / -1;
   width: 100%;
-  margin: 12px 0 14px;
+  margin: 10px 0 14px;
 }
 .wadai-range-triggers {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+.wadai-range-triggers .wadai-range-tab {
+  width: 100%;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
 }
 .wadai-range-cal {
   margin-top: 10px;
@@ -2516,12 +2525,12 @@ form textarea.is-filled {
       var btnStart = document.createElement("button");
       btnStart.type = "button";
       btnStart.className = "wadai-range-tab is-active";
-      btnStart.textContent = "個別契約期間（開始日）カレンダー";
+      btnStart.textContent = "開始日カレンダー";
 
       var btnEnd = document.createElement("button");
       btnEnd.type = "button";
       btnEnd.className = "wadai-range-tab";
-      btnEnd.textContent = "個別契約期間（終了日）カレンダー";
+      btnEnd.textContent = "終了日カレンダー";
 
       var panel = document.createElement("div");
       panel.className = "wadai-range-cal";
