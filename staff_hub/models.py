@@ -153,6 +153,8 @@ class ClientDepartment(models.Model):
 
     billing_rate = models.DecimalField("????", max_digits=10, decimal_places=2, null=True, blank=True)
 
+    payment_terms = models.CharField("????????", max_length=255, blank=True, default="")
+
 
 class Employee(models.Model):
     STATUS_CHOICES = [

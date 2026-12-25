@@ -600,9 +600,9 @@ def client_department_create(request, client_pk):
     )
     _apply_dept_extra_post(dept, request.POST)
     dept.save()
-    # WADAI_SAVE_DEPT_BILLING_RATE
-    _raw_rate = (request.POST.get("billing_rate") or "").replace(",", "").strip()
+    # WADAI_SAVE_DEPT_BILLING_AND_TERMS
     if hasattr(dept, "billing_rate"):
+        _raw_rate = (request.POST.get("billing_rate") or "").replace(",", "").strip()
         if _raw_rate == "":
             dept.billing_rate = None
         else:
@@ -611,10 +611,13 @@ def client_department_create(request, client_pk):
                 dept.billing_rate = Decimal(_raw_rate)
             except Exception:
                 pass
-        dept.save(update_fields=["billing_rate"])
-
-    b2 = request.POST.get("break_2_start", "")
-    b3 = request.POST.get("break_3_start", "")
+    if hasattr(dept, "payment_terms"):
+        _raw_terms = request.POST.get("payment_terms")
+        if _raw_terms is not None:
+            dept.payment_terms = _raw_terms.strip()
+    _upd = [f for f in ("billing_rate", "payment_terms") if hasattr(dept, f)]
+    if _upd:
+        dept.save(update_fields=_upd)
     messages.success(request, f"部署「{dept.name}」を更新しました。（bands={dept.shift_1_break_bands} / p2={b2} / p3={b3}）")
     return redirect(f"/hub/clients/?edit={client.pk}")
 
@@ -647,9 +650,9 @@ def client_department_update(request, client_pk, dept_pk):
     _apply_dept_shift_and_breaks(dept, request.POST)
     _apply_dept_extra_post(dept, request.POST)
     dept.save()
-    # WADAI_SAVE_DEPT_BILLING_RATE
-    _raw_rate = (request.POST.get("billing_rate") or "").replace(",", "").strip()
+    # WADAI_SAVE_DEPT_BILLING_AND_TERMS
     if hasattr(dept, "billing_rate"):
+        _raw_rate = (request.POST.get("billing_rate") or "").replace(",", "").strip()
         if _raw_rate == "":
             dept.billing_rate = None
         else:
@@ -658,10 +661,13 @@ def client_department_update(request, client_pk, dept_pk):
                 dept.billing_rate = Decimal(_raw_rate)
             except Exception:
                 pass
-        dept.save(update_fields=["billing_rate"])
-
-    b2 = request.POST.get("break_2_start", "")
-    b3 = request.POST.get("break_3_start", "")
+    if hasattr(dept, "payment_terms"):
+        _raw_terms = request.POST.get("payment_terms")
+        if _raw_terms is not None:
+            dept.payment_terms = _raw_terms.strip()
+    _upd = [f for f in ("billing_rate", "payment_terms") if hasattr(dept, f)]
+    if _upd:
+        dept.save(update_fields=_upd)
     messages.success(request, f"部署「{dept.name}」を更新しました。（bands={dept.shift_1_break_bands} / p2={b2} / p3={b3}）")
     return redirect(f"/hub/clients/?edit={client.pk}")
 
@@ -678,7 +684,8 @@ def client_departments_json(request, client_pk):
         "shift_1_time",
         "shift_2_time",
         "shift_3_time",
-        "billing_rate"
+        "billing_rate",
+        "payment_terms"
     )
     return JsonResponse({"departments": list(depts)})
 
