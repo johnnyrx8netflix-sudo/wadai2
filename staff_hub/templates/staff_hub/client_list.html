@@ -2080,8 +2080,12 @@ form textarea.is-filled {
 
     var id = deptIdOf(form);
     if (id && CACHE[id]) {
-      if (document.activeElement !== rInp && CACHE[id].billing_rate != null) rInp.value = String(CACHE[id].billing_rate);
-      if (document.activeElement !== tInp && CACHE[id].payment_terms != null) tInp.value = String(CACHE[id].payment_terms);
+      if (document.activeElement !== rInp) {
+        rInp.value = CACHE[id].billing_rate == null ? "" : String(CACHE[id].billing_rate);
+      }
+      if (document.activeElement !== tInp) {
+        tInp.value = CACHE[id].payment_terms == null ? "" : String(CACHE[id].payment_terms);
+      }
     }
   }
 
@@ -2091,13 +2095,14 @@ form textarea.is-filled {
     var r = document.getElementById("dept_billing_rate");
     var t = document.getElementById("dept_payment_terms");
     form.querySelectorAll('input[type="hidden"][name="billing_rate"],input[type="hidden"][name="payment_terms"]').forEach(function (e) { e.remove(); });
-    [["billing_rate", r ? r.value : ""], ["payment_terms", t ? t.value : ""]].forEach(function (p) {
-      var h = document.createElement("input");
-      h.type = "hidden";
-      h.name = p[0];
-      h.value = p[1];
-      form.appendChild(h);
-    });
+    var curId = deptIdOf(form);
+    if (curId) {
+      CACHE[curId] = Object.assign({}, CACHE[curId] || {}, {
+        id: curId,
+        billing_rate: r ? r.value : "",
+        payment_terms: t ? t.value : ""
+      });
+    }
   }, true);
 
   var origFetch = window.fetch;
@@ -2116,6 +2121,14 @@ form textarea.is-filled {
             var rows = Array.isArray(data) ? data : (data && data.departments) || [];
             rows.forEach(function (d) { if (d && d.id != null) CACHE[String(d.id)] = d; });
             requestAnimationFrame(ensureInputs);
+          }).catch(function () {});
+        } else if (url.indexOf("/departments") !== -1 && init && String(init.method || "GET").toUpperCase() !== "GET") {
+          res.clone().json().then(function (data) {
+            var d = (data && data.department) ? data.department : data;
+            if (d && d.id != null) {
+              CACHE[String(d.id)] = Object.assign({}, CACHE[String(d.id)] || {}, d);
+              requestAnimationFrame(ensureInputs);
+            }
           }).catch(function () {});
         }
         return res;
