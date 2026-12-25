@@ -2376,3 +2376,65 @@ form textarea.is-filled {
   }, true);
 })();
 </script>
+
+<!-- WADAI_CONTRACT_DATE_PICKER_ATTACH_V1 -->
+<script>
+(function () {
+  var IDS = ["dept_contract_start_date", "dept_contract_end_date", "dept_conflict_date"];
+
+  function attachAll() {
+    IDS.forEach(function (id) {
+      var inp = document.getElementById(id);
+      if (!inp || inp.dataset.wadaiCalAttached === "1") return;
+      inp.dataset.wadaiCalAttached = "1";
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "?????";
+      btn.style.cssText = "margin-top:6px;padding:6px 10px;border:1px solid #93c5fd;border-radius:8px;background:#eff6ff;color:#1d4ed8;font-size:12px;cursor:pointer;";
+
+      var picker = document.createElement("input");
+      picker.type = "date";
+      picker.style.cssText = "display:none;margin-top:6px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;";
+
+      function parseToIso(val) {
+        if (!val) return "";
+        var m = String(val).match(/(\d{4})[?\/-](\d{1,2})[?\/-](\d{1,2})/);
+        if (!m) return "";
+        return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+      }
+
+      function formatJp(iso) {
+        if (!iso) return "";
+        var p = iso.split("-");
+        if (p.length !== 3) return iso;
+        return p[0] + "?" + p[1] + "?" + p[2] + "?";
+      }
+
+      btn.addEventListener("click", function () {
+        var iso = parseToIso(inp.value);
+        if (iso) picker.value = iso;
+        picker.style.display = picker.style.display === "none" ? "inline-block" : "none";
+        if (picker.style.display !== "none" && typeof picker.showPicker === "function") {
+          try { picker.showPicker(); } catch (e) {}
+        }
+      });
+
+      picker.addEventListener("change", function () {
+        if (!picker.value) return;
+        inp.value = formatJp(picker.value);
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+        picker.style.display = "none";
+      });
+
+      inp.insertAdjacentElement("afterend", btn);
+      btn.insertAdjacentElement("afterend", picker);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", attachAll);
+  document.addEventListener("click", function () { setTimeout(attachAll, 80); }, true);
+  setTimeout(attachAll, 200);
+})();
+</script>
