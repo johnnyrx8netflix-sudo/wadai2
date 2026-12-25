@@ -618,7 +618,7 @@ def client_department_create(request, client_pk):
     _upd = [f for f in ("billing_rate", "payment_terms") if hasattr(dept, f)]
     if _upd:
         dept.save(update_fields=_upd)
-    messages.success(request, f"部署「{dept.name}」を更新しました。（bands={dept.shift_1_break_bands} / p2={b2} / p3={b3}）")
+    messages.success(request, f"部署「{dept.name}」を更新しました。（bands={dept.shift_1_break_bands} / p2={locals().get('b2', '')} / p3={locals().get('b3', '')}）")
     return redirect(f"/hub/clients/?edit={client.pk}")
 
 
@@ -668,7 +668,7 @@ def client_department_update(request, client_pk, dept_pk):
     _upd = [f for f in ("billing_rate", "payment_terms") if hasattr(dept, f)]
     if _upd:
         dept.save(update_fields=_upd)
-    messages.success(request, f"部署「{dept.name}」を更新しました。（bands={dept.shift_1_break_bands} / p2={b2} / p3={b3}）")
+    messages.success(request, f"部署「{dept.name}」を更新しました。（bands={dept.shift_1_break_bands} / p2={locals().get('b2', '')} / p3={locals().get('b3', '')}）")
     return redirect(f"/hub/clients/?edit={client.pk}")
 
 
