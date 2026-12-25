@@ -1972,239 +1972,121 @@ form textarea.is-filled {
 
 
 
-<!-- WADAI_DEPT_EXTRA_FIELDS -->
+
+<!-- WADAI_DEPT_UNIFIED -->
 <script>
 (function () {
-  window.__wadaiDeptMeta = window.__wadaiDeptMeta || {};
+  var CACHE = {};
 
-  function getCurrentDeptId(form) {
+  function deptIdOf(form) {
     if (!form) return "";
     if (form.dataset.deptId) return String(form.dataset.deptId);
-    var action = form.getAttribute("action") || "";
-    var m = action.match(/\/departments\/(\d+)\/update\//);
+    var m = (form.getAttribute("action") || "").match(/\/departments\/(\d+)\/update\//);
     if (m) return m[1];
-    var hid = form.querySelector('[name="dept_id"], [name="department_id"]');
-    return hid && hid.value ? String(hid.value) : "";
+    var h = form.querySelector('[name="dept_id"], [name="department_id"]');
+    return h && h.value ? String(h.value) : "";
   }
 
-  function ensureFields() {
+  function ensureInputs() {
     var form = document.getElementById("deptEditorForm");
     if (!form) return;
 
-    var rateWrap = form.querySelector('[data-wadai-dept-rate="1"]');
-    var termsWrap = form.querySelector('[data-wadai-dept-terms="1"]');
+    var rInp = form.querySelector("#dept_billing_rate");
+    var tInp = form.querySelector("#dept_payment_terms");
 
-    if (!rateWrap) {
-      rateWrap = document.createElement("div");
-      rateWrap.className = "field-group";
-      rateWrap.setAttribute("data-wadai-dept-rate", "1");
-      rateWrap.style.display = "flex";
-      rateWrap.style.flexDirection = "column";
-      rateWrap.style.gap = "6px";
-      rateWrap.style.margin = "0 0 14px 0";
+    if (!rInp || !tInp) {
+      var wrap = document.createElement("div");
+      wrap.style.display = "grid";
+      wrap.style.gridTemplateColumns = "1fr 1fr";
+      wrap.style.gap = "12px";
+      wrap.style.margin = "0 0 14px 0";
 
+      var rBox = document.createElement("div");
+      rBox.style.display = "flex";
+      rBox.style.flexDirection = "column";
+      rBox.style.gap = "6px";
       var rLbl = document.createElement("label");
-      rLbl.setAttribute("for", "dept_billing_rate");
+      rLbl.htmlFor = "dept_billing_rate";
       rLbl.textContent = "\u8acb\u6c42\u5358\u4fa1 (\u5186/h):";
-      rLbl.style.fontSize = "12.5px";
-      rLbl.style.fontWeight = "700";
-      rLbl.style.color = "#334155";
-
-      var rInp = document.createElement("input");
+      rInp = document.createElement("input");
       rInp.type = "number";
       rInp.step = "0.01";
       rInp.min = "0";
       rInp.id = "dept_billing_rate";
       rInp.name = "billing_rate";
       rInp.placeholder = "\u4f8b: 1800";
-      rInp.autocomplete = "off";
-      rateWrap.append(rLbl, rInp);
-    }
+      rBox.append(rLbl, rInp);
 
-    if (!termsWrap) {
-      termsWrap = document.createElement("div");
-      termsWrap.className = "field-group";
-      termsWrap.setAttribute("data-wadai-dept-terms", "1");
-      termsWrap.style.display = "flex";
-      termsWrap.style.flexDirection = "column";
-      termsWrap.style.gap = "6px";
-      termsWrap.style.margin = "0 0 14px 0";
-
+      var tBox = document.createElement("div");
+      tBox.style.display = "flex";
+      tBox.style.flexDirection = "column";
+      tBox.style.gap = "6px";
       var tLbl = document.createElement("label");
-      tLbl.setAttribute("for", "dept_payment_terms");
+      tLbl.htmlFor = "dept_payment_terms";
       tLbl.textContent = "\u7cbe\u7b97\u30fb\u652f\u6255\u3044\u6761\u4ef6:";
-      tLbl.style.fontSize = "12.5px";
-      tLbl.style.fontWeight = "700";
-      tLbl.style.color = "#334155";
-
-      var tInp = document.createElement("input");
+      tInp = document.createElement("input");
       tInp.type = "text";
       tInp.id = "dept_payment_terms";
       tInp.name = "payment_terms";
       tInp.placeholder = "\u4f8b: 15\u5206\u5358\u4f4d";
-      tInp.autocomplete = "off";
-      termsWrap.append(tLbl, tInp);
+      tBox.append(tLbl, tInp);
+
+      wrap.append(rBox, tBox);
+      var sub = form.querySelector('button[type="submit"]');
+      if (sub && sub.parentElement) sub.parentElement.insertBefore(wrap, sub);
+      else form.appendChild(wrap);
     }
 
-    var anchor = form.querySelector('[name*="conflict_date"]')?.closest(".field-group, p, div");
-    if (anchor && anchor.parentElement) {
-      if (rateWrap.parentElement !== anchor.parentElement) {
-        anchor.parentElement.insertBefore(rateWrap, anchor.nextSibling);
-      }
-      if (termsWrap.parentElement !== anchor.parentElement) {
-        anchor.parentElement.insertBefore(termsWrap, rateWrap.nextSibling);
-      }
-    } else {
-      var subBtn = form.querySelector('button[type="submit"]');
-      if (subBtn && subBtn.parentElement) {
-        if (!rateWrap.parentElement) subBtn.parentElement.insertBefore(rateWrap, subBtn);
-        if (!termsWrap.parentElement) subBtn.parentElement.insertBefore(termsWrap, subBtn);
-      }
-    }
-
-    var deptId = getCurrentDeptId(form);
-    var meta = (deptId && window.__wadaiDeptMeta[deptId]) || null;
-    var rEl = form.querySelector("#dept_billing_rate");
-    var tEl = form.querySelector("#dept_payment_terms");
-    if (meta) {
-      if (rEl && document.activeElement !== rEl && meta.billing_rate !== undefined) {
-        rEl.value = meta.billing_rate == null ? "" : String(meta.billing_rate);
-      }
-      if (tEl && document.activeElement !== tEl && meta.payment_terms !== undefined) {
-        tEl.value = meta.payment_terms == null ? "" : String(meta.payment_terms);
-      }
-    }
-
-    if (!form.dataset.wadaiMetaBound) {
-      form.dataset.wadaiMetaBound = "1";
-      form.addEventListener("submit", function () {
-        var id = getCurrentDeptId(form);
-        var rVal = (form.querySelector("#dept_billing_rate") || {}).value || "";
-        var tVal = (form.querySelector("#dept_payment_terms") || {}).value || "";
-        if (id) {
-          window.__wadaiDeptMeta[id] = { billing_rate: rVal, payment_terms: tVal };
-        }
-        ["billing_rate", "payment_terms"].forEach(function (k, idx) {
-          var val = idx === 0 ? rVal : tVal;
-          var h = form.querySelector('input[type="hidden"][name="' + k + '"]');
-          if (!h) {
-            h = document.createElement("input");
-            h.type = "hidden";
-            h.name = k;
-            form.appendChild(h);
-          }
-          h.value = val;
-        });
-      });
+    var id = deptIdOf(form);
+    if (id && CACHE[id]) {
+      if (document.activeElement !== rInp && CACHE[id].billing_rate != null) rInp.value = String(CACHE[id].billing_rate);
+      if (document.activeElement !== tInp && CACHE[id].payment_terms != null) tInp.value = String(CACHE[id].payment_terms);
     }
   }
 
+  document.addEventListener("submit", function (ev) {
+    var form = ev.target;
+    if (!form || form.id !== "deptEditorForm") return;
+    ensureInputs();
+    var rInp = form.querySelector("#dept_billing_rate");
+    var tInp = form.querySelector("#dept_payment_terms");
+    form.querySelectorAll('input[type="hidden"][name="billing_rate"], input[type="hidden"][name="payment_terms"]').forEach(function (e) { e.remove(); });
+    [["billing_rate", rInp ? rInp.value : ""], ["payment_terms", tInp ? tInp.value : ""]].forEach(function (pair) {
+      var h = document.createElement("input");
+      h.type = "hidden";
+      h.name = pair[0];
+      h.value = pair[1];
+      form.appendChild(h);
+    });
+  }, true);
+
   var origFetch = window.fetch;
-  if (origFetch && !origFetch._wadaiDeptMetaPatched) {
+  if (origFetch && !origFetch._wadaiUnified) {
     window.fetch = function (input, init) {
       var url = typeof input === "string" ? input : (input && input.url) || "";
       var form = document.getElementById("deptEditorForm");
       if (url.indexOf("/departments") !== -1 && init && init.body instanceof FormData && form) {
-        var rVal = (form.querySelector("#dept_billing_rate") || {}).value || "";
-        var tVal = (form.querySelector("#dept_payment_terms") || {}).value || "";
-        init.body.set("billing_rate", rVal);
-        init.body.set("payment_terms", tVal);
+        init.body.set("billing_rate", (form.querySelector("#dept_billing_rate") || {}).value || "");
+        init.body.set("payment_terms", (form.querySelector("#dept_payment_terms") || {}).value || "");
       }
       return origFetch.apply(this, arguments).then(function (res) {
         if (url.indexOf("departments.json") !== -1) {
           res.clone().json().then(function (data) {
-            var list = Array.isArray(data) ? data : (data && (data.departments || data.items)) || [];
-            list.forEach(function (d) {
-              if (d && d.id != null) {
-                window.__wadaiDeptMeta[String(d.id)] = {
-                  billing_rate: d.billing_rate,
-                  payment_terms: d.payment_terms
-                };
-              }
+            var rows = Array.isArray(data) ? data : (data && data.departments) || [];
+            rows.forEach(function (d) {
+              if (d && d.id != null) CACHE[String(d.id)] = d;
             });
-            ensureFields();
+            ensureInputs();
           }).catch(function () {});
         }
         return res;
       });
     };
-    window.fetch._wadaiDeptMetaPatched = true;
+    window.fetch._wadaiUnified = true;
   }
 
-  var t = null;
-  new MutationObserver(function () {
-    clearTimeout(t);
-    t = setTimeout(ensureFields, 40);
-  }).observe(document.documentElement, { childList: true, subtree: true });
-  document.addEventListener("DOMContentLoaded", ensureFields);
-  setTimeout(ensureFields, 150);
-})();
-</script>
-
-
-<!-- WADAI_DEPT_PERSIST_GUARD -->
-<script>
-(function () {
-  var STORAGE_KEY = "wadai_dept_meta_v1";
-  window.__wadaiDeptMeta = window.__wadaiDeptMeta || {};
-  try {
-    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    Object.keys(saved).forEach(function (k) {
-      if (!window.__wadaiDeptMeta[k]) window.__wadaiDeptMeta[k] = saved[k];
-    });
-  } catch (e) {}
-
-  function saveLocal() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.__wadaiDeptMeta)); } catch (e) {}
-  }
-
-  function currentDeptId(form) {
-    if (!form) return "";
-    if (form.dataset.deptId) return String(form.dataset.deptId);
-    var act = form.getAttribute("action") || "";
-    var m = act.match(/\/departments\/(\d+)\/update\//);
-    if (m) return m[1];
-    var h = form.querySelector('[name="dept_id"], [name="department_id"]');
-    return h && h.value ? String(h.value) : "";
-  }
-
-  document.addEventListener("input", function (ev) {
-    var t = ev.target;
-    if (!t || (t.id !== "dept_billing_rate" && t.id !== "dept_payment_terms")) return;
-    var form = document.getElementById("deptEditorForm");
-    var id = currentDeptId(form);
-    if (!id) return;
-    window.__wadaiDeptMeta[id] = window.__wadaiDeptMeta[id] || {};
-    if (t.id === "dept_billing_rate") window.__wadaiDeptMeta[id].billing_rate = t.value;
-    if (t.id === "dept_payment_terms") window.__wadaiDeptMeta[id].payment_terms = t.value;
-    saveLocal();
-  });
-
-  document.addEventListener("submit", function (ev) {
-    var form = ev.target;
-    if (!form || form.id !== "deptEditorForm") return;
-    var rEl = form.querySelector("#dept_billing_rate");
-    var tEl = form.querySelector("#dept_payment_terms");
-    // ??? hidden ?????????????
-    form.querySelectorAll('input[type="hidden"][name="billing_rate"], input[type="hidden"][name="payment_terms"]').forEach(function (el) {
-      el.remove();
-    });
-    if (rEl) {
-      var hr = document.createElement("input");
-      hr.type = "hidden";
-      hr.name = "billing_rate";
-      hr.value = rEl.value || "";
-      form.appendChild(hr);
-    }
-    if (tEl) {
-      var ht = document.createElement("input");
-      ht.type = "hidden";
-      ht.name = "payment_terms";
-      ht.value = tEl.value || "";
-      form.appendChild(ht);
-    }
-    saveLocal();
-  }, true);
+  new MutationObserver(function () { ensureInputs(); }).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", ensureInputs);
 })();
 </script>
 

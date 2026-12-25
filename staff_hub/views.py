@@ -600,7 +600,8 @@ def client_department_create(request, client_pk):
     )
     _apply_dept_extra_post(dept, request.POST)
     dept.save()
-    # WADAI_SAVE_DEPT_BILLING_AND_TERMS
+    # WADAI_DEPT_SAVE_UNIFIED
+    _upd = []
     if hasattr(dept, "billing_rate"):
         _raw_rate = (request.POST.get("billing_rate") or "").replace(",", "").strip()
         if _raw_rate == "":
@@ -611,11 +612,12 @@ def client_department_create(request, client_pk):
                 dept.billing_rate = Decimal(_raw_rate)
             except Exception:
                 pass
+        _upd.append("billing_rate")
     if hasattr(dept, "payment_terms"):
         _raw_terms = request.POST.get("payment_terms")
         if _raw_terms is not None:
             dept.payment_terms = _raw_terms.strip()
-    _upd = [f for f in ("billing_rate", "payment_terms") if hasattr(dept, f)]
+            _upd.append("payment_terms")
     if _upd:
         dept.save(update_fields=_upd)
     messages.success(request, f"部署「{dept.name}」を更新しました。（bands={dept.shift_1_break_bands} / p2={locals().get('b2', '')} / p3={locals().get('b3', '')}）")
@@ -650,7 +652,8 @@ def client_department_update(request, client_pk, dept_pk):
     _apply_dept_shift_and_breaks(dept, request.POST)
     _apply_dept_extra_post(dept, request.POST)
     dept.save()
-    # WADAI_SAVE_DEPT_BILLING_AND_TERMS
+    # WADAI_DEPT_SAVE_UNIFIED
+    _upd = []
     if hasattr(dept, "billing_rate"):
         _raw_rate = (request.POST.get("billing_rate") or "").replace(",", "").strip()
         if _raw_rate == "":
@@ -661,11 +664,12 @@ def client_department_update(request, client_pk, dept_pk):
                 dept.billing_rate = Decimal(_raw_rate)
             except Exception:
                 pass
+        _upd.append("billing_rate")
     if hasattr(dept, "payment_terms"):
         _raw_terms = request.POST.get("payment_terms")
         if _raw_terms is not None:
             dept.payment_terms = _raw_terms.strip()
-    _upd = [f for f in ("billing_rate", "payment_terms") if hasattr(dept, f)]
+            _upd.append("payment_terms")
     if _upd:
         dept.save(update_fields=_upd)
     messages.success(request, f"部署「{dept.name}」を更新しました。（bands={dept.shift_1_break_bands} / p2={locals().get('b2', '')} / p3={locals().get('b3', '')}）")
@@ -676,7 +680,8 @@ def client_department_update(request, client_pk, dept_pk):
 
 def client_departments_json(request, client_pk):
     if ClientDepartment is None:
-        return JsonResponse({"departments": []})
+        rows = [{**r, 'billing_rate': (None if r.get('billing_rate') is None else str(r.get('billing_rate')))} for r in depts]
+    return JsonResponse({'departments': rows})
     depts = ClientDepartment.objects.filter(client_id=client_pk, is_active=True).values(
         "id",
         "name",
