@@ -1954,46 +1954,87 @@ form textarea.is-filled {
 })();
 </script>
 
+
+
 <!-- WADAI_COMPANY_SIGNED_DATE_TOP -->
 <script>
 (function () {
   var initialVal = "{{ editing_client.contract_signed_date|date:'Y-m-d'|default:''|escapejs }}";
-  function ensureSignedDateTop() {
+  var timer = null;
+
+  function placeBeforeCompanyName() {
     var form = document.getElementById("clientCompanyForm");
     if (!form) return;
-    var slot = form.querySelector('[data-pane="company"] .slot-items');
+    var pane = form.querySelector('.modal-pane[data-pane="company"]');
+    if (!pane) return;
+    var slot = pane.querySelector(".slot-items");
     if (!slot) return;
 
-    var row = slot.querySelector('[data-wadai-signed-date-row="1"]')
-           || form.querySelector('[name="contract_signed_date"]')?.closest("p, .field-group, div");
+    var row = slot.querySelector('[data-wadai-signed-date-row="1"]');
+    if (!row) {
+      var existingInp = form.querySelector('[name="contract_signed_date"]');
+      if (existingInp) {
+        row = existingInp.closest("p, .field-group, .form-group, div") || existingInp;
+      }
+    }
 
     if (!row) {
       row = document.createElement("p");
       row.setAttribute("data-wadai-signed-date-row", "1");
+
       var lbl = document.createElement("label");
       lbl.setAttribute("for", "id_contract_signed_date");
-      lbl.textContent = "\u5951\u7d04\u7de0\u7d50\u65e5";
+      lbl.textContent = "\u5951\u7d04\u7de0\u7d50\u65e5:";
+
+      var box = document.createElement("div");
+      box.style.display = "flex";
+      box.style.gap = "8px";
+      box.style.alignItems = "center";
+
       var inp = document.createElement("input");
       inp.type = "date";
       inp.id = "id_contract_signed_date";
       inp.name = "contract_signed_date";
       inp.value = initialVal;
-      row.append(lbl, inp);
+      inp.className = "is-filled";
+      inp.style.flex = "1";
+
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-secondary";
+      btn.textContent = "\u30ab\u30ec\u30f3\u30c0\u30fc";
+      btn.addEventListener("click", function () {
+        if (inp._flatpickr) {
+          inp._flatpickr.open();
+        } else if (typeof inp.showPicker === "function") {
+          inp.showPicker();
+        } else {
+          inp.focus();
+        }
+      });
+
+      box.append(inp, btn);
+      row.append(lbl, box);
     } else {
       row.setAttribute("data-wadai-signed-date-row", "1");
-      var inp = row.querySelector('[name="contract_signed_date"]');
-      if (inp && inp.type !== "date" && !inp.classList.contains("flatpickr-input")) {
-        inp.type = "date";
-      }
     }
 
-    if (slot.firstElementChild !== row) {
-      slot.insertBefore(row, slot.firstElementChild);
+    var nameField = slot.querySelector('[name="name"], #id_name');
+    var nameRow = nameField ? nameField.closest("p, .field-group, .form-group, div") : null;
+    var targetBefore = (nameRow && nameRow.parentElement === slot) ? nameRow : slot.firstElementChild;
+
+    if (row.parentElement !== slot || row.nextElementSibling !== targetBefore) {
+      slot.insertBefore(row, targetBefore);
     }
   }
 
-  new MutationObserver(ensureSignedDateTop).observe(document.documentElement, { childList: true, subtree: true });
-  document.addEventListener("DOMContentLoaded", ensureSignedDateTop);
-  setTimeout(ensureSignedDateTop, 200);
+  function schedulePlace() {
+    clearTimeout(timer);
+    timer = setTimeout(placeBeforeCompanyName, 30);
+  }
+
+  new MutationObserver(schedulePlace).observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("DOMContentLoaded", placeBeforeCompanyName);
+  window.addEventListener("load", placeBeforeCompanyName);
 })();
 </script>
