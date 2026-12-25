@@ -2050,36 +2050,58 @@ form textarea.is-filled {
 </script>
 
 
+
 <!-- WADAI_DEPT_RATE_SYNC -->
 <script>
 (function () {
   window.__wadaiDeptRates = window.__wadaiDeptRates || {};
+
+  function getCurrentDeptId(form) {
+    if (!form) return "";
+    if (form.dataset.deptId) return String(form.dataset.deptId);
+    var action = form.getAttribute("action") || "";
+    var m = action.match(/\/departments\/(\d+)\/update\//);
+    if (m) return m[1];
+    var hid = form.querySelector('[name="dept_id"], [name="department_id"]');
+    return hid && hid.value ? String(hid.value) : "";
+  }
+
+  function applyRateToInput(form) {
+    if (!form) return;
+    var inp = form.querySelector("#dept_billing_rate");
+    if (!inp) return;
+    var deptId = getCurrentDeptId(form);
+    if (deptId && Object.prototype.hasOwnProperty.call(window.__wadaiDeptRates, deptId)) {
+      var val = window.__wadaiDeptRates[deptId];
+      if (document.activeElement !== inp) {
+        inp.value = val == null ? "" : String(val);
+      }
+    }
+  }
+
+  function cacheFromPayload(data) {
+    var list = Array.isArray(data) ? data : (data && (data.departments || data.items)) || [];
+    list.forEach(function (d) {
+      if (d && d.id != null && Object.prototype.hasOwnProperty.call(d, "billing_rate")) {
+        window.__wadaiDeptRates[String(d.id)] = d.billing_rate == null ? "" : String(d.billing_rate);
+      }
+    });
+  }
+
   var origFetch = window.fetch;
   if (origFetch && !origFetch._wadaiDeptPatched) {
     window.fetch = function (input, init) {
       var url = typeof input === "string" ? input : (input && input.url) || "";
-      if (url.indexOf("/departments") !== -1 && init && init.body instanceof FormData) {
-        var form = document.getElementById("deptEditorForm");
-        var rateInp = form && form.querySelector("#dept_billing_rate");
-        if (rateInp && !init.body.has("billing_rate")) {
-          init.body.set("billing_rate", rateInp.value || "");
-        }
+      var form = document.getElementById("deptEditorForm");
+      var rateInp = form && form.querySelector("#dept_billing_rate");
+      if (url.indexOf("/departments") !== -1 && init && init.body instanceof FormData && rateInp) {
+        init.body.set("billing_rate", rateInp.value || "");
       }
       return origFetch.apply(this, arguments).then(function (res) {
         if (url.indexOf("departments.json") !== -1) {
           res.clone().json().then(function (data) {
-            var list = Array.isArray(data) ? data : (data.departments || data.items || []);
-            list.forEach(function (d) {
-              if (d && d.id != null && "billing_rate" in d) {
-                window.__wadaiDeptRates[String(d.id)] = d.billing_rate == null ? "" : String(d.billing_rate);
-              }
-            });
-            var form = document.getElementById("deptEditorForm");
-            var rateInp = form && form.querySelector("#dept_billing_rate");
-            var curId = (form && (form.dataset.deptId || (form.querySelector('[name="dept_id"], [name="department_id"]') || {}).value)) || "";
-            if (rateInp && curId && window.__wadaiDeptRates[String(curId)] !== undefined) {
-              rateInp.value = window.__wadaiDeptRates[String(curId)];
-            }
+            cacheFromPayload(data);
+            applyRateToInput(document.getElementById("deptEditorForm"));
           }).catch(function () {});
         }
         return res;
@@ -2087,6 +2109,29 @@ form textarea.is-filled {
     };
     window.fetch._wadaiDeptPatched = true;
   }
+
+  document.addEventListener("click", function (ev) {
+    var card = ev.target.closest("[data-dept-id], [data-department-id], .dept-card, .dept-item");
+    if (!card) return;
+    var rate = card.dataset.billingRate || card.dataset.deptRate;
+    var id = card.dataset.deptId || card.dataset.departmentId;
+    if (id && rate !== undefined) {
+      window.__wadaiDeptRates[String(id)] = rate;
+    }
+    setTimeout(function () {
+      applyRateToInput(document.getElementById("deptEditorForm"));
+    }, 50);
+  });
+
+  document.addEventListener("input", function (ev) {
+    if (ev.target && ev.target.id === "dept_billing_rate") {
+      var form = document.getElementById("deptEditorForm");
+      var deptId = getCurrentDeptId(form);
+      if (deptId) {
+        window.__wadaiDeptRates[deptId] = ev.target.value;
+      }
+    }
+  });
 })();
 </script>
 

@@ -678,7 +678,7 @@ def client_departments_json(request, client_pk):
         "shift_1_time",
         "shift_2_time",
         "shift_3_time",
-    )
+    , "billing_rate")
     return JsonResponse({"departments": list(depts)})
 
 
