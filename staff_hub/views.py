@@ -502,6 +502,18 @@ def client_list(request):
         form = ClientCompanyForm(request.POST, instance=editing_client)
         if form.is_valid():
             company = form.save()
+            # WADAI_SAVE_CONTRACT_SIGNED_DATE
+            _raw_signed = (request.POST.get("contract_signed_date") or "").strip()
+            if _raw_signed:
+                from datetime import date as _date
+                try:
+                    company.contract_signed_date = _date.fromisoformat(_raw_signed[:10])
+                    company.save(update_fields=["contract_signed_date"])
+                except ValueError:
+                    pass
+            elif hasattr(company, "contract_signed_date") and "contract_signed_date" in request.POST:
+                company.contract_signed_date = None
+                company.save(update_fields=["contract_signed_date"])
             _save_company_shift_fields(company, request.POST)
             if editing_client:
                 messages.success(request, f"派遣先「{editing_client.name}」を更新しました。")

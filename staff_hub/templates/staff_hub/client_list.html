@@ -1749,10 +1749,21 @@ form textarea.is-filled {
 
 
 
+
 <!-- WADAI_COMPANY_SIGNED_DATE_TOP -->
 <script>
 (function () {
   var initialVal = "{{ editing_client.contract_signed_date|date:'Y-m-d'|default:''|escapejs }}";
+
+  function toIsoDate(val) {
+    if (!val) return "";
+    var s = String(val).trim();
+    var m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+    if (m) return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+    var mj = s.match(/^(\d{4})?(\d{1,2})?(\d{1,2})?$/);
+    if (mj) return mj[1] + "-" + mj[2].padStart(2, "0") + "-" + mj[3].padStart(2, "0");
+    return s;
+  }
 
   function renumberTabs() {
     var btns = Array.prototype.slice.call(document.querySelectorAll(".modal-tab-btn"));
@@ -1778,6 +1789,18 @@ form textarea.is-filled {
     inp.focus();
   }
 
+  function normalizeAllDateInputs() {
+    document.querySelectorAll('input[type="date"], input.flatpickr-input, input[name*="date"]').forEach(function (inp) {
+      if (inp.name === "contract_signed_date") return;
+      if (inp.placeholder && (inp.placeholder.indexOf("??") !== -1 || inp.placeholder.indexOf("??") !== -1)) {
+        inp.placeholder = "YYYY-MM-DD";
+      }
+      if (inp._flatpickr && inp._flatpickr.config) {
+        inp._flatpickr.config.dateFormat = "Y-m-d";
+      }
+    });
+  }
+
   function cleanupButtonsAndBindInput(row) {
     if (!row) return;
     row.querySelectorAll("button").forEach(function (btn) {
@@ -1792,7 +1815,7 @@ form textarea.is-filled {
     });
 
     var lbl = row.querySelector("label");
-    if (lbl) lbl.textContent = "\u5951\u7d04\u7de0\u7d50\u65e5:";
+    if (lbl) lbl.textContent = "\u5951\u7d04\u7de0\u7d50\u65e5 (YYYY-MM-DD):";
 
     var inp = row.querySelector('[name="contract_signed_date"]');
     if (!inp) return;
@@ -1800,7 +1823,10 @@ form textarea.is-filled {
     if (inp.type === "date") {
       inp.type = "text";
     }
-    inp.placeholder = "\u5e74 / \u6708 / \u65e5\u3092\u9078\u629e";
+    if (initialVal && !inp.value) {
+      inp.value = initialVal;
+    }
+    inp.placeholder = "YYYY-MM-DD";
     inp.style.width = "100%";
     inp.style.cursor = "pointer";
 
@@ -1808,7 +1834,8 @@ form textarea.is-filled {
       window.flatpickr(inp, {
         dateFormat: "Y-m-d",
         allowInput: true,
-        clickOpens: true
+        clickOpens: true,
+        defaultDate: initialVal || null
       });
     }
 
@@ -1816,6 +1843,26 @@ form textarea.is-filled {
       inp.dataset.wadaiCalBound = "1";
       inp.addEventListener("click", function () { openCalendar(inp); });
       inp.addEventListener("focus", function () { openCalendar(inp); });
+      inp.addEventListener("change", function () { inp.value = toIsoDate(inp.value); });
+    }
+
+    var form = inp.closest("form");
+    if (form && !form.dataset.wadaiDateSubmitBound) {
+      form.dataset.wadaiDateSubmitBound = "1";
+      form.addEventListener("submit", function () {
+        var target = form.querySelector('[name="contract_signed_date"]');
+        if (target) {
+          if (target._flatpickr && target._flatpickr.selectedDates && target._flatpickr.selectedDates[0]) {
+            var d = target._flatpickr.selectedDates[0];
+            var y = d.getFullYear();
+            var m = String(d.getMonth() + 1).padStart(2, "0");
+            var day = String(d.getDate()).padStart(2, "0");
+            target.value = y + "-" + m + "-" + day;
+          } else {
+            target.value = toIsoDate(target.value);
+          }
+        }
+      });
     }
   }
 
@@ -1828,7 +1875,7 @@ form textarea.is-filled {
 
     var rawInp = document.querySelector('#rawCompanyFormSource [name="contract_signed_date"]');
     if (rawInp && !initialVal && rawInp.value) {
-      initialVal = rawInp.value;
+      initialVal = toIsoDate(rawInp.value);
     }
     var rawRow = rawInp ? rawInp.closest("p, div") : null;
     if (rawRow) rawRow.remove();
@@ -1847,7 +1894,7 @@ form textarea.is-filled {
 
       var lbl = document.createElement("label");
       lbl.setAttribute("for", "id_contract_signed_date");
-      lbl.textContent = "\u5951\u7d04\u7de0\u7d50\u65e5:";
+      lbl.textContent = "\u5951\u7d04\u7de0\u7d50\u65e5 (YYYY-MM-DD):";
       lbl.style.fontSize = "12.5px";
       lbl.style.fontWeight = "700";
       lbl.style.color = "#334155";
@@ -1857,13 +1904,14 @@ form textarea.is-filled {
       inp.id = "id_contract_signed_date";
       inp.name = "contract_signed_date";
       inp.value = initialVal;
-      inp.placeholder = "\u5e74 / \u6708 / \u65e5\u3092\u9078\u629e";
+      inp.placeholder = "YYYY-MM-DD";
       inp.autocomplete = "off";
 
       row.append(lbl, inp);
     }
 
     cleanupButtonsAndBindInput(row);
+    normalizeAllDateInputs();
 
     var nameEl = slot.querySelector('[name="name"], #id_name');
     var nameRow = nameEl ? nameEl.closest("p, .field-group, .form-group, div") : null;
