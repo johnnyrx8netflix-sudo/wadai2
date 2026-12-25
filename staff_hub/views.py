@@ -842,29 +842,20 @@ def cancel_advance(request, pk):
 @login_required
 def employee_contract_pt(request, pk):
     emp = get_object_or_404(_employee_queryset(), pk=pk)
-    client = emp.client_company
-    dept = _resolve_dept(emp)
-    base_wage = int(emp.hourly_wage or 1500)
-    ot_rate = round(base_wage * 1.25)
-    hol_rate = round(base_wage * 1.35)
-    night_diff = round(base_wage * 0.25)
-    ctx = {
-        "emp": emp,
-        "client": client,
-        "dept": dept,
-        "base_wage": base_wage,
-        "ot_rate": ot_rate,
-        "hol_rate": hol_rate,
-        "night_diff": night_diff,
-        "lbl_print": "印刷 / PDF",
-        "lbl_back": "従業員詳細へ戻る",
-        "lbl_blue": "青：派遣先・従業員情報",
-        "lbl_yellow": "黄：SIM / NÃO選択",
-        "lbl_green": "緑：計算式自動反映",
-    }
+    ctx = _build_contract_context(request, emp)
+    base_wage = int(ctx.get("base_wage") or getattr(emp, "hourly_wage", 0) or 1500)
+    ctx.setdefault("base_wage", base_wage)
+    ctx.setdefault("ot_rate", round(base_wage * 1.25))
+    ctx.setdefault("hol_rate", round(base_wage * 1.35))
+    ctx.setdefault("night_diff", round(base_wage * 0.25))
+    ctx.update({
+        "lbl_print": "?? / PDF",
+        "lbl_back": "????????",
+        "lbl_blue": "???????????",
+        "lbl_yellow": "??SIM / N?O??",
+        "lbl_green": "?????????",
+    })
     return render(request, "staff_hub/employee_contract_pt.html", ctx)
-
-
 @login_required
 def employee_working_conditions(request, pk):
     emp = get_object_or_404(_employee_queryset(), pk=pk)
