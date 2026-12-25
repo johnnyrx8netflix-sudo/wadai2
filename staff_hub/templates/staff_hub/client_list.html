@@ -562,7 +562,6 @@
               data-contract-start-date="{{ dept.contract_start_date|date:'Y-m-d'|default:'' }}"
               data-contract-end-date="{{ dept.contract_end_date|date:'Y-m-d'|default:'' }}"
               data-conflict-date="{{ dept.conflict_date|default:''|escape }}"
-              data-personal-conflict-date="{{ dept.personal_conflict_date|default:''|escape }}"
               data-shift-1-time="{{ dept.shift_1_time|default:''|escape }}"
               data-shift-2-time="{{ dept.shift_2_time|default:''|escape }}"
               data-shift-3-time="{{ dept.shift_3_time|default:''|escape }}"
@@ -637,11 +636,8 @@
                 <label for="dept_conflict_date">事業所単位 抵触日</label>
                 <input type="date" id="dept_conflict_date" name="conflict_date" placeholder="例：2029-11-30">
               </div>
-              <div class="field-group">
-                <label for="dept_personal_conflict_date">個人単位 抵触日（参考）</label>
-                <input type="date" id="dept_personal_conflict_date" name="personal_conflict_date" placeholder="例：2029-11-30">
-              </div>
-            </div>
+
+</div>
 
             <div class="shift-card" data-shift-group="1">
               <div class="shift-card-head">
@@ -898,7 +894,7 @@
   function initCalendars(root) {
     if (typeof flatpickr !== "function") return;
     (root || document).querySelectorAll(
-      'input[type="date"], input[name="conflict_date"], #dept_conflict_date, #dept_personal_conflict_date'
+      'input[type="date"], input[name="conflict_date"], #dept_conflict_date'
     ).forEach(function(el) {
       if (el._flatpickr) return;
       flatpickr(el, {
@@ -1408,7 +1404,6 @@
     setCalendarValue("dept_contract_start_date", "");
     setCalendarValue("dept_contract_end_date", "");
     setCalendarValue("dept_conflict_date", "");
-    setCalendarValue("dept_personal_conflict_date", "");
     loadHiddenIntoShiftCards();
     if (deptTitle) deptTitle.textContent = "新規部署を追加";
     if (deptSubmitBtn) deptSubmitBtn.textContent = "部署を保存";
@@ -1437,7 +1432,6 @@
     setCalendarValue("dept_contract_start_date", btn.getAttribute("data-contract-start-date") || "");
     setCalendarValue("dept_contract_end_date", btn.getAttribute("data-contract-end-date") || "");
     setCalendarValue("dept_conflict_date", btn.getAttribute("data-conflict-date") || "");
-    setCalendarValue("dept_personal_conflict_date", btn.getAttribute("data-personal-conflict-date") || "");
     document.getElementById("dept_shift_1_time").value = btn.getAttribute("data-shift-1-time") || "";
     document.getElementById("dept_shift_2_time").value = btn.getAttribute("data-shift-2-time") || "";
     document.getElementById("dept_shift_3_time").value = btn.getAttribute("data-shift-3-time") || "";

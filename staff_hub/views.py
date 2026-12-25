@@ -579,7 +579,6 @@ def client_department_create(request, client_pk):
         client_manager_name=(request.POST.get("client_manager_name") or "").strip(),
         commander_name=(request.POST.get("commander_name") or "").strip(),
         conflict_date=(request.POST.get("conflict_date") or "").strip(),
-        personal_conflict_date=(request.POST.get("personal_conflict_date") or "").strip(),
         contract_start_date=_parse_date_or_none(request.POST.get("contract_start_date")),
         contract_end_date=_parse_date_or_none(request.POST.get("contract_end_date")),
         shift_1_time=(request.POST.get("shift_1_time") or "").strip(),
@@ -616,9 +615,6 @@ def client_department_update(request, client_pk, dept_pk):
     dept.commander_name = (request.POST.get("commander_name") or "").strip()
     if "conflict_date" in request.POST:
         dept.conflict_date = (request.POST.get("conflict_date") or "").strip()
-    if "personal_conflict_date" in request.POST:
-        dept.personal_conflict_date = (request.POST.get("personal_conflict_date") or "").strip()
-    if "contract_start_date" in request.POST:
         dept.contract_start_date = _parse_date_or_none(request.POST.get("contract_start_date"))
     if "contract_end_date" in request.POST:
         dept.contract_end_date = _parse_date_or_none(request.POST.get("contract_end_date"))
