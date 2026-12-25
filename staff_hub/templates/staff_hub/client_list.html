@@ -474,6 +474,30 @@ form textarea.is-filled {
   align-items: center;
   padding-top: 14px;
 }
+
+/* WADAI_FILLED_BLUE_V4 */
+.field-group input.is-filled,
+.field-group select.is-filled,
+.field-group textarea.is-filled,
+.time-input.is-filled,
+#deptEditorForm input.is-filled,
+#deptEditorForm select.is-filled,
+#deptEditorForm textarea.is-filled,
+#clientCompanyForm input.is-filled,
+#clientCompanyForm select.is-filled,
+#clientCompanyForm textarea.is-filled {
+  background-color: #dbeafe !important;
+  background: #dbeafe !important;
+  border-color: #60a5fa !important;
+}
+#clientCompanyForm .modal-footer,
+#deptEditorForm .modal-footer,
+.modal-footer {
+  display: flex !important;
+  gap: 12px !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+}
 </style>
 
 <div class="page-header">
@@ -1751,6 +1775,59 @@ form textarea.is-filled {
   } else {
     setTimeout(polishCompanyModal, 180);
   }
+})();
+
+/* WADAI_FILLED_BLUE_JS_V4 */
+(function() {
+  function syncFilled() {
+    var els = document.querySelectorAll("form input, form select, form textarea");
+    els.forEach(function(el) {
+      var t = (el.type || "").toLowerCase();
+      if (t === "hidden" || t === "checkbox" || t === "radio" || t === "button" || t === "submit") return;
+      var raw = (el.value == null ? "" : String(el.value)).trim();
+      var hasVal = raw.length > 0;
+      el.classList.toggle("is-filled", hasVal);
+      if (hasVal) {
+        el.style.setProperty("background", "#dbeafe", "important");
+        el.style.setProperty("background-color", "#dbeafe", "important");
+        el.style.setProperty("border-color", "#60a5fa", "important");
+      } else {
+        el.style.removeProperty("background");
+        el.style.removeProperty("background-color");
+        el.style.removeProperty("border-color");
+      }
+    });
+  }
+
+  function dedupBlocks() {
+    document.querySelectorAll(".modal-pane.company-slot .slot-items").forEach(function(slot) {
+      var seen = new Set();
+      Array.from(slot.children).forEach(function(ch) {
+        var text = (ch.innerText || ch.textContent || "").replace(/\s+/g, " ").trim();
+        if (!text) return;
+        if (seen.has(text)) {
+          ch.remove();
+        } else {
+          seen.add(text);
+        }
+      });
+    });
+  }
+
+  function runAll() {
+    dedupBlocks();
+    syncFilled();
+  }
+
+  ["input", "change", "focusin", "click"].forEach(function(ev) {
+    document.addEventListener(ev, function() { setTimeout(syncFilled, 30); }, true);
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() { setTimeout(runAll, 220); });
+  } else {
+    setTimeout(runAll, 220);
+  }
+  setInterval(syncFilled, 400);
 })();
 </script>
 {% endblock %}
