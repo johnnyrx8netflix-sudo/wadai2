@@ -2310,7 +2310,7 @@ form textarea.is-filled {
 
   function parseDate(val) {
     if (!val) return null;
-    var m = String(val).match(/(\d{4})[年\/-](\d{1,2})[月\/-](\d{1,2})/);
+    var m = String(val).match(/(\d{4})[\u5e74\/-](\d{1,2})[\u6708\/-](\d{1,2})/);
     if (!m) return null;
     return { y: parseInt(m[1], 10), m: parseInt(m[2], 10), d: parseInt(m[3], 10) };
   }
@@ -2318,12 +2318,8 @@ form textarea.is-filled {
     if (!o) return "";
     return String(o.y) + "-" + String(o.m).padStart(2, "0") + "-" + String(o.d).padStart(2, "0");
   }
-  function fmtSlash(o) {
-    if (!o) return "";
-    return String(o.y) + "/" + String(o.m).padStart(2, "0") + "/" + String(o.d).padStart(2, "0");
-  }
   function fmtJp(y, m, d) {
-    return String(y) + "年" + String(m).padStart(2, "0") + "月" + String(d).padStart(2, "0") + "日";
+    return String(y) + "\u5e74" + String(m).padStart(2, "0") + "\u6708" + String(d).padStart(2, "0") + "\u65e5";
   }
   function syncView(startInp, endInp) {
     var sObj = parseDate(startInp.value);
@@ -2333,78 +2329,127 @@ form textarea.is-filled {
     state.viewM = base.m;
   }
 
-  function renderPanel(panel, startInp, endInp) {
+  function findFieldCell(inp, form) {
+    if (!inp || !form) return null;
+    var cur = inp.parentElement;
+    while (cur && cur !== form) {
+      if (cur.parentElement === form) return cur;
+      if (cur.querySelector && cur.querySelector("label") && cur.children.length <= 3) return cur;
+      cur = cur.parentElement;
+    }
+    return inp.parentElement;
+  }
+
+  function styleContractInput(inp, placeholder) {
+    inp.type = "text";
+    inp.placeholder = placeholder;
+    inp.style.setProperty("display", "block", "important");
+    inp.style.setProperty("width", "100%", "important");
+    inp.style.setProperty("padding", "9px 12px", "important");
+    inp.style.setProperty("border", "1px solid #cbd5e1", "important");
+    inp.style.setProperty("border-radius", "10px", "important");
+    inp.style.setProperty("font-size", "14px", "important");
+    inp.style.setProperty("color", "#0f172a", "important");
+    inp.style.setProperty("background", "#ffffff", "important");
+  }
+
+  function ensureSlots(panel, form, startInp, endInp) {
+    var inputsRow = panel.querySelector(".wadai-range-inputs");
+    if (!inputsRow) {
+      inputsRow = document.createElement("div");
+      inputsRow.className = "wadai-range-inputs";
+
+      var fStart = document.createElement("div");
+      fStart.className = "wadai-range-field";
+      var lStart = document.createElement("label");
+      lStart.textContent = "\u958b\u59cb\u65e5";
+      fStart.appendChild(lStart);
+
+      var fEnd = document.createElement("div");
+      fEnd.className = "wadai-range-field";
+      var lEnd = document.createElement("label");
+      lEnd.textContent = "\u7d42\u4e86\u65e5";
+      fEnd.appendChild(lEnd);
+
+      inputsRow.append(fStart, fEnd);
+      panel.insertBefore(inputsRow, panel.firstChild);
+    }
+
+    var fields = inputsRow.querySelectorAll(".wadai-range-field");
+    var fStart = fields[0];
+    var fEnd = fields[1];
+
+    var sCell = findFieldCell(startInp, form);
+    var eCell = findFieldCell(endInp, form);
+    if (sCell && !sCell.contains(panel)) sCell.style.setProperty("display", "none", "important");
+    if (eCell && !eCell.contains(panel)) eCell.style.setProperty("display", "none", "important");
+
+    if (startInp.parentElement !== fStart) fStart.appendChild(startInp);
+    if (endInp.parentElement !== fEnd) fEnd.appendChild(endInp);
+
+    styleContractInput(startInp, "yyyy/mm/dd");
+    styleContractInput(endInp, "yyyy/mm/dd");
+  }
+
+  function bindInputsOnce(startInp, endInp, panel, form) {
+    [startInp, endInp].forEach(function (inp) {
+      if (!inp || inp.dataset.wadaiCalBound === "1") return;
+      inp.dataset.wadaiCalBound = "1";
+      var onChange = function () {
+        var parsed = parseDate(inp.value);
+        if (parsed) {
+          state.viewY = parsed.y;
+          state.viewM = parsed.m;
+        }
+        state.lastSig = "";
+        renderCalendarBody(panel, form, startInp, endInp);
+      };
+      inp.addEventListener("input", onChange);
+      inp.addEventListener("change", onChange);
+    });
+  }
+
+  function renderCalendarBody(panel, form, startInp, endInp) {
+    ensureSlots(panel, form, startInp, endInp);
+
+    var body = panel.querySelector(".wadai-range-body");
+    if (!body) {
+      body = document.createElement("div");
+      body.className = "wadai-range-body";
+      panel.appendChild(body);
+    }
+
     var sObj = parseDate(startInp.value);
     var eObj = parseDate(endInp.value);
     var sKey = toKey(sObj);
     var eKey = toKey(eObj);
 
-    stashContractInputs(startInp, endInp);
-    panel.innerHTML = "";
-
-    var inputsRow = document.createElement("div");
-    inputsRow.className = "wadai-range-inputs";
-
-    var fStart = document.createElement("div");
-    fStart.className = "wadai-range-field";
-    var lStart = document.createElement("label");
-    lStart.textContent = "開始日";
-    var iStart = document.createElement("input");
-    iStart.type = "text";
-    iStart.placeholder = "yyyy/mm/dd";
-    iStart.value = fmtSlash(sObj) || (startInp.value || "");
-    iStart.onchange = function () {
-      var parsed = parseDate(iStart.value);
-      if (parsed) {
-        startInp.value = fmtJp(parsed.y, parsed.m, parsed.d);
-        startInp.dispatchEvent(new Event("input", { bubbles: true }));
-        startInp.dispatchEvent(new Event("change", { bubbles: true }));
-        state.viewY = parsed.y;
-        state.viewM = parsed.m;
-      }
-      renderPanel(panel, startInp, endInp);
-      relocateContractInputsToCalendar(panel, startInp, endInp);
-    };
-    fStart.append(lStart, iStart);
-
-    var fEnd = document.createElement("div");
-    fEnd.className = "wadai-range-field";
-    var lEnd = document.createElement("label");
-    lEnd.textContent = "終了日";
-    var iEnd = document.createElement("input");
-    iEnd.type = "text";
-    iEnd.placeholder = "yyyy/mm/dd";
-    iEnd.value = fmtSlash(eObj);
-    iEnd.onchange = function () {
-      var parsed = parseDate(iEnd.value);
-      if (parsed) {
-        endInp.value = fmtJp(parsed.y, parsed.m, parsed.d);
-        endInp.dispatchEvent(new Event("input", { bubbles: true }));
-        endInp.dispatchEvent(new Event("change", { bubbles: true }));
-        state.viewY = parsed.y;
-        state.viewM = parsed.m;
-      }
-      renderPanel(panel, startInp, endInp);
-    };
-    fEnd.append(lEnd, iEnd);
-
-    inputsRow.append(fStart, fEnd);
-    panel.appendChild(inputsRow);
+    body.innerHTML = "";
 
     var top = document.createElement("div");
     top.className = "wadai-range-cal-top";
 
     var tabS = document.createElement("button");
     tabS.type = "button";
-    tabS.textContent = "開始日を選択";
+    tabS.textContent = "\u958b\u59cb\u65e5\u3092\u9078\u629e";
     tabS.className = "wadai-range-tab" + (state.mode === "start" ? " is-active" : "");
-    tabS.onclick = function () { state.mode = "start"; syncView(startInp, endInp); renderPanel(panel, startInp, endInp); };
+    tabS.onclick = function () {
+      state.mode = "start";
+      syncView(startInp, endInp);
+      state.lastSig = "";
+      renderCalendarBody(panel, form, startInp, endInp);
+    };
 
     var tabE = document.createElement("button");
     tabE.type = "button";
-    tabE.textContent = "終了日を選択";
+    tabE.textContent = "\u7d42\u4e86\u65e5\u3092\u9078\u629e";
     tabE.className = "wadai-range-tab" + (state.mode === "end" ? " is-active" : "");
-    tabE.onclick = function () { state.mode = "end"; syncView(startInp, endInp); renderPanel(panel, startInp, endInp); };
+    tabE.onclick = function () {
+      state.mode = "end";
+      syncView(startInp, endInp);
+      state.lastSig = "";
+      renderCalendarBody(panel, form, startInp, endInp);
+    };
 
     var nav = document.createElement("div");
     nav.className = "wadai-range-nav";
@@ -2414,31 +2459,33 @@ form textarea.is-filled {
     prevBtn.onclick = function () {
       state.viewM -= 1;
       if (state.viewM < 1) { state.viewM = 12; state.viewY -= 1; }
-      renderPanel(panel, startInp, endInp);
+      state.lastSig = "";
+      renderCalendarBody(panel, form, startInp, endInp);
     };
     var ym = document.createElement("div");
     ym.className = "wadai-range-ym";
-    ym.textContent = state.viewY + "年" + state.viewM + "月";
+    ym.textContent = state.viewY + "\u5e74" + state.viewM + "\u6708";
     var nextBtn = document.createElement("button");
     nextBtn.type = "button";
     nextBtn.textContent = ">";
     nextBtn.onclick = function () {
       state.viewM += 1;
       if (state.viewM > 12) { state.viewM = 1; state.viewY += 1; }
-      renderPanel(panel, startInp, endInp);
+      state.lastSig = "";
+      renderCalendarBody(panel, form, startInp, endInp);
     };
     nav.append(prevBtn, ym, nextBtn);
     top.append(tabS, tabE, nav);
-    panel.appendChild(top);
+    body.appendChild(top);
 
     var dow = document.createElement("div");
     dow.className = "wadai-range-dow";
-    ["日", "月", "火", "水", "木", "金", "土"].forEach(function (w) {
+    ["\u65e5", "\u6708", "\u706b", "\u6c34", "\u6728", "\u91d1", "\u571f"].forEach(function (w) {
       var el = document.createElement("div");
       el.textContent = w;
       dow.appendChild(el);
     });
-    panel.appendChild(dow);
+    body.appendChild(dow);
 
     var grid = document.createElement("div");
     grid.className = "wadai-range-grid";
@@ -2469,142 +2516,44 @@ form textarea.is-filled {
           target.dispatchEvent(new Event("change", { bubbles: true }));
           if (state.mode === "start") state.mode = "end";
           state.lastSig = "";
-          renderPanel(panel, startInp, endInp);
+          renderCalendarBody(panel, form, startInp, endInp);
         };
         grid.appendChild(btn);
       })(d);
     }
-    panel.appendChild(grid);
+    body.appendChild(grid);
 
     var actions = document.createElement("div");
     actions.className = "wadai-range-actions";
     var clearBtn = document.createElement("button");
     clearBtn.type = "button";
     clearBtn.className = "wadai-range-btn-clear";
-    clearBtn.textContent = "クリア";
+    clearBtn.textContent = "\u30af\u30ea\u30a2";
     clearBtn.onclick = function () {
       var target = state.mode === "start" ? startInp : endInp;
       target.value = "";
       target.dispatchEvent(new Event("change", { bubbles: true }));
       state.lastSig = "";
-      renderPanel(panel, startInp, endInp);
+      renderCalendarBody(panel, form, startInp, endInp);
     };
     var syncBtn = document.createElement("button");
     syncBtn.type = "button";
     syncBtn.className = "wadai-range-btn-sync";
-    syncBtn.textContent = "入力値に合わせる";
+    syncBtn.textContent = "\u5165\u529b\u5024\u306b\u5408\u308f\u305b\u308b";
     syncBtn.onclick = function () {
       syncView(startInp, endInp);
       state.lastSig = "";
-      renderPanel(panel, startInp, endInp);
+      renderCalendarBody(panel, form, startInp, endInp);
     };
     actions.append(clearBtn, syncBtn);
-    panel.appendChild(actions);
-    relocateContractInputsToCalendar(panel, startInp, endInp);
+    body.appendChild(actions);
   }
-
-
-  function bindSourceInputs() {
-    [START_ID, END_ID].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (!el || el.dataset.wadaiCalBound === "1") return;
-      el.dataset.wadaiCalBound = "1";
-      var handler = function () {
-        state.lastSig = "";
-        syncView(
-          document.getElementById(START_ID) || el,
-          document.getElementById(END_ID) || el
-        );
-        mountDualCalendar();
-      };
-      el.addEventListener("input", handler);
-      el.addEventListener("change", handler);
-    });
-  }
-
-  function ensureStash() {
-    var stash = document.getElementById("wadai_cal_input_stash");
-    if (!stash) {
-      stash = document.createElement("div");
-      stash.id = "wadai_cal_input_stash";
-      stash.style.display = "none";
-      document.body.appendChild(stash);
-    }
-    return stash;
-  }
-
-  function stashContractInputs(startInp, endInp) {
-    var stash = ensureStash();
-    [startInp, endInp].forEach(function (inp) {
-      if (inp && inp.parentElement && inp.parentElement !== stash) {
-        stash.appendChild(inp);
-      }
-    });
-  }
-
-  function hideDuplicateWrappers(panel, startInp, endInp) {
-    var form = document.getElementById("deptEditorForm");
-    [startInp, endInp].forEach(function (inp) {
-      if (!inp) return;
-      var stash = document.getElementById("wadai_cal_input_stash");
-      var origParent = inp.dataset.wadaiOrigParentId ? document.getElementById(inp.dataset.wadaiOrigParentId) : null;
-      var candidates = [];
-      if (origParent) candidates.push(origParent);
-      if (form) {
-        form.querySelectorAll("div, label, .form-group, .field, .col").forEach(function (el) {
-          if (el.contains(panel) || panel.contains(el)) return;
-          var t = (el.textContent || "").trim();
-          if ((t.indexOf("\u500b\u5225\u5951\u7d04\u671f\u9593") !== -1) && !el.querySelector("input, select, textarea")) {
-            candidates.push(el);
-          }
-        });
-      }
-      candidates.forEach(function (el) {
-        if (el && el !== stash && !el.contains(panel)) {
-          el.style.setProperty("display", "none", "important");
-        }
-      });
-    });
-  }
-
-  function relocateContractInputsToCalendar(panel, startInp, endInp) {
-    var inputsRow = panel.querySelector(".wadai-range-inputs");
-    if (!inputsRow || !startInp || !endInp) return;
-
-    var fields = inputsRow.querySelectorAll(".wadai-range-field");
-    var fStart = fields[0];
-    var fEnd = fields[1];
-    if (!fStart || !fEnd) return;
-
-    function place(slot, inp) {
-      slot.querySelectorAll("input").forEach(function (el) {
-        if (el !== inp) el.remove();
-      });
-      if (inp.parentElement !== slot) {
-        slot.appendChild(inp);
-      }
-      inp.style.setProperty("display", "block", "important");
-      inp.style.width = "100%";
-      inp.style.padding = "9px 12px";
-      inp.style.border = "1px solid #cbd5e1";
-      inp.style.borderRadius = "10px";
-      inp.style.fontSize = "14px";
-      inp.style.color = "#0f172a";
-      inp.style.background = "#ffffff";
-    }
-
-    place(fStart, startInp);
-    place(fEnd, endInp);
-    hideDuplicateWrappers(panel, startInp, endInp);
-  }
-
 
   function mountDualCalendar() {
     var form = document.getElementById("deptEditorForm");
     var startInp = document.getElementById(START_ID);
     var endInp = document.getElementById(END_ID);
     if (!form || !startInp || !endInp) return;
-    bindSourceInputs();
 
     var host = document.getElementById("wadai_dual_range_cal_host");
     var panel;
@@ -2616,37 +2565,31 @@ form textarea.is-filled {
       host.appendChild(panel);
       syncView(startInp, endInp);
     } else {
-      panel = host.querySelector(".wadai-range-cal");
-      if (!panel) {
-        panel = document.createElement("div");
-        panel.className = "wadai-range-cal";
-        host.appendChild(panel);
-      }
+      panel = host.querySelector(".wadai-range-cal") || host.appendChild(document.createElement("div"));
+      panel.className = "wadai-range-cal";
     }
 
     var extra = document.getElementById("wadai_dept_extra_row");
     if (extra && extra.parentElement) {
-      if (extra.nextElementSibling !== host) {
-        extra.insertAdjacentElement("afterend", host);
-      }
+      if (extra.nextElementSibling !== host) extra.insertAdjacentElement("afterend", host);
     } else if (host.parentElement !== form) {
       form.appendChild(host);
     }
 
+    bindInputsOnce(startInp, endInp, panel, form);
+
     var active = document.activeElement;
-    var typingInside = active && panel.contains(active) && active.tagName === "INPUT";
-    var curS = panel.querySelectorAll('.wadai-range-inputs input')[0];
-    var curE = panel.querySelectorAll('.wadai-range-inputs input')[1];
-    var sig = [startInp.value, endInp.value, curS ? curS.value : '', curE ? curE.value : '', state.mode, state.viewY, state.viewM].join("|");
-    if (!typingInside && (sig !== state.lastSig || !panel.children.length)) {
+    var typingInside = active && (active === startInp || active === endInp);
+    var sig = [startInp.value, endInp.value, state.mode, state.viewY, state.viewM].join("|");
+    if (!typingInside && (sig !== state.lastSig || !panel.querySelector(".wadai-range-body"))) {
       state.lastSig = sig;
-      renderPanel(panel, startInp, endInp);
+      renderCalendarBody(panel, form, startInp, endInp);
     }
   }
 
   document.addEventListener("DOMContentLoaded", mountDualCalendar);
   document.addEventListener("click", function () { setTimeout(mountDualCalendar, 60); }, true);
-  setInterval(mountDualCalendar, 400);
+  setInterval(mountDualCalendar, 500);
 })();
 </script>
 
