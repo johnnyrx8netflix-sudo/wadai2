@@ -598,9 +598,9 @@ form textarea.is-filled {
     <div class="modal-tabs" role="tablist">
       <button type="button" class="modal-tab-btn is-active" data-tab="departments">1. 部署一覧 ({{ editing_client.departments.count }})</button>
       <button type="button" class="modal-tab-btn" data-tab="company">2. 会社基本</button>
-      <button type="button" class="modal-tab-btn" data-tab="manager">4. 派遣先責任者</button>
-      <button type="button" class="modal-tab-btn" data-tab="shifts">6. シフト・休憩</button>
-      <button type="button" class="modal-tab-btn" data-tab="contract">7. 契約・請求</button>
+      <button type="button" class="modal-tab-btn" data-tab="manager">3. 派遣先責任者</button>
+      <button type="button" class="modal-tab-btn" data-tab="shifts">4. シフト・休憩</button>
+      <button type="button" class="modal-tab-btn" data-tab="contract">5. 契約・請求</button>
       </div>
     {% endif %}
 
@@ -1747,17 +1747,71 @@ form textarea.is-filled {
 
 </script>
 
+
 <!-- WADAI_COMPANY_SIGNED_DATE_TOP -->
 <script>
 (function () {
   var initialVal = "{{ editing_client.contract_signed_date|date:'Y-m-d'|default:''|escapejs }}";
 
-  function removeUnusedTabs() {
-    ["representative", "commander", "memo"].forEach(function (key) {
-      document.querySelectorAll('.modal-tab-btn[data-tab="' + key + '"], .modal-pane[data-pane="' + key + '"]').forEach(function (el) {
-        el.remove();
-      });
+  function renumberTabs() {
+    var btns = Array.prototype.slice.call(document.querySelectorAll(".modal-tab-btn"));
+    var n = 1;
+    btns.forEach(function (btn) {
+      var txt = (btn.textContent || "").trim();
+      if (!txt) return;
+      var cleaned = txt.replace(/^\d+\.\s*/, "");
+      btn.textContent = n + ". " + cleaned;
+      n += 1;
     });
+  }
+
+  function openCalendar(inp) {
+    if (!inp) return;
+    if (inp._flatpickr) {
+      inp._flatpickr.open();
+      return;
+    }
+    if (typeof inp.showPicker === "function") {
+      try { inp.showPicker(); return; } catch (e) {}
+    }
+    inp.focus();
+  }
+
+  function cleanupButtonsAndBindInput(row) {
+    if (!row) return;
+    row.querySelectorAll("button").forEach(function (btn) {
+      if ((btn.textContent || "").indexOf("?????") !== -1 || btn.closest(".flatpickr-wrapper")) {
+        var parent = btn.parentElement;
+        btn.remove();
+        if (parent && parent !== row && parent.children.length === 0 && !parent.querySelector("input")) {
+          parent.remove();
+        }
+      }
+    });
+
+    var inp = row.querySelector('[name="contract_signed_date"]');
+    if (!inp) return;
+
+    if (inp.type === "date") {
+      inp.type = "text";
+      inp.placeholder = "? / ? / ????";
+    }
+    inp.style.width = "100%";
+    inp.style.cursor = "pointer";
+
+    if (window.flatpickr && !inp._flatpickr) {
+      window.flatpickr(inp, {
+        dateFormat: "Y-m-d",
+        allowInput: true,
+        clickOpens: true
+      });
+    }
+
+    if (!inp.dataset.wadaiCalBound) {
+      inp.dataset.wadaiCalBound = "1";
+      inp.addEventListener("click", function () { openCalendar(inp); });
+      inp.addEventListener("focus", function () { openCalendar(inp); });
+    }
   }
 
   function ensureSignedDateField() {
@@ -1767,7 +1821,6 @@ form textarea.is-filled {
             || document.querySelector('.modal-pane[data-pane="company"] .slot-items');
     if (!slot) return;
 
-    // rawCompanyFormSource ???? contract_signed_date ???/??????ID???
     var rawInp = document.querySelector('#rawCompanyFormSource [name="contract_signed_date"]');
     if (rawInp && !initialVal && rawInp.value) {
       initialVal = rawInp.value;
@@ -1775,7 +1828,10 @@ form textarea.is-filled {
     var rawRow = rawInp ? rawInp.closest("p, div") : null;
     if (rawRow) rawRow.remove();
 
-    var row = slot.querySelector('[data-wadai-signed-date-row="1"]');
+    var rows = Array.prototype.slice.call(slot.querySelectorAll('[data-wadai-signed-date-row="1"]'));
+    var row = rows[0];
+    rows.slice(1).forEach(function (extra) { extra.remove(); });
+
     if (!row) {
       row = document.createElement("p");
       row.setAttribute("data-wadai-signed-date-row", "1");
@@ -1786,45 +1842,23 @@ form textarea.is-filled {
 
       var lbl = document.createElement("label");
       lbl.setAttribute("for", "id_contract_signed_date");
-      lbl.textContent = "\u5951\u7d04\u7de0\u7d50\u65e5:";
+      lbl.textContent = "?????:";
       lbl.style.fontSize = "12.5px";
       lbl.style.fontWeight = "700";
       lbl.style.color = "#334155";
 
-      var box = document.createElement("div");
-      box.style.display = "flex";
-      box.style.gap = "8px";
-      box.style.alignItems = "center";
-
       var inp = document.createElement("input");
-      inp.type = "date";
+      inp.type = "text";
       inp.id = "id_contract_signed_date";
       inp.name = "contract_signed_date";
       inp.value = initialVal;
-      inp.style.flex = "1";
-      inp.style.padding = "10px 12px";
-      inp.style.border = "1px solid #93c5fd";
-      inp.style.borderRadius = "8px";
-      inp.style.background = "#eff6ff";
+      inp.placeholder = "? / ? / ????";
+      inp.autocomplete = "off";
 
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "btn-secondary";
-      btn.textContent = "\u30ab\u30ec\u30f3\u30c0\u30fc";
-      btn.style.whiteSpace = "nowrap";
-      btn.addEventListener("click", function () {
-        if (inp._flatpickr) {
-          inp._flatpickr.open();
-        } else if (typeof inp.showPicker === "function") {
-          inp.showPicker();
-        } else {
-          inp.focus();
-        }
-      });
-
-      box.append(inp, btn);
-      row.append(lbl, box);
+      row.append(lbl, inp);
     }
+
+    cleanupButtonsAndBindInput(row);
 
     var nameEl = slot.querySelector('[name="name"], #id_name');
     var nameRow = nameEl ? nameEl.closest("p, .field-group, .form-group, div") : null;
@@ -1837,14 +1871,14 @@ form textarea.is-filled {
   }
 
   function runAll() {
-    removeUnusedTabs();
+    renumberTabs();
     ensureSignedDateField();
   }
 
   var t = null;
   new MutationObserver(function () {
     clearTimeout(t);
-    t = setTimeout(runAll, 20);
+    t = setTimeout(runAll, 30);
   }).observe(document.documentElement, { childList: true, subtree: true });
 
   document.addEventListener("DOMContentLoaded", runAll);
