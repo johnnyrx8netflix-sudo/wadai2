@@ -2753,10 +2753,12 @@ function renderRehireCal() {
 </body>
 </html>
 
-<!-- WADAI_DUAL_DATE_PICKER_V1 -->
+
+
+<!-- WADAI_CONTRACT_MODAL_DUAL_CAL_FIX -->
 <style>
 .wadai-dual-cal {
-  margin-top: 10px;
+  margin-top: 12px;
   padding: 16px;
   border: 1px solid #dbeafe;
   border-radius: 16px;
@@ -2814,6 +2816,15 @@ function renderRehireCal() {
 </style>
 <script>
 (function () {
+  var L = {
+    startSel: "\u958b\u59cb\u65e5\u3092\u9078\u629e",
+    endSel: "\u7d42\u4e86\u65e5\u3092\u9078\u629e",
+    modalKey: "\u5951\u7d04\u4f5c\u6210\u524d\u306e\u5165\u529b",
+    startKey: "\u958b\u59cb\u65e5",
+    endKey: "\u7d42\u4e86\u65e5",
+    ym: function (y, m) { return y + "\u5e74" + (m + 1) + "\u6708"; },
+    dows: ["\u65e5", "\u6708", "\u706b", "\u6c34", "\u6728", "\u91d1", "\u571f"]
+  };
   function pad(n) { return String(n).padStart(2, "0"); }
   function toISO(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
   function parseISO(v) {
@@ -2822,87 +2833,86 @@ function renderRehireCal() {
     var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
     return isNaN(dt.getTime()) ? null : dt;
   }
-  function labelOf(inp) {
-    if (inp.id) {
-      var lbl = document.querySelector('label[for="' + inp.id + '"]');
-      if (lbl && lbl.textContent.trim()) return lbl.textContent.replace(/\*/g, "").trim();
+  function findContractModal() {
+    var nodes = Array.from(document.querySelectorAll(".modal-card, .app-modal, .modal, [role='dialog'], div"));
+    for (var i = nodes.length - 1; i >= 0; i--) {
+      var el = nodes[i];
+      if (el.offsetParent === null) continue;
+      var t = el.textContent || "";
+      if (t.indexOf(L.modalKey) !== -1 && t.indexOf(L.startKey) !== -1 && t.indexOf(L.endKey) !== -1) {
+        var inputs = Array.from(el.querySelectorAll("input")).filter(function (inp) {
+          var tp = (inp.type || "").toLowerCase();
+          return tp !== "hidden" && tp !== "checkbox" && tp !== "radio" && tp !== "button" && tp !== "submit";
+        });
+        if (inputs.length >= 3) return { modal: el, hire: inputs[0], start: inputs[1], end: inputs[2] };
+        if (inputs.length >= 2) return { modal: el, hire: null, start: inputs[inputs.length - 2], end: inputs[inputs.length - 1] };
+      }
     }
-    var wrap = inp.closest(".field-group, .form-group, div");
-    var t = wrap ? (wrap.querySelector("label") || {}).textContent : "";
-    return (t || inp.name || "??").replace(/\*/g, "").trim();
+    return null;
   }
-  function findPairs(scope) {
-    var inputs = Array.from(scope.querySelectorAll('input[type="date"], input[name*="date" i], input[id*="date" i], input[name*="start" i], input[name*="end" i]'))
-      .filter(function (el) { return !["hidden", "checkbox", "radio", "button", "submit"].includes((el.type || "").toLowerCase()); });
-    var starts = inputs.filter(function (el) { return /start|begin|from|??|???/i.test((el.name || "") + " " + (el.id || "") + " " + labelOf(el)); });
-    var ends = inputs.filter(function (el) { return /end|finish|to|??|???/i.test((el.name || "") + " " + (el.id || "") + " " + labelOf(el)); });
-    var pairs = [];
-    starts.forEach(function (s, idx) {
-      var e = ends[idx] || ends[0];
-      if (e && e !== s) pairs.push([s, e]);
-    });
-    return pairs;
-  }
-  function mountDual(startInp, endInp) {
-    if (startInp.dataset.wadaiDualMounted) return;
-    startInp.dataset.wadaiDualMounted = "1";
-    endInp.dataset.wadaiDualMounted = "1";
-    [startInp, endInp].forEach(function (inp) {
+  function mount() {
+    var ctx = findContractModal();
+    if (!ctx) return;
+    var host = ctx.modal;
+    if (host.querySelector(".wadai-contract-dual-box")) return;
+
+    [ctx.start, ctx.end].forEach(function (inp) {
       try { if (inp.type === "date") inp.type = "text"; } catch (e) {}
-      inp.placeholder = inp.placeholder || "yyyy/mm/dd";
+      inp.placeholder = "yyyy/mm/dd";
     });
+
+    var anchor = ctx.end.closest(".field-group, .form-group, .grid, .row, div") || ctx.end.parentElement;
+    if (anchor && anchor.parentElement && anchor.parentElement.querySelectorAll("input").length === 1) {
+      anchor = anchor.parentElement;
+    }
 
     var box = document.createElement("div");
-    box.className = "wadai-dual-cal";
-    endInp.parentElement.insertAdjacentElement("afterend", box);
+    box.className = "wadai-dual-cal wadai-contract-dual-box";
+    (anchor || ctx.end.parentElement).insertAdjacentElement("afterend", box);
 
-    var active = "start";
-    var base = parseISO(startInp.value) || parseISO(endInp.value) || new Date();
-    var viewY = base.getFullYear();
-    var viewM = base.getMonth();
+    var mode = "start";
+    var base = parseISO(ctx.start.value) || parseISO(ctx.end.value) || parseISO(ctx.hire && ctx.hire.value) || new Date();
+    var y = base.getFullYear(), m = base.getMonth();
 
     function render() {
       box.innerHTML = "";
       var top = document.createElement("div");
       top.className = "wadai-dual-cal-top";
-
       var modes = document.createElement("div");
       modes.className = "wadai-dual-modes";
-      [["start", labelOf(startInp) + "???"], ["end", labelOf(endInp) + "???"]].forEach(function (m) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "wadai-dual-mode-btn" + (active === m[0] ? " is-active" : "");
-        btn.textContent = m[1];
-        btn.onclick = function () { active = m[0]; render(); };
-        modes.appendChild(btn);
+      [["start", L.startSel], ["end", L.endSel]].forEach(function (item) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "wadai-dual-mode-btn" + (mode === item[0] ? " is-active" : "");
+        b.textContent = item[1];
+        b.onclick = function () { mode = item[0]; render(); };
+        modes.appendChild(b);
       });
-
       var nav = document.createElement("div");
       nav.className = "wadai-dual-nav";
       var prev = document.createElement("button"); prev.type = "button"; prev.textContent = "<";
-      prev.onclick = function () { viewM--; if (viewM < 0) { viewM = 11; viewY--; } render(); };
-      var title = document.createElement("div"); title.className = "wadai-dual-month"; title.textContent = viewY + "?" + (viewM + 1) + "?";
+      prev.onclick = function () { m--; if (m < 0) { m = 11; y--; } render(); };
+      var title = document.createElement("div"); title.className = "wadai-dual-month"; title.textContent = L.ym(y, m);
       var next = document.createElement("button"); next.type = "button"; next.textContent = ">";
-      next.onclick = function () { viewM++; if (viewM > 11) { viewM = 0; viewY++; } render(); };
+      next.onclick = function () { m++; if (m > 11) { m = 0; y++; } render(); };
       nav.append(prev, title, next);
       top.append(modes, nav);
       box.appendChild(top);
 
       var grid = document.createElement("div");
       grid.className = "wadai-dual-grid";
-      ["?", "?", "?", "?", "?", "?", "?"].forEach(function (d) {
+      L.dows.forEach(function (d) {
         var h = document.createElement("div"); h.className = "wadai-dual-dow"; h.textContent = d; grid.appendChild(h);
       });
-      var firstDow = new Date(viewY, viewM, 1).getDay();
-      var days = new Date(viewY, viewM + 1, 0).getDate();
-      for (var i = 0; i < firstDow; i++) {
+      var first = new Date(y, m, 1).getDay();
+      var days = new Date(y, m + 1, 0).getDate();
+      for (var i = 0; i < first; i++) {
         var sp = document.createElement("button"); sp.type = "button"; sp.className = "wadai-dual-day"; sp.disabled = true; grid.appendChild(sp);
       }
-      var sDt = parseISO(startInp.value);
-      var eDt = parseISO(endInp.value);
+      var sDt = parseISO(ctx.start.value), eDt = parseISO(ctx.end.value);
       for (var d = 1; d <= days; d++) {
         (function (dayNum) {
-          var cur = new Date(viewY, viewM, dayNum);
+          var cur = new Date(y, m, dayNum);
           var btn = document.createElement("button");
           btn.type = "button";
           btn.className = "wadai-dual-day";
@@ -2911,16 +2921,16 @@ function renderRehireCal() {
           if (eDt && cur.getTime() === eDt.getTime()) btn.classList.add("is-end");
           if (sDt && eDt && cur > sDt && cur < eDt) btn.classList.add("is-range");
           btn.onclick = function () {
-            var iso = toISO(viewY, viewM, dayNum);
-            if (active === "start") {
-              startInp.value = iso;
-              startInp.dispatchEvent(new Event("input", { bubbles: true }));
-              startInp.dispatchEvent(new Event("change", { bubbles: true }));
-              active = "end";
+            var iso = toISO(y, m, dayNum);
+            if (mode === "start") {
+              ctx.start.value = iso;
+              ctx.start.dispatchEvent(new Event("input", { bubbles: true }));
+              ctx.start.dispatchEvent(new Event("change", { bubbles: true }));
+              mode = "end";
             } else {
-              endInp.value = iso;
-              endInp.dispatchEvent(new Event("input", { bubbles: true }));
-              endInp.dispatchEvent(new Event("change", { bubbles: true }));
+              ctx.end.value = iso;
+              ctx.end.dispatchEvent(new Event("input", { bubbles: true }));
+              ctx.end.dispatchEvent(new Event("change", { bubbles: true }));
             }
             render();
           };
@@ -2931,12 +2941,7 @@ function renderRehireCal() {
     }
     render();
   }
-  function scan() {
-    document.querySelectorAll("form, .modal-backdrop, .modal-card, .app-modal").forEach(function (scope) {
-      findPairs(scope).forEach(function (pair) { mountDual(pair[0], pair[1]); });
-    });
-  }
-  document.addEventListener("DOMContentLoaded", scan);
-  document.addEventListener("click", function () { setTimeout(scan, 100); }, true);
+  setInterval(mount, 250);
+  document.addEventListener("click", function () { setTimeout(mount, 50); }, true);
 })();
 </script>
