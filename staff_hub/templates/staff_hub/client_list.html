@@ -2556,50 +2556,81 @@ form textarea.is-filled {
   }
 
 
+  function normalizeDateForSubmit(val) {
+    if (!val) return "";
+    var t = String(val).trim();
+    var m = t.match(/^(\d{4})[\u5e74\/-](\d{1,2})[\u6708\/-](\d{1,2})\u65e5?$/);
+    if (!m) return t;
+    return m[1] + "-" + m[2].padStart(2, "0") + "-" + m[3].padStart(2, "0");
+  }
+
+  function syncContractFieldsIntoForm(form) {
+    if (!form) return;
+    var pairs = [
+      ["dept_contract_start_date", START_ID],
+      ["dept_contract_end_date", END_ID]
+    ];
+    pairs.forEach(function (pair) {
+      var fieldName = pair[0];
+      var elId = pair[1];
+      var inp = document.getElementById(elId) || form.querySelector('[name="' + fieldName + '"]') || document.querySelector('[name="' + fieldName + '"]');
+      var rawVal = inp ? inp.value : "";
+      var normVal = normalizeDateForSubmit(rawVal);
+
+      // ????? hidden ???????????????
+      form.querySelectorAll('input[type="hidden"][name="' + fieldName + '"]').forEach(function (h) {
+        h.remove();
+      });
+
+      if (inp) {
+        inp.disabled = false;
+        inp.name = fieldName;
+        if (!form.contains(inp)) {
+          var hidden = document.createElement("input");
+          hidden.type = "hidden";
+          hidden.name = fieldName;
+          hidden.value = normVal || rawVal;
+          form.appendChild(hidden);
+        } else if (normVal && /^\d{4}-\d{2}-\d{2}$/.test(normVal) && inp.type === "date") {
+          inp.value = normVal;
+        }
+      }
+    });
+  }
+
   function ensureFormSubmitSync() {
     var form = document.getElementById("deptEditorForm");
-    if (!form || form.dataset.wadaiSubmitBound === "1") return;
-    form.dataset.wadaiSubmitBound = "1";
+    if (form && form.dataset.wadaiSubmitBound !== "1") {
+      form.dataset.wadaiSubmitBound = "1";
+      form.addEventListener("submit", function () {
+        syncContractFieldsIntoForm(form);
+        var fd = new FormData(form);
+        console.log("[WADAI_DEPT_SUBMIT]", {
+          start: fd.get("dept_contract_start_date"),
+          end: fd.get("dept_contract_end_date"),
+          billing_rate: fd.get("billing_rate"),
+          payment_terms: fd.get("payment_terms")
+        });
+      }, true);
+    }
 
-    form.addEventListener("submit", function () {
-      var startInp = document.getElementById(START_ID) || document.querySelector('[name="dept_contract_start_date"]');
-      var endInp = document.getElementById(END_ID) || document.querySelector('[name="dept_contract_end_date"]');
-
-      [
-        [startInp, "dept_contract_start_date"],
-        [endInp, "dept_contract_end_date"]
-      ].forEach(function (pair) {
-        var inp = pair[0];
-        var expectedName = pair[1];
-        if (!inp) return;
-        inp.disabled = false;
-        if (!inp.getAttribute("name")) inp.setAttribute("name", expectedName);
-
-        // ?? form ????? form ?? hidden ????????? name ????????? hidden ????
-        var syncId = "wadai_sync_" + expectedName;
-        var syncEl = document.getElementById(syncId);
-        if (!form.contains(inp)) {
-          if (!syncEl) {
-            syncEl = document.createElement("input");
-            syncEl.type = "hidden";
-            syncEl.id = syncId;
-            syncEl.name = expectedName;
-            form.appendChild(syncEl);
+    if (!window.__wadaiFetchPatched && typeof window.fetch === "function") {
+      window.__wadaiFetchPatched = true;
+      var origFetch = window.fetch.bind(window);
+      window.fetch = function (input, init) {
+        try {
+          var f = document.getElementById("deptEditorForm");
+          if (f && init && init.body instanceof FormData) {
+            syncContractFieldsIntoForm(f);
+            var sEl = document.getElementById(START_ID);
+            var eEl = document.getElementById(END_ID);
+            if (sEl && sEl.value) init.body.set("dept_contract_start_date", sEl.value);
+            if (eEl && eEl.value) init.body.set("dept_contract_end_date", eEl.value);
           }
-          syncEl.value = inp.value || "";
-        } else if (syncEl) {
-          syncEl.remove();
-        }
-      });
-
-      var fd = new FormData(form);
-      console.log("[WADAI_DEPT_SUBMIT]", {
-        dept_contract_start_date: fd.get("dept_contract_start_date"),
-        dept_contract_end_date: fd.get("dept_contract_end_date"),
-        billing_rate: fd.get("billing_rate"),
-        payment_terms: fd.get("payment_terms")
-      });
-    }, true);
+        } catch (_) {}
+        return origFetch(input, init);
+      };
+    }
   }
 
   function mountDualCalendar() {
