@@ -654,7 +654,7 @@ form textarea.is-filled {
               data-shift-3-break-bands="{{ dept.shift_3_break_bands|default:''|escape }}"
               data-break-noon="{{ dept.break_noon|default:''|escape }}"
               data-break-evening="{{ dept.break_evening|default:''|escape }}"
-            >フォームで編集 →</button>
+             data-billing-rate="{{ dept.billing_rate|default:'' }} data-payment-terms="{{ dept.payment_terms|default:'' }}">フォームで編集 →</button>
           </div>
           {% empty %}
           <div style="padding:16px;border:1px dashed #cbd5e1;border-radius:10px;color:#64748b;">
@@ -1461,6 +1461,10 @@ form textarea.is-filled {
     loadHiddenIntoShiftCards();
     if (deptTitle) deptTitle.textContent = "新規部署を追加";
     if (deptSubmitBtn) deptSubmitBtn.textContent = "部署を保存";
+    var rEl = document.getElementById("dept_billing_rate");
+    var tEl = document.getElementById("dept_payment_terms");
+    if (rEl) rEl.value = btn.getAttribute("data-billing-rate") || "";
+    if (tEl) tEl.value = btn.getAttribute("data-payment-terms") || "";
     deptPanel.style.display = "block";
     initCalendars(deptPanel);
     var nameInput = document.getElementById("dept_name");
