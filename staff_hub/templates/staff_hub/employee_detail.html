@@ -388,6 +388,69 @@ body{margin:0;font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-ser
   .info-grid-2{grid-template-columns:1fr}
   .hero-name{font-size:21px}
 }
+/* === WADAI_CONTRACT_MODAL_DUAL_CAL_FIX START === */
+.contract-modal-dialog,
+[id*="contractModal"] .modal-dialog,
+[class*="contract-modal"] .modal-content {
+  max-width: 580px;
+  width: 100%;
+}
+.wadai-dual-cal,
+.dual-cal-wrap,
+.dual-cal-panel,
+[data-wadai-dual-cal] {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+.wadai-dual-cal .cal-toolbar,
+.dual-cal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.wadai-dual-cal .cal-grid,
+.dual-cal-grid {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  width: 100%;
+}
+.wadai-dual-cal .cal-day,
+.dual-cal-day,
+.wadai-dual-cal button[data-date] {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  line-height: 36px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.wadai-dual-cal .cal-day:hover,
+.dual-cal-day:hover,
+.wadai-dual-cal button[data-date]:hover {
+  background: rgba(37, 99, 235, 0.10);
+}
+.wadai-dual-cal .is-selected,
+.wadai-dual-cal .is-range-start,
+.wadai-dual-cal .is-range-end {
+  background: #2563eb !important;
+  color: #fff !important;
+}
+.wadai-dual-cal .is-in-range {
+  background: rgba(37, 99, 235, 0.14) !important;
+  border-radius: 0 !important;
+}
+/* === WADAI_CONTRACT_MODAL_DUAL_CAL_FIX END === */
 </style>
 <style>
 /* ADVANCE_PAY_CAL_STYLE */
