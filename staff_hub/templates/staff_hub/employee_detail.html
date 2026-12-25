@@ -2934,6 +2934,21 @@ function renderRehireCal() {
     justify-content: space-between;
   }
 }
+
+.wadai-dual-grid {
+  grid-auto-flow: row;
+  align-items: center;
+}
+.wadai-dual-day[disabled],
+.wadai-dual-day.is-empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+/* ???????????????????? */
+.wadai-dual-cal + div[style*="justify-content:flex-end"],
+.wadai-dual-cal ~ div:last-child {
+  gap: 10px;
+}
 </style>
 <script>
 (function () {
