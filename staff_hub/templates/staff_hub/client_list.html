@@ -1980,18 +1980,35 @@ form textarea.is-filled {
 
 
 
+
 <!-- WADAI_DEPT_UNIFIED -->
 <script>
 (function () {
   var CACHE = {};
 
-  function findShift1Target(form) {
+  function deptIdOf(form) {
+    if (!form) return "";
+    if (form.dataset.deptId) return String(form.dataset.deptId);
+    var m = (form.getAttribute("action") || "").match(/\/departments\/(\d+)\/update\//);
+    if (m) return m[1];
+    var h = form.querySelector('[name="dept_id"], [name="department_id"]');
+    return h && h.value ? String(h.value) : "";
+  }
+
+  function findAnchor(form) {
     if (!form) return null;
-    var els = form.querySelectorAll("h2, h3, h4, h5, label, legend, div");
+    var els = form.querySelectorAll("label, div, span, h2, h3, h4, h5");
     for (var i = 0; i < els.length; i++) {
       var t = (els[i].textContent || "").trim();
-      if (/^1\u76f4(\s|[\uff08(]|$)/.test(t) && t.length < 30) {
+      if (t.indexOf("1\u76f4") === 0 && t.length < 30) {
         return els[i].closest(".card, .shift-card, .box, .panel, fieldset") || els[i];
+      }
+    }
+    for (var j = 0; j < els.length; j++) {
+      var t2 = (els[j].textContent || "").trim();
+      if (t2.indexOf("\u62b5\u89e6\u65e5") !== -1 && t2.length < 30) {
+        var row = els[j].closest(".grid, .row, .form-grid, .mb-3, .mb-4") || els[j].parentElement;
+        if (row && row.parentElement && form.contains(row)) return row.nextElementSibling || row;
       }
     }
     return null;
@@ -2002,6 +2019,9 @@ form textarea.is-filled {
     if (!form) return;
 
     var wrap = document.getElementById("wadai_dept_extra_row");
+    var rInp = document.getElementById("dept_billing_rate");
+    var tInp = document.getElementById("dept_payment_terms");
+
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.id = "wadai_dept_extra_row";
@@ -2011,7 +2031,7 @@ form textarea.is-filled {
       var rLbl = document.createElement("label");
       rLbl.htmlFor = "dept_billing_rate";
       rLbl.textContent = "\u8acb\u6c42\u5358\u4fa1 (\u5186/h)";
-      var rInp = document.createElement("input");
+      rInp = document.createElement("input");
       rInp.id = "dept_billing_rate";
       rInp.name = "billing_rate";
       rInp.type = "number";
@@ -2021,17 +2041,18 @@ form textarea.is-filled {
       rBox.append(rLbl, rInp);
 
       var tBox = document.createElement("div");
+      tBox.style.cssText = "display:flex;flex-direction:column;gap:6px;";
+      rBox.style.cssText = "display:flex;flex-direction:column;gap:6px;";
       var tLbl = document.createElement("label");
       tLbl.htmlFor = "dept_payment_terms";
       tLbl.textContent = "\u7cbe\u7b97\u30fb\u652f\u6255\u3044\u6761\u4ef6";
-      var tInp = document.createElement("input");
+      tInp = document.createElement("input");
       tInp.id = "dept_payment_terms";
       tInp.name = "payment_terms";
       tInp.type = "text";
       tInp.placeholder = "\u4f8b: 15\u5206\u5358\u4f4d";
       tBox.append(tLbl, tInp);
 
-      // ??input???????????????????
       var sample = form.querySelector('input[type="text"], input[type="number"]');
       if (sample && sample.className) {
         rInp.className = sample.className;
@@ -2046,9 +2067,21 @@ form textarea.is-filled {
       wrap.append(rBox, tBox);
     }
 
-    var target = findShift1Target(form);
-    if (target && target.parentElement && wrap.nextElementSibling !== target) {
-      target.parentElement.insertBefore(wrap, target);
+    var anchor = findAnchor(form);
+    if (anchor && anchor.parentElement) {
+      if (anchor.textContent && anchor.textContent.trim().indexOf("1\u76f4") === 0) {
+        if (wrap.nextElementSibling !== anchor) anchor.parentElement.insertBefore(wrap, anchor);
+      } else if (anchor.previousElementSibling !== wrap) {
+        anchor.parentElement.insertBefore(wrap, anchor);
+      }
+    } else if (wrap.parentElement !== form) {
+      form.prepend(wrap);
+    }
+
+    var id = deptIdOf(form);
+    if (id && CACHE[id]) {
+      if (document.activeElement !== rInp && CACHE[id].billing_rate != null) rInp.value = String(CACHE[id].billing_rate);
+      if (document.activeElement !== tInp && CACHE[id].payment_terms != null) tInp.value = String(CACHE[id].payment_terms);
     }
   }
 
@@ -2092,7 +2125,7 @@ form textarea.is-filled {
   }
 
   document.addEventListener("DOMContentLoaded", ensureInputs);
-  document.addEventListener("click", function () { requestAnimationFrame(ensureInputs); }, true);
+  document.addEventListener("click", function () { setTimeout(ensureInputs, 50); }, true);
 })();
 </script>
 
