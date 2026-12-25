@@ -2153,12 +2153,14 @@ form textarea.is-filled {
 </script>
 
 
+
+
 <!-- WADAI_DUAL_RANGE_CALENDAR_V1 -->
 <style>
 #wadai_dual_range_cal_host {
   grid-column: 1 / -1;
   width: 100%;
-  margin: 8px 0 14px;
+  margin: 12px 0 14px;
 }
 .wadai-range-triggers {
   display: flex;
@@ -2167,11 +2169,33 @@ form textarea.is-filled {
 }
 .wadai-range-cal {
   margin-top: 10px;
-  padding: 14px;
+  padding: 16px;
   border: 1px solid #bfdbfe;
-  border-radius: 14px;
+  border-radius: 16px;
   background: #ffffff;
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+.wadai-range-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.wadai-range-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  margin-bottom: 4px;
+}
+.wadai-range-field input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font-size: 14px;
+  color: #0f172a;
+  background: #f8fafc;
 }
 .wadai-range-cal-top {
   display: flex;
@@ -2291,7 +2315,7 @@ form textarea.is-filled {
 
   function parseDate(val) {
     if (!val) return null;
-    var m = String(val).match(/(\d{4})[?\/-](\d{1,2})[?\/-](\d{1,2})/);
+    var m = String(val).match(/(\d{4})[年\/-](\d{1,2})[月\/-](\d{1,2})/);
     if (!m) return null;
     return { y: parseInt(m[1], 10), m: parseInt(m[2], 10), d: parseInt(m[3], 10) };
   }
@@ -2299,18 +2323,19 @@ form textarea.is-filled {
     if (!o) return "";
     return String(o.y) + "-" + String(o.m).padStart(2, "0") + "-" + String(o.d).padStart(2, "0");
   }
-  function fmtJp(y, m, d) {
-    return String(y) + "?" + String(m).padStart(2, "0") + "?" + String(d).padStart(2, "0") + "?";
+  function fmtSlash(o) {
+    if (!o) return "";
+    return String(o.y) + "/" + String(o.m).padStart(2, "0") + "/" + String(o.d).padStart(2, "0");
   }
-
-  function findAnchor(form, startInp, endInp) {
-    var extra = document.getElementById("wadai_dept_extra_row");
-    if (extra && extra.parentElement) return { parent: extra.parentElement, before: extra };
-    var endBox = endInp.closest("div");
-    if (endBox && endBox.parentElement && endBox.parentElement !== form) {
-      return { parent: endBox.parentElement, before: endBox.nextElementSibling };
-    }
-    return { parent: form, before: startInp.nextElementSibling };
+  function fmtJp(y, m, d) {
+    return String(y) + "年" + String(m).padStart(2, "0") + "月" + String(d).padStart(2, "0") + "日";
+  }
+  function syncView(startInp, endInp) {
+    var sObj = parseDate(startInp.value);
+    var eObj = parseDate(endInp.value);
+    var base = (state.mode === "end" ? (eObj || sObj) : (sObj || eObj)) || { y: 2027, m: 1, d: 1 };
+    state.viewY = base.y;
+    state.viewM = base.m;
   }
 
   function renderPanel(panel, startInp, endInp) {
@@ -2323,18 +2348,65 @@ form textarea.is-filled {
     if (!state.open) return;
 
     panel.innerHTML = "";
+
+    var inputsRow = document.createElement("div");
+    inputsRow.className = "wadai-range-inputs";
+
+    var fStart = document.createElement("div");
+    fStart.className = "wadai-range-field";
+    var lStart = document.createElement("label");
+    lStart.textContent = "開始日";
+    var iStart = document.createElement("input");
+    iStart.type = "text";
+    iStart.placeholder = "yyyy/mm/dd";
+    iStart.value = fmtSlash(sObj);
+    iStart.onchange = function () {
+      var parsed = parseDate(iStart.value);
+      if (parsed) {
+        startInp.value = fmtJp(parsed.y, parsed.m, parsed.d);
+        startInp.dispatchEvent(new Event("change", { bubbles: true }));
+        state.viewY = parsed.y;
+        state.viewM = parsed.m;
+      }
+      renderPanel(panel, startInp, endInp);
+    };
+    fStart.append(lStart, iStart);
+
+    var fEnd = document.createElement("div");
+    fEnd.className = "wadai-range-field";
+    var lEnd = document.createElement("label");
+    lEnd.textContent = "終了日";
+    var iEnd = document.createElement("input");
+    iEnd.type = "text";
+    iEnd.placeholder = "yyyy/mm/dd";
+    iEnd.value = fmtSlash(eObj);
+    iEnd.onchange = function () {
+      var parsed = parseDate(iEnd.value);
+      if (parsed) {
+        endInp.value = fmtJp(parsed.y, parsed.m, parsed.d);
+        endInp.dispatchEvent(new Event("change", { bubbles: true }));
+        state.viewY = parsed.y;
+        state.viewM = parsed.m;
+      }
+      renderPanel(panel, startInp, endInp);
+    };
+    fEnd.append(lEnd, iEnd);
+
+    inputsRow.append(fStart, fEnd);
+    panel.appendChild(inputsRow);
+
     var top = document.createElement("div");
     top.className = "wadai-range-cal-top";
 
     var tabS = document.createElement("button");
     tabS.type = "button";
-    tabS.textContent = "??????";
+    tabS.textContent = "開始日を選択";
     tabS.className = "wadai-range-tab" + (state.mode === "start" ? " is-active" : "");
     tabS.onclick = function () { state.mode = "start"; syncView(startInp, endInp); renderPanel(panel, startInp, endInp); };
 
     var tabE = document.createElement("button");
     tabE.type = "button";
-    tabE.textContent = "??????";
+    tabE.textContent = "終了日を選択";
     tabE.className = "wadai-range-tab" + (state.mode === "end" ? " is-active" : "");
     tabE.onclick = function () { state.mode = "end"; syncView(startInp, endInp); renderPanel(panel, startInp, endInp); };
 
@@ -2350,7 +2422,7 @@ form textarea.is-filled {
     };
     var ym = document.createElement("div");
     ym.className = "wadai-range-ym";
-    ym.textContent = state.viewY + "?" + state.viewM + "?";
+    ym.textContent = state.viewY + "年" + state.viewM + "月";
     var nextBtn = document.createElement("button");
     nextBtn.type = "button";
     nextBtn.textContent = ">";
@@ -2365,7 +2437,7 @@ form textarea.is-filled {
 
     var dow = document.createElement("div");
     dow.className = "wadai-range-dow";
-    ["?", "?", "?", "?", "?", "?", "?"].forEach(function (w) {
+    ["日", "月", "火", "水", "木", "金", "土"].forEach(function (w) {
       var el = document.createElement("div");
       el.textContent = w;
       dow.appendChild(el);
@@ -2411,7 +2483,7 @@ form textarea.is-filled {
     var clearBtn = document.createElement("button");
     clearBtn.type = "button";
     clearBtn.className = "wadai-range-btn-clear";
-    clearBtn.textContent = "???";
+    clearBtn.textContent = "クリア";
     clearBtn.onclick = function () {
       var target = state.mode === "start" ? startInp : endInp;
       target.value = "";
@@ -2421,18 +2493,10 @@ form textarea.is-filled {
     var closeBtn = document.createElement("button");
     closeBtn.type = "button";
     closeBtn.className = "wadai-range-btn-close";
-    closeBtn.textContent = "???";
+    closeBtn.textContent = "閉じる";
     closeBtn.onclick = function () { state.open = false; renderPanel(panel, startInp, endInp); };
     actions.append(clearBtn, closeBtn);
     panel.appendChild(actions);
-  }
-
-  function syncView(startInp, endInp) {
-    var sObj = parseDate(startInp.value);
-    var eObj = parseDate(endInp.value);
-    var base = (state.mode === "end" ? (eObj || sObj) : (sObj || eObj)) || { y: 2027, m: 1, d: 1 };
-    state.viewY = base.y;
-    state.viewM = base.m;
   }
 
   function mountDualCalendar() {
@@ -2452,12 +2516,12 @@ form textarea.is-filled {
       var btnStart = document.createElement("button");
       btnStart.type = "button";
       btnStart.className = "wadai-range-tab is-active";
-      btnStart.textContent = "?????????????";
+      btnStart.textContent = "個別契約期間（開始日）カレンダー";
 
       var btnEnd = document.createElement("button");
       btnEnd.type = "button";
       btnEnd.className = "wadai-range-tab";
-      btnEnd.textContent = "?????????????";
+      btnEnd.textContent = "個別契約期間（終了日）カレンダー";
 
       var panel = document.createElement("div");
       panel.className = "wadai-range-cal";
@@ -2484,13 +2548,13 @@ form textarea.is-filled {
       host.append(triggers, panel);
     }
 
-    var anchor = findAnchor(form, startInp, endInp);
-    if (anchor.before && anchor.before.parentElement === anchor.parent) {
-      if (host.nextElementSibling !== anchor.before) {
-        anchor.parent.insertBefore(host, anchor.before);
+    var extra = document.getElementById("wadai_dept_extra_row");
+    if (extra && extra.parentElement) {
+      if (extra.nextElementSibling !== host) {
+        extra.insertAdjacentElement("afterend", host);
       }
-    } else if (host.parentElement !== anchor.parent) {
-      anchor.parent.appendChild(host);
+    } else if (host.parentElement !== form) {
+      form.appendChild(host);
     }
   }
 
