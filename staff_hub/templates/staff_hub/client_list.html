@@ -1977,34 +1977,27 @@ form textarea.is-filled {
 
 
 
+
 <!-- WADAI_DEPT_UNIFIED -->
 <script>
 (function () {
   var CACHE = {};
-  var placed = false;
 
-  function findModalRoot() {
-    var form = document.getElementById("deptEditorForm");
+  function findShift1Card(form) {
     if (!form) return null;
-    return form.closest(".modal, .modal-dialog, .modal-content, [role='dialog']") || form.parentElement;
-  }
-
-  function findShift1Card(root) {
-    if (!root) return null;
-    var nodes = root.querySelectorAll("h1,h2,h3,h4,h5,h6,label,strong,div,span");
-    for (var i = 0; i < nodes.length; i++) {
-      var t = (nodes[i].textContent || "").trim();
-      if (/^1?(\s|[?(]|$)/.test(t) && t.length < 30) {
-        return nodes[i].closest(".card, .shift-card, .box, .panel, fieldset") || nodes[i].parentElement;
+    var headings = form.querySelectorAll("h2, h3, h4, h5, label, legend");
+    for (var i = 0; i < headings.length; i++) {
+      var t = (headings[i].textContent || "").trim();
+      if (/^1?(\s|[?(]|$)/.test(t)) {
+        return headings[i].closest(".card, .shift-card, .box, .panel, fieldset") || headings[i].parentElement;
       }
     }
     return null;
   }
 
-  function placeOnce() {
+  function ensureInputs() {
     var form = document.getElementById("deptEditorForm");
-    var root = findModalRoot();
-    if (!form || !root) return;
+    if (!form) return;
 
     var wrap = document.getElementById("wadai_dept_extra_row");
     if (!wrap) {
@@ -2022,16 +2015,11 @@ form textarea.is-filled {
         '</div>';
     }
 
-    var target = findShift1Card(root);
+    var target = findShift1Card(form);
     if (target && target.parentElement && wrap.nextElementSibling !== target) {
       target.parentElement.insertBefore(wrap, target);
-      placed = true;
-    } else if (!placed) {
-      var footer = root.querySelector(".modal-footer, .actions, .form-actions");
-      if (footer && footer.parentElement && wrap.nextElementSibling !== footer) {
-        footer.parentElement.insertBefore(wrap, footer);
-        placed = true;
-      }
+    } else if (wrap.parentElement !== form) {
+      form.prepend(wrap);
     }
   }
 
@@ -2065,8 +2053,7 @@ form textarea.is-filled {
           res.clone().json().then(function (data) {
             var rows = Array.isArray(data) ? data : (data && data.departments) || [];
             rows.forEach(function (d) { if (d && d.id != null) CACHE[String(d.id)] = d; });
-            placed = false;
-            placeOnce();
+            requestAnimationFrame(ensureInputs);
           }).catch(function () {});
         }
         return res;
@@ -2075,12 +2062,12 @@ form textarea.is-filled {
     window.fetch._wadaiUnified = true;
   }
 
-  setInterval(function () {
-    if (document.getElementById("deptEditorForm") && !document.getElementById("wadai_dept_extra_row")) {
-      placed = false;
-      placeOnce();
-    }
-  }, 500);
+  document.addEventListener("DOMContentLoaded", function () {
+    ensureInputs();
+  });
+  document.addEventListener("click", function () {
+    requestAnimationFrame(ensureInputs);
+  }, true);
 })();
 </script>
 
