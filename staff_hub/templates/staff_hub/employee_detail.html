@@ -2949,6 +2949,14 @@ function renderRehireCal() {
 .wadai-dual-cal ~ div:last-child {
   gap: 10px;
 }
+
+/* wadai-dual-cal-span-fix */
+.wadai-dual-cal { grid-column: 1 / -1; width: 100%; max-width: 100%; }
+.wadai-dual-cal + div[style*="display:flex"],
+.wadai-dual-cal ~ div[style*="justify-content:flex-end"] {
+  justify-content: space-between !important;
+  gap: 12px;
+}
 </style>
 <script>
 (function () {
@@ -2998,12 +3006,13 @@ function renderRehireCal() {
     });
 
     var anchor = ctx.end.closest(".field-group, .form-group, .grid, .row, div") || ctx.end.parentElement;
-    if (anchor && anchor.parentElement && anchor.parentElement.querySelectorAll("input").length === 1) {
+    if (anchor && anchor.parentElement && anchor.parentElement.querySelectorAll("input").length <= 2) {
       anchor = anchor.parentElement;
     }
 
     var box = document.createElement("div");
     box.className = "wadai-dual-cal wadai-contract-dual-box";
+    box.style.gridColumn = "1 / -1";
     (anchor || ctx.end.parentElement).insertAdjacentElement("afterend", box);
 
     var mode = "start";
