@@ -2567,33 +2567,35 @@ form textarea.is-filled {
   function syncContractFieldsIntoForm(form) {
     if (!form) return;
     var pairs = [
-      ["dept_contract_start_date", START_ID],
-      ["dept_contract_end_date", END_ID]
+      ["contract_start_date", START_ID],
+      ["contract_end_date", END_ID]
     ];
     pairs.forEach(function (pair) {
       var fieldName = pair[0];
       var elId = pair[1];
       var inp = document.getElementById(elId) || form.querySelector('[name="' + fieldName + '"]') || document.querySelector('[name="' + fieldName + '"]');
-      var rawVal = inp ? inp.value : "";
-      var normVal = normalizeDateForSubmit(rawVal);
+      if (!inp) return;
 
-      // ????? hidden ???????????????
-      form.querySelectorAll('input[type="hidden"][name="' + fieldName + '"]').forEach(function (h) {
+      var normVal = normalizeDateForSubmit(inp.value);
+      inp.disabled = false;
+      inp.name = fieldName;
+
+      form.querySelectorAll('input[type="hidden"][name="dept_' + fieldName + '"], input[type="hidden"][name="' + fieldName + '"]').forEach(function (h) {
         h.remove();
       });
 
-      if (inp) {
-        inp.disabled = false;
-        inp.name = fieldName;
-        if (!form.contains(inp)) {
-          var hidden = document.createElement("input");
-          hidden.type = "hidden";
-          hidden.name = fieldName;
-          hidden.value = normVal || rawVal;
-          form.appendChild(hidden);
-        } else if (normVal && /^\d{4}-\d{2}-\d{2}$/.test(normVal) && inp.type === "date") {
+      if (normVal && /^\d{4}-\d{2}-\d{2}$/.test(normVal)) {
+        if (inp.type === "date") {
           inp.value = normVal;
         }
+      }
+
+      if (!form.contains(inp)) {
+        var hidden = document.createElement("input");
+        hidden.type = "hidden";
+        hidden.name = fieldName;
+        hidden.value = normVal || inp.value || "";
+        form.appendChild(hidden);
       }
     });
   }
@@ -2604,13 +2606,6 @@ form textarea.is-filled {
       form.dataset.wadaiSubmitBound = "1";
       form.addEventListener("submit", function () {
         syncContractFieldsIntoForm(form);
-        var fd = new FormData(form);
-        console.log("[WADAI_DEPT_SUBMIT]", {
-          start: fd.get("dept_contract_start_date"),
-          end: fd.get("dept_contract_end_date"),
-          billing_rate: fd.get("billing_rate"),
-          payment_terms: fd.get("payment_terms")
-        });
       }, true);
     }
 
@@ -2624,8 +2619,12 @@ form textarea.is-filled {
             syncContractFieldsIntoForm(f);
             var sEl = document.getElementById(START_ID);
             var eEl = document.getElementById(END_ID);
-            if (sEl && sEl.value) init.body.set("dept_contract_start_date", sEl.value);
-            if (eEl && eEl.value) init.body.set("dept_contract_end_date", eEl.value);
+            var sVal = sEl ? normalizeDateForSubmit(sEl.value) : "";
+            var eVal = eEl ? normalizeDateForSubmit(eEl.value) : "";
+            init.body.delete("dept_contract_start_date");
+            init.body.delete("dept_contract_end_date");
+            if (sVal) init.body.set("contract_start_date", sVal);
+            if (eVal) init.body.set("contract_end_date", eVal);
           }
         } catch (_) {}
         return origFetch(input, init);
