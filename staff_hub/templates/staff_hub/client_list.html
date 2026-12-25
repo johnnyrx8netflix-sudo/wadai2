@@ -2384,8 +2384,23 @@ form textarea.is-filled {
     if (sCell && !sCell.contains(panel)) sCell.style.setProperty("display", "none", "important");
     if (eCell && !eCell.contains(panel)) eCell.style.setProperty("display", "none", "important");
 
+    inputsRow.style.setProperty("display", "grid", "important");
+    fStart.style.setProperty("display", "block", "important");
+    fEnd.style.setProperty("display", "block", "important");
+
     if (startInp.parentElement !== fStart) fStart.appendChild(startInp);
     if (endInp.parentElement !== fEnd) fEnd.appendChild(endInp);
+
+    // ?????? display:none ?????????
+    [startInp, endInp].forEach(function (inp) {
+      var cur = inp.parentElement;
+      while (cur && cur !== panel.parentElement && cur !== document.body) {
+        if (getComputedStyle(cur).display === "none") {
+          cur.style.setProperty("display", cur === inputsRow ? "grid" : "block", "important");
+        }
+        cur = cur.parentElement;
+      }
+    });
 
     styleContractInput(startInp, "yyyy/mm/dd");
     styleContractInput(endInp, "yyyy/mm/dd");
