@@ -49,15 +49,24 @@ class ClientCompanyForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         model_fields = {f.name for f in self._meta.model._meta.fields}
+
+        _shift_labels = {
+            "work_days": "????",
+            "shift_start": "????????",
+            "shift_end": "????????",
+            "break_1_start": "???????",
+            "break_1_end": "???????",
+            "break_2_start": "???????",
+            "break_2_end": "???????",
+            "break_3_start": "???????",
+            "break_3_end": "???????",
+        }
         for fname in COMPANY_SHIFT_FIELDS:
             if fname in model_fields and fname not in self.fields:
                 if fname == "work_days":
-                    self.fields[fname] = forms.CharField(required=False)
+                    self.fields[fname] = forms.CharField(required=False, label=_shift_labels.get(fname, fname))
                 else:
-                    self.fields[fname] = forms.CharField(
-                        required=False,
-                        widget=_time_text_widget(),
-                    )
+                    self.fields[fname] = forms.CharField(required=False, label=_shift_labels.get(fname, fname), widget=_time_text_widget())
 
     class Meta:
         model = ClientCompany
@@ -109,6 +118,7 @@ class ClientDepartmentForm(forms.ModelForm):
             "name",
             "workplace_name",
             "workplace_address",
+            "workplace_phone",
             "phone",
             # 6. 業務内容 / 8. 組織単位
             "job_description",

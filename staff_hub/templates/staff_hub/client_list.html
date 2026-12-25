@@ -556,6 +556,7 @@
               data-job-description="{{ dept.job_description|default:''|escape }}"
               data-workplace-name="{{ dept.workplace_name|default:''|escape }}"
               data-workplace-address="{{ dept.workplace_address|default:''|escape }}"
+                    data-workplace-phone="{{ dept.workplace_phone|default:''|escape }}"
               data-client-manager-name="{{ dept.client_manager_name|default:''|escape }}"
               data-commander-name="{{ dept.commander_name|default:''|escape }}"
               data-contract-start-date="{{ dept.contract_start_date|date:'Y-m-d'|default:'' }}"
@@ -611,6 +612,10 @@
               <div class="field-group">
                 <label for="dept_workplace_address">就業場所住所</label>
                 <input type="text" id="dept_workplace_address" name="workplace_address">
+              </div>
+              <div class="field-group">
+                <label for="dept_workplace_phone">派遣就業場 電話</label>
+                <input type="text" id="dept_workplace_phone" name="workplace_phone" placeholder="例：053-000-0000">
               </div>
               <div class="field-group">
                 <label for="dept_client_manager_name">派遣先責任者</label>
@@ -1426,6 +1431,7 @@
     document.getElementById("dept_job_description").value = jobDesc;
     document.getElementById("dept_workplace_name").value = btn.getAttribute("data-workplace-name") || "";
     document.getElementById("dept_workplace_address").value = btn.getAttribute("data-workplace-address") || "";
+    if (document.getElementById("dept_workplace_phone")) document.getElementById("dept_workplace_phone").value = btn.getAttribute("data-workplace-phone") || "";
     document.getElementById("dept_client_manager_name").value = btn.getAttribute("data-client-manager-name") || "";
     document.getElementById("dept_commander_name").value = btn.getAttribute("data-commander-name") || "";
     setCalendarValue("dept_contract_start_date", btn.getAttribute("data-contract-start-date") || "");

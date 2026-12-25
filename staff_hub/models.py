@@ -79,6 +79,7 @@ class ClientDepartment(models.Model):
     name = models.CharField("部署", max_length=150)
     workplace_name = models.CharField("就業場所 名称", max_length=200, blank=True, default="")
     workplace_address = models.CharField("就業場所 所在地", max_length=255, blank=True, default="")
+    workplace_phone = models.CharField("就業場所 電話", max_length=50, blank=True, default="")
     phone = models.CharField("就業場所 電話", max_length=50, blank=True, default="")
 
     # 6. 業務内容 / 8. 組織単位

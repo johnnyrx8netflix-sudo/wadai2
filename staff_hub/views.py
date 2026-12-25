@@ -575,6 +575,7 @@ def client_department_create(request, client_pk):
         job_description=(request.POST.get("job_description") or "").strip(),
         workplace_name=(request.POST.get("workplace_name") or "").strip(),
         workplace_address=(request.POST.get("workplace_address") or "").strip(),
+        workplace_phone=(request.POST.get("workplace_phone") or "").strip(),
         client_manager_name=(request.POST.get("client_manager_name") or "").strip(),
         commander_name=(request.POST.get("commander_name") or "").strip(),
         conflict_date=(request.POST.get("conflict_date") or "").strip(),
@@ -610,6 +611,7 @@ def client_department_update(request, client_pk, dept_pk):
     dept.job_description = (request.POST.get("job_description") or "").strip()
     dept.workplace_name = (request.POST.get("workplace_name") or "").strip()
     dept.workplace_address = (request.POST.get("workplace_address") or "").strip()
+    dept.workplace_phone = (request.POST.get("workplace_phone") or "").strip()
     dept.client_manager_name = (request.POST.get("client_manager_name") or "").strip()
     dept.commander_name = (request.POST.get("commander_name") or "").strip()
     if "conflict_date" in request.POST:
