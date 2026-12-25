@@ -264,7 +264,7 @@
           <th class="lbl">組織単位</th>
           <td colspan="3">
             組織単位：{% if dept and dept.name %}{{ dept.name }}{% elif client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %}
-            役職：{% if client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %}
+            役職：{% if dept and dept.org_unit_title %}{{ dept.org_unit_title }}{% elif client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %}
             氏名：
           </td>
         </tr>
@@ -272,7 +272,7 @@
           <th class="lbl">派遣先責任者</th>
           <td colspan="2">
             部署：{% if client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %}
-            役職：{% if client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %}
+            役職：{% if dept and dept.org_unit_title %}{{ dept.org_unit_title }}{% elif client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %}
             氏名：{% if dept and dept.client_manager_name %}{{ dept.client_manager_name }}{% elif client and client.client_manager_name %}{{ client.client_manager_name }}{% elif client and client.contact_name %}{{ client.contact_name }}{% endif %}
           </td>
           <td class="tel-cell bg-c">Tel {% if client and client.phone %}{{ client.phone }}{% else %}053-433-2611{% endif %}</td>
@@ -589,16 +589,17 @@
         <tr>
           <td class="bg-c" colspan="3">
             <strong>{% if client and client.name %}{{ client.name }}{% else %}Chubu Kako Co., Ltd.{% endif %}</strong>
+{% if dept and dept.workplace_name %}{{ dept.workplace_name }}{% elif client and client.workplace_name %}{{ client.workplace_name }}{% endif %}
             {% if dept and dept.name %} / {{ dept.name }}{% endif %}
           </td>
         </tr>
         <tr>
           <th class="lbl">Unidade Organizacional</th>
-          <td colspan="3">Unidade: {% if dept and dept.name %}{{ dept.name }}{% elif client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %} Cargo: {% if client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %} Nome:</td>
+          <td colspan="3">Unidade: {% if dept and dept.name %}{{ dept.name }}{% elif client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %} Cargo: {% if dept and dept.org_unit_title %}{{ dept.org_unit_title }}{% elif client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %} Nome: {% if dept and dept.org_unit_name %}{{ dept.org_unit_name }}{% endif %} Nome:</td>
         </tr>
         <tr>
           <th class="lbl">Responsável (Cliente)</th>
-          <td colspan="2">Setor: {% if client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %} Cargo: {% if client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %} Nome: {% if dept and dept.client_manager_name %}{{ dept.client_manager_name }}{% elif client and client.client_manager_name %}{{ client.client_manager_name }}{% elif client and client.contact_name %}{{ client.contact_name }}{% endif %}</td>
+          <td colspan="2">Setor: {% if client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %} Cargo: {% if dept and dept.org_unit_title %}{{ dept.org_unit_title }}{% elif client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %} Nome: {% if dept and dept.org_unit_name %}{{ dept.org_unit_name }}{% endif %} Nome: {% if dept and dept.client_manager_name %}{{ dept.client_manager_name }}{% elif client and client.client_manager_name %}{{ client.client_manager_name }}{% elif client and client.contact_name %}{{ client.contact_name }}{% endif %}</td>
           <td class="tel-cell bg-c">Tel {% if client and client.phone %}{{ client.phone }}{% else %}053-433-2611{% endif %}</td>
         </tr>
         <tr>
@@ -700,7 +701,7 @@
   <!-- ================= English ================= -->
   <div class="section-en">
     <div class="sheet">
-      <h1 class="doc-title">Notice of Working Conditions for Dispatched Worker</h1>
+      <h1 class="doc-title">Statement of Working Conditions & Notice of Employment</h1>
       <div class="top-bar">
         <div><strong>Wadai Support Co., Ltd.</strong></div>
         <div>Worker dispatch terms below. Contract No.: <span class="inline-gap"></span></div>
@@ -720,16 +721,17 @@
         <tr>
           <td class="bg-c" colspan="3">
             <strong>{% if client and client.name %}{{ client.name }}{% else %}Chubu Kako Co., Ltd.{% endif %}</strong>
+{% if dept and dept.workplace_name %}{{ dept.workplace_name }}{% elif client and client.workplace_name %}{{ client.workplace_name }}{% endif %}
             {% if dept and dept.name %} / {{ dept.name }}{% endif %}
           </td>
         </tr>
         <tr>
           <th class="lbl">Organizational Unit</th>
-          <td colspan="3">Unit: {% if dept and dept.name %}{{ dept.name }}{% elif client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %} Title: {% if client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %} Name:</td>
+          <td colspan="3">Unit: {% if dept and dept.name %}{{ dept.name }}{% elif client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %} Title: {% if dept and dept.org_unit_title %}{{ dept.org_unit_title }}{% elif client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %} Name: {% if dept and dept.org_unit_name %}{{ dept.org_unit_name }}{% endif %} Name:</td>
         </tr>
         <tr>
           <th class="lbl">Client Manager</th>
-          <td colspan="2">Dept: {% if client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %} Title: {% if client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %} Name: {% if dept and dept.client_manager_name %}{{ dept.client_manager_name }}{% elif client and client.client_manager_name %}{{ client.client_manager_name }}{% elif client and client.contact_name %}{{ client.contact_name }}{% endif %}</td>
+          <td colspan="2">Dept: {% if client and client.client_manager_dept %}{{ client.client_manager_dept }}{% endif %} Title: {% if dept and dept.org_unit_title %}{{ dept.org_unit_title }}{% elif client and client.client_manager_title %}{{ client.client_manager_title }}{% endif %} Name: {% if dept and dept.org_unit_name %}{{ dept.org_unit_name }}{% endif %} Name: {% if dept and dept.client_manager_name %}{{ dept.client_manager_name }}{% elif client and client.client_manager_name %}{{ client.client_manager_name }}{% elif client and client.contact_name %}{{ client.contact_name }}{% endif %}</td>
           <td class="tel-cell bg-c">Tel {% if client and client.phone %}{{ client.phone }}{% else %}053-433-2611{% endif %}</td>
         </tr>
         <tr>
