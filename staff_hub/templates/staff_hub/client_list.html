@@ -2155,22 +2155,20 @@ form textarea.is-filled {
 
 
 
+
 <!-- WADAI_DUAL_RANGE_CALENDAR_V1 -->
 <style>
 #wadai_dual_range_cal_host {
   grid-column: 1 / -1;
   width: 100%;
-  margin: 10px 0 14px;
+  margin: 12px 0 14px;
 }
-
-
 .wadai-range-cal {
-  margin-top: 10px;
   padding: 16px;
   border: 1px solid #bfdbfe;
   border-radius: 16px;
   background: #ffffff;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
 }
 .wadai-range-inputs {
   display: grid;
@@ -2294,7 +2292,7 @@ form textarea.is-filled {
   font-weight: 700;
   cursor: pointer;
 }
-.wadai-range-btn-close {
+.wadai-range-btn-sync {
   padding: 8px 16px;
   border-radius: 10px;
   border: none;
@@ -2308,7 +2306,7 @@ form textarea.is-filled {
 (function () {
   var START_ID = "dept_contract_start_date";
   var END_ID = "dept_contract_end_date";
-  var state = { mode: "start", viewY: 2027, viewM: 1, open: true };
+  var state = { mode: "start", viewY: 2027, viewM: 1, lastSig: "" };
 
   function parseDate(val) {
     if (!val) return null;
@@ -2341,9 +2339,6 @@ form textarea.is-filled {
     var sKey = toKey(sObj);
     var eKey = toKey(eObj);
 
-    panel.style.display = state.open ? "block" : "none";
-    if (!state.open) return;
-
     panel.innerHTML = "";
 
     var inputsRow = document.createElement("div");
@@ -2361,6 +2356,7 @@ form textarea.is-filled {
       var parsed = parseDate(iStart.value);
       if (parsed) {
         startInp.value = fmtJp(parsed.y, parsed.m, parsed.d);
+        startInp.dispatchEvent(new Event("input", { bubbles: true }));
         startInp.dispatchEvent(new Event("change", { bubbles: true }));
         state.viewY = parsed.y;
         state.viewM = parsed.m;
@@ -2381,6 +2377,7 @@ form textarea.is-filled {
       var parsed = parseDate(iEnd.value);
       if (parsed) {
         endInp.value = fmtJp(parsed.y, parsed.m, parsed.d);
+        endInp.dispatchEvent(new Event("input", { bubbles: true }));
         endInp.dispatchEvent(new Event("change", { bubbles: true }));
         state.viewY = parsed.y;
         state.viewM = parsed.m;
@@ -2468,6 +2465,7 @@ form textarea.is-filled {
           target.dispatchEvent(new Event("input", { bubbles: true }));
           target.dispatchEvent(new Event("change", { bubbles: true }));
           if (state.mode === "start") state.mode = "end";
+          state.lastSig = "";
           renderPanel(panel, startInp, endInp);
         };
         grid.appendChild(btn);
@@ -2485,14 +2483,19 @@ form textarea.is-filled {
       var target = state.mode === "start" ? startInp : endInp;
       target.value = "";
       target.dispatchEvent(new Event("change", { bubbles: true }));
+      state.lastSig = "";
       renderPanel(panel, startInp, endInp);
     };
-    var closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.className = "wadai-range-btn-close";
-    closeBtn.textContent = "閉じる";
-    closeBtn.onclick = function () { syncView(startInp, endInp); renderPanel(panel, startInp, endInp); };
-    actions.append(clearBtn, closeBtn);
+    var syncBtn = document.createElement("button");
+    syncBtn.type = "button";
+    syncBtn.className = "wadai-range-btn-sync";
+    syncBtn.textContent = "入力値に合わせる";
+    syncBtn.onclick = function () {
+      syncView(startInp, endInp);
+      state.lastSig = "";
+      renderPanel(panel, startInp, endInp);
+    };
+    actions.append(clearBtn, syncBtn);
     panel.appendChild(actions);
   }
 
@@ -2503,12 +2506,21 @@ form textarea.is-filled {
     if (!form || !startInp || !endInp) return;
 
     var host = document.getElementById("wadai_dual_range_cal_host");
+    var panel;
     if (!host) {
       host = document.createElement("div");
       host.id = "wadai_dual_range_cal_host";
-
-      host.append(panel);
-      renderPanel(panel, startInp, endInp);
+      panel = document.createElement("div");
+      panel.className = "wadai-range-cal";
+      host.appendChild(panel);
+      syncView(startInp, endInp);
+    } else {
+      panel = host.querySelector(".wadai-range-cal");
+      if (!panel) {
+        panel = document.createElement("div");
+        panel.className = "wadai-range-cal";
+        host.appendChild(panel);
+      }
     }
 
     var extra = document.getElementById("wadai_dept_extra_row");
@@ -2519,11 +2531,19 @@ form textarea.is-filled {
     } else if (host.parentElement !== form) {
       form.appendChild(host);
     }
+
+    var active = document.activeElement;
+    var typingInside = active && panel.contains(active) && active.tagName === "INPUT";
+    var sig = [startInp.value, endInp.value, state.mode, state.viewY, state.viewM].join("|");
+    if (!typingInside && (sig !== state.lastSig || !panel.children.length)) {
+      state.lastSig = sig;
+      renderPanel(panel, startInp, endInp);
+    }
   }
 
   document.addEventListener("DOMContentLoaded", mountDualCalendar);
   document.addEventListener("click", function () { setTimeout(mountDualCalendar, 60); }, true);
-  setInterval(mountDualCalendar, 500);
+  setInterval(mountDualCalendar, 400);
 })();
 </script>
 
