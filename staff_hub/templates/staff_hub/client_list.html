@@ -2340,3 +2340,21 @@ form textarea.is-filled {
 
 
 
+
+<!-- WADAI_DEPT_HYDRATE_RATE_TERMS_V1 -->
+<script>
+(function () {
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest(".edit-dept-btn") : null;
+    if (!btn) return;
+    setTimeout(function () {
+      var rate = btn.getAttribute("data-billing-rate") || "";
+      var terms = btn.getAttribute("data-payment-terms") || "";
+      var rateInp = document.querySelector('#deptEditorForm [name="billing_rate"], [name="billing_rate"]');
+      var termsInp = document.querySelector('#deptEditorForm [name="payment_terms"], [name="payment_terms"]');
+      if (rateInp && rate !== "") rateInp.value = rate;
+      if (termsInp && terms !== "") termsInp.value = terms;
+    }, 0);
+  }, true);
+})();
+</script>
