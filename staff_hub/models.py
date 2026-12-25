@@ -151,6 +151,8 @@ class ClientDepartment(models.Model):
             return f"{self.client.name} / {self.name}（{self.job_description[:20]}）"
         return f"{self.client.name} / {self.name}"
 
+    billing_rate = models.DecimalField("????", max_digits=10, decimal_places=2, null=True, blank=True)
+
 
 class Employee(models.Model):
     STATUS_CHOICES = [

@@ -600,6 +600,18 @@ def client_department_create(request, client_pk):
     )
     _apply_dept_extra_post(dept, request.POST)
     dept.save()
+            # WADAI_SAVE_DEPT_BILLING_RATE
+            _raw_rate = (request.POST.get("billing_rate") or request.POST.get("billing_rate") or "").replace(",", "").strip()
+            if hasattr(dept, "billing_rate"):
+                if _raw_rate == "":
+                    setattr(dept, "billing_rate", None)
+                else:
+                    try:
+                        from decimal import Decimal
+                        setattr(dept, "billing_rate", Decimal(_raw_rate))
+                    except Exception:
+                        pass
+                dept.save(update_fields=["billing_rate"])
     messages.success(request, f"部署「{dept.name}」を追加しました。")
     return redirect(f"/hub/clients/?edit={client.pk}")
 
@@ -633,6 +645,18 @@ def client_department_update(request, client_pk, dept_pk):
     _apply_dept_shift_and_breaks(dept, request.POST)
     _apply_dept_extra_post(dept, request.POST)
     dept.save()
+            # WADAI_SAVE_DEPT_BILLING_RATE
+            _raw_rate = (request.POST.get("billing_rate") or request.POST.get("billing_rate") or "").replace(",", "").strip()
+            if hasattr(dept, "billing_rate"):
+                if _raw_rate == "":
+                    setattr(dept, "billing_rate", None)
+                else:
+                    try:
+                        from decimal import Decimal
+                        setattr(dept, "billing_rate", Decimal(_raw_rate))
+                    except Exception:
+                        pass
+                dept.save(update_fields=["billing_rate"])
 
     b2 = request.POST.get("break_2_start", "")
     b3 = request.POST.get("break_3_start", "")
