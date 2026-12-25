@@ -2362,13 +2362,13 @@ form textarea.is-filled {
       var fStart = document.createElement("div");
       fStart.className = "wadai-range-field";
       var lStart = document.createElement("label");
-      lStart.textContent = "\u958b\u59cb\u65e5";
+      lStart.textContent = "\u500b\u5225\u5951\u7d04\u671f\u9593 \u958b\u59cb\u65e5";
       fStart.appendChild(lStart);
 
       var fEnd = document.createElement("div");
       fEnd.className = "wadai-range-field";
       var lEnd = document.createElement("label");
-      lEnd.textContent = "\u7d42\u4e86\u65e5";
+      lEnd.textContent = "\u500b\u5225\u5951\u7d04\u671f\u9593 \u7d42\u4e86\u65e5";
       fEnd.appendChild(lEnd);
 
       inputsRow.append(fStart, fEnd);
@@ -2551,16 +2551,7 @@ form textarea.is-filled {
       state.lastSig = "";
       renderCalendarBody(panel, form, startInp, endInp);
     };
-    var syncBtn = document.createElement("button");
-    syncBtn.type = "button";
-    syncBtn.className = "wadai-range-btn-sync";
-    syncBtn.textContent = "\u5165\u529b\u5024\u306b\u5408\u308f\u305b\u308b";
-    syncBtn.onclick = function () {
-      syncView(startInp, endInp);
-      state.lastSig = "";
-      renderCalendarBody(panel, form, startInp, endInp);
-    };
-    actions.append(clearBtn, syncBtn);
+    actions.append(clearBtn);
     body.appendChild(actions);
   }
 
