@@ -2141,6 +2141,73 @@ form textarea.is-filled {
 })();
 </script>
 
+
+<!-- WADAI_DEPT_PERSIST_GUARD -->
+<script>
+(function () {
+  var STORAGE_KEY = "wadai_dept_meta_v1";
+  window.__wadaiDeptMeta = window.__wadaiDeptMeta || {};
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    Object.keys(saved).forEach(function (k) {
+      if (!window.__wadaiDeptMeta[k]) window.__wadaiDeptMeta[k] = saved[k];
+    });
+  } catch (e) {}
+
+  function saveLocal() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(window.__wadaiDeptMeta)); } catch (e) {}
+  }
+
+  function currentDeptId(form) {
+    if (!form) return "";
+    if (form.dataset.deptId) return String(form.dataset.deptId);
+    var act = form.getAttribute("action") || "";
+    var m = act.match(/\/departments\/(\d+)\/update\//);
+    if (m) return m[1];
+    var h = form.querySelector('[name="dept_id"], [name="department_id"]');
+    return h && h.value ? String(h.value) : "";
+  }
+
+  document.addEventListener("input", function (ev) {
+    var t = ev.target;
+    if (!t || (t.id !== "dept_billing_rate" && t.id !== "dept_payment_terms")) return;
+    var form = document.getElementById("deptEditorForm");
+    var id = currentDeptId(form);
+    if (!id) return;
+    window.__wadaiDeptMeta[id] = window.__wadaiDeptMeta[id] || {};
+    if (t.id === "dept_billing_rate") window.__wadaiDeptMeta[id].billing_rate = t.value;
+    if (t.id === "dept_payment_terms") window.__wadaiDeptMeta[id].payment_terms = t.value;
+    saveLocal();
+  });
+
+  document.addEventListener("submit", function (ev) {
+    var form = ev.target;
+    if (!form || form.id !== "deptEditorForm") return;
+    var rEl = form.querySelector("#dept_billing_rate");
+    var tEl = form.querySelector("#dept_payment_terms");
+    // ??? hidden ?????????????
+    form.querySelectorAll('input[type="hidden"][name="billing_rate"], input[type="hidden"][name="payment_terms"]').forEach(function (el) {
+      el.remove();
+    });
+    if (rEl) {
+      var hr = document.createElement("input");
+      hr.type = "hidden";
+      hr.name = "billing_rate";
+      hr.value = rEl.value || "";
+      form.appendChild(hr);
+    }
+    if (tEl) {
+      var ht = document.createElement("input");
+      ht.type = "hidden";
+      ht.name = "payment_terms";
+      ht.value = tEl.value || "";
+      form.appendChild(ht);
+    }
+    saveLocal();
+  }, true);
+})();
+</script>
+
 {% endblock %}
 
 
