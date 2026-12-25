@@ -185,3 +185,192 @@
 </script>
 </body>
 </html>
+
+
+<!-- WADAI_DUAL_DATE_PICKER_V1 -->
+<style>
+.wadai-dual-cal {
+  margin-top: 10px;
+  padding: 16px;
+  border: 1px solid #dbeafe;
+  border-radius: 16px;
+  background: #f8fafc;
+}
+.wadai-dual-cal-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.wadai-dual-modes { display: flex; gap: 8px; flex-wrap: wrap; }
+.wadai-dual-mode-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.wadai-dual-mode-btn.is-active {
+  border-color: #2563eb;
+  color: #2563eb;
+  background: #eff6ff;
+}
+.wadai-dual-nav { display: flex; align-items: center; gap: 10px; }
+.wadai-dual-nav button {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  cursor: pointer;
+  font-size: 15px;
+}
+.wadai-dual-month { font-size: 15px; font-weight: 700; color: #0f172a; min-width: 104px; text-align: center; }
+.wadai-dual-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+.wadai-dual-dow { font-size: 12px; font-weight: 700; color: #64748b; padding: 4px 0; }
+.wadai-dual-day {
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wadai-dual-day:disabled { background: transparent; border-color: transparent; cursor: default; }
+.wadai-dual-day.is-range { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+.wadai-dual-day.is-start, .wadai-dual-day.is-end { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+</style>
+<script>
+(function () {
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function toISO(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
+  function parseISO(v) {
+    var m = /^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/.exec((v || "").trim());
+    if (!m) return null;
+    var dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+  function labelOf(inp) {
+    if (inp.id) {
+      var lbl = document.querySelector('label[for="' + inp.id + '"]');
+      if (lbl && lbl.textContent.trim()) return lbl.textContent.replace(/\*/g, "").trim();
+    }
+    var wrap = inp.closest(".field-group, .form-group, div");
+    var t = wrap ? (wrap.querySelector("label") || {}).textContent : "";
+    return (t || inp.name || "??").replace(/\*/g, "").trim();
+  }
+  function findPairs(scope) {
+    var inputs = Array.from(scope.querySelectorAll('input[type="date"], input[name*="date" i], input[id*="date" i], input[name*="start" i], input[name*="end" i]'))
+      .filter(function (el) { return !["hidden", "checkbox", "radio", "button", "submit"].includes((el.type || "").toLowerCase()); });
+    var starts = inputs.filter(function (el) { return /start|begin|from|??|???/i.test((el.name || "") + " " + (el.id || "") + " " + labelOf(el)); });
+    var ends = inputs.filter(function (el) { return /end|finish|to|??|???/i.test((el.name || "") + " " + (el.id || "") + " " + labelOf(el)); });
+    var pairs = [];
+    starts.forEach(function (s, idx) {
+      var e = ends[idx] || ends[0];
+      if (e && e !== s) pairs.push([s, e]);
+    });
+    return pairs;
+  }
+  function mountDual(startInp, endInp) {
+    if (startInp.dataset.wadaiDualMounted) return;
+    startInp.dataset.wadaiDualMounted = "1";
+    endInp.dataset.wadaiDualMounted = "1";
+    [startInp, endInp].forEach(function (inp) {
+      try { if (inp.type === "date") inp.type = "text"; } catch (e) {}
+      inp.placeholder = inp.placeholder || "yyyy/mm/dd";
+    });
+
+    var box = document.createElement("div");
+    box.className = "wadai-dual-cal";
+    endInp.parentElement.insertAdjacentElement("afterend", box);
+
+    var active = "start";
+    var base = parseISO(startInp.value) || parseISO(endInp.value) || new Date();
+    var viewY = base.getFullYear();
+    var viewM = base.getMonth();
+
+    function render() {
+      box.innerHTML = "";
+      var top = document.createElement("div");
+      top.className = "wadai-dual-cal-top";
+
+      var modes = document.createElement("div");
+      modes.className = "wadai-dual-modes";
+      [["start", labelOf(startInp) + "???"], ["end", labelOf(endInp) + "???"]].forEach(function (m) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "wadai-dual-mode-btn" + (active === m[0] ? " is-active" : "");
+        btn.textContent = m[1];
+        btn.onclick = function () { active = m[0]; render(); };
+        modes.appendChild(btn);
+      });
+
+      var nav = document.createElement("div");
+      nav.className = "wadai-dual-nav";
+      var prev = document.createElement("button"); prev.type = "button"; prev.textContent = "<";
+      prev.onclick = function () { viewM--; if (viewM < 0) { viewM = 11; viewY--; } render(); };
+      var title = document.createElement("div"); title.className = "wadai-dual-month"; title.textContent = viewY + "?" + (viewM + 1) + "?";
+      var next = document.createElement("button"); next.type = "button"; next.textContent = ">";
+      next.onclick = function () { viewM++; if (viewM > 11) { viewM = 0; viewY++; } render(); };
+      nav.append(prev, title, next);
+      top.append(modes, nav);
+      box.appendChild(top);
+
+      var grid = document.createElement("div");
+      grid.className = "wadai-dual-grid";
+      ["?", "?", "?", "?", "?", "?", "?"].forEach(function (d) {
+        var h = document.createElement("div"); h.className = "wadai-dual-dow"; h.textContent = d; grid.appendChild(h);
+      });
+      var firstDow = new Date(viewY, viewM, 1).getDay();
+      var days = new Date(viewY, viewM + 1, 0).getDate();
+      for (var i = 0; i < firstDow; i++) {
+        var sp = document.createElement("button"); sp.type = "button"; sp.className = "wadai-dual-day"; sp.disabled = true; grid.appendChild(sp);
+      }
+      var sDt = parseISO(startInp.value);
+      var eDt = parseISO(endInp.value);
+      for (var d = 1; d <= days; d++) {
+        (function (dayNum) {
+          var cur = new Date(viewY, viewM, dayNum);
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "wadai-dual-day";
+          btn.textContent = dayNum;
+          if (sDt && cur.getTime() === sDt.getTime()) btn.classList.add("is-start");
+          if (eDt && cur.getTime() === eDt.getTime()) btn.classList.add("is-end");
+          if (sDt && eDt && cur > sDt && cur < eDt) btn.classList.add("is-range");
+          btn.onclick = function () {
+            var iso = toISO(viewY, viewM, dayNum);
+            if (active === "start") {
+              startInp.value = iso;
+              startInp.dispatchEvent(new Event("input", { bubbles: true }));
+              startInp.dispatchEvent(new Event("change", { bubbles: true }));
+              active = "end";
+            } else {
+              endInp.value = iso;
+              endInp.dispatchEvent(new Event("input", { bubbles: true }));
+              endInp.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            render();
+          };
+          grid.appendChild(btn);
+        })(d);
+      }
+      box.appendChild(grid);
+    }
+    render();
+  }
+  function scan() {
+    document.querySelectorAll("form, .modal-backdrop, .modal-card, .app-modal").forEach(function (scope) {
+      findPairs(scope).forEach(function (pair) { mountDual(pair[0], pair[1]); });
+    });
+  }
+  document.addEventListener("DOMContentLoaded", scan);
+  document.addEventListener("click", function () { setTimeout(scan, 100); }, true);
+})();
+</script>
