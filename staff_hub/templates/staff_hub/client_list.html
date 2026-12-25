@@ -2521,7 +2521,6 @@ form textarea.is-filled {
     });
   }
 
-
   function relocateContractInputsToCalendar(panel, startInp, endInp) {
     var inputsRow = panel.querySelector(".wadai-range-inputs");
     if (!inputsRow || !startInp || !endInp) return;
@@ -2531,34 +2530,40 @@ form textarea.is-filled {
     var fEnd = fields[1];
     if (!fStart || !fEnd) return;
 
-    var sWrap = startInp.closest(".form-group, .field, .col, [data-field]") || startInp.parentElement;
-    var eWrap = endInp.closest(".form-group, .field, .col, [data-field]") || endInp.parentElement;
+    var sWrap = startInp.closest(".form-group, .field, .col, [data-field], div");
+    var eWrap = endInp.closest(".form-group, .field, .col, [data-field], div");
 
-    if (sWrap && sWrap.dataset) sWrap.dataset.wadaiOrigParent = sWrap.dataset.wadaiOrigParent || "";
-    if (startInp.parentElement !== fStart) {
-      var oldS = fStart.querySelector("input");
-      if (oldS && oldS !== startInp) oldS.remove();
-      fStart.appendChild(startInp);
-    }
-    if (endInp.parentElement !== fEnd) {
-      var oldE = fEnd.querySelector("input");
-      if (oldE && oldE !== endInp) oldE.remove();
-      fEnd.appendChild(endInp);
+    function moveInto(slot, inp, placeholder) {
+      if (inp.parentElement !== slot) {
+        var oldInp = slot.querySelector("input");
+        if (oldInp && oldInp !== inp) oldInp.remove();
+        slot.appendChild(inp);
+      }
+      inp.placeholder = placeholder;
+      inp.style.width = "100%";
+      inp.style.padding = "9px 12px";
+      inp.style.border = "1px solid #cbd5e1";
+      inp.style.borderRadius = "10px";
+      inp.style.fontSize = "14px";
+      inp.style.color = "#0f172a";
+      inp.style.background = "#ffffff";
     }
 
-    // ??????????????????????????
+    moveInto(fStart, startInp, "yyyy/mm/dd");
+    moveInto(fEnd, endInp, "yyyy/mm/dd");
+
     [sWrap, eWrap].forEach(function (w) {
-      if (!w || w === fStart || w === fEnd || w.contains(panel)) return;
-      if (!w.querySelector("input, select, textarea")) {
+      if (!w || w === fStart || w === fEnd || w.contains(panel) || panel.contains(w)) return;
+      var hasOther = false;
+      w.querySelectorAll("input, select, textarea").forEach(function (el) {
+        if (el !== startInp && el !== endInp) hasOther = true;
+      });
+      if (!hasOther) {
         w.style.display = "none";
       }
     });
-
-    startInp.style.width = "100%";
-    endInp.style.width = "100%";
-    startInp.style.background = "#f8fafc";
-    endInp.style.background = "#f8fafc";
   }
+
 
   function mountDualCalendar() {
     var form = document.getElementById("deptEditorForm");
