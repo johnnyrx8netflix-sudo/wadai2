@@ -1975,10 +1975,12 @@ form textarea.is-filled {
 
 
 
+
 <!-- WADAI_DEPT_UNIFIED -->
 <script>
 (function () {
   var CACHE = {};
+  var busy = false;
 
   function deptIdOf(form) {
     if (!form) return "";
@@ -1989,78 +1991,94 @@ form textarea.is-filled {
     return h && h.value ? String(h.value) : "";
   }
 
-  function findContractAnchor(form) {
-    var labels = form.querySelectorAll("label, .form-label, div, span");
-    for (var i = 0; i < labels.length; i++) {
-      var txt = (labels[i].textContent || "").trim();
-      if (txt.indexOf("?????") !== -1 && txt.length < 40) {
-        var box = labels[i].closest(".mb-3, .form-group, .field, .card, .section, tr") || labels[i].parentElement;
-        if (box && form.contains(box)) return box;
+  function findShift1Anchor(form) {
+    var nodes = form.querySelectorAll("h1, h2, h3, h4, h5, label, .card-header, .section-title, div, span");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      var txt = (el.textContent || "").trim();
+      if (/^1?(\s|[?(]|$)/.test(txt) && txt.length < 40) {
+        var card = el.closest(".card, .shift-card, .box, .panel, fieldset") || el.parentElement;
+        if (card && form.contains(card) && card !== form) return card;
+        if (form.contains(el) && el !== form) return el;
       }
     }
     return null;
   }
 
   function ensureInputs() {
-    var form = document.getElementById("deptEditorForm");
-    if (!form) return;
+    if (busy) return;
+    busy = true;
+    try {
+      var form = document.getElementById("deptEditorForm");
+      if (!form) return;
 
-    var wrap = form.querySelector("#wadai_dept_extra_row");
-    var rInp = form.querySelector("#dept_billing_rate");
-    var tInp = form.querySelector("#dept_payment_terms");
+      var wrap = form.querySelector("#wadai_dept_extra_row");
+      var rInp = form.querySelector("#dept_billing_rate");
+      var tInp = form.querySelector("#dept_payment_terms");
 
-    if (!wrap) {
-      wrap = document.createElement("div");
-      wrap.id = "wadai_dept_extra_row";
-      wrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;padding:12px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafc;width:100%;box-sizing:border-box;";
+      if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.id = "wadai_dept_extra_row";
+        wrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px 0;padding:12px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafc;width:100%;box-sizing:border-box;";
 
-      var rBox = document.createElement("div");
-      rBox.style.cssText = "display:flex;flex-direction:column;gap:6px;min-width:0;";
-      var rLbl = document.createElement("label");
-      rLbl.htmlFor = "dept_billing_rate";
-      rLbl.textContent = "\u8acb\u6c42\u5358\u4fa1 (\u5186/h)";
-      rLbl.style.cssText = "font-size:13px;font-weight:600;";
-      rInp = document.createElement("input");
-      rInp.type = "number";
-      rInp.step = "0.01";
-      rInp.min = "0";
-      rInp.id = "dept_billing_rate";
-      rInp.name = "billing_rate";
-      rInp.placeholder = "\u4f8b: 1800";
-      rInp.style.cssText = "height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;width:100%;box-sizing:border-box;";
-      rBox.append(rLbl, rInp);
+        var rBox = document.createElement("div");
+        rBox.style.cssText = "display:flex;flex-direction:column;gap:6px;min-width:0;";
+        var rLbl = document.createElement("label");
+        rLbl.htmlFor = "dept_billing_rate";
+        rLbl.textContent = "\u8acb\u6c42\u5358\u4fa1 (\u5186/h)";
+        rLbl.style.cssText = "font-size:13px;font-weight:600;";
+        rInp = document.createElement("input");
+        rInp.type = "number";
+        rInp.step = "0.01";
+        rInp.min = "0";
+        rInp.id = "dept_billing_rate";
+        rInp.name = "billing_rate";
+        rInp.placeholder = "\u4f8b: 1800";
+        rInp.style.cssText = "height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;width:100%;box-sizing:border-box;";
+        rBox.append(rLbl, rInp);
 
-      var tBox = document.createElement("div");
-      tBox.style.cssText = "display:flex;flex-direction:column;gap:6px;min-width:0;";
-      var tLbl = document.createElement("label");
-      tLbl.htmlFor = "dept_payment_terms";
-      tLbl.textContent = "\u7cbe\u7b97\u30fb\u652f\u6255\u3044\u6761\u4ef6";
-      tLbl.style.cssText = "font-size:13px;font-weight:600;";
-      tInp = document.createElement("input");
-      tInp.type = "text";
-      tInp.id = "dept_payment_terms";
-      tInp.name = "payment_terms";
-      tInp.placeholder = "\u4f8b: 15\u5206\u5358\u4f4d";
-      tInp.style.cssText = "height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;width:100%;box-sizing:border-box;";
-      tBox.append(tLbl, tInp);
+        var tBox = document.createElement("div");
+        tBox.style.cssText = "display:flex;flex-direction:column;gap:6px;min-width:0;";
+        var tLbl = document.createElement("label");
+        tLbl.htmlFor = "dept_payment_terms";
+        tLbl.textContent = "\u7cbe\u7b97\u30fb\u652f\u6255\u3044\u6761\u4ef6";
+        tLbl.style.cssText = "font-size:13px;font-weight:600;";
+        tInp = document.createElement("input");
+        tInp.type = "text";
+        tInp.id = "dept_payment_terms";
+        tInp.name = "payment_terms";
+        tInp.placeholder = "\u4f8b: 15\u5206\u5358\u4f4d";
+        tInp.style.cssText = "height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;width:100%;box-sizing:border-box;";
+        tBox.append(tLbl, tInp);
 
-      wrap.append(rBox, tBox);
-    }
-
-    var anchor = findContractAnchor(form);
-    if (anchor && anchor.parentElement) {
-      if (anchor.nextElementSibling !== wrap) {
-        anchor.parentElement.insertBefore(wrap, anchor.nextSibling);
+        var st = document.createElement("div");
+        st.id = "wadai_dept_save_status";
+        st.style.cssText = "grid-column:1 / -1;font-size:12px;color:#475569;";
+        wrap.append(rBox, tBox, st);
       }
-    } else if (wrap.parentElement !== form) {
-      form.appendChild(wrap);
-    }
 
-    var id = deptIdOf(form);
-    if (id && CACHE[id]) {
-      if (document.activeElement !== rInp && CACHE[id].billing_rate != null) rInp.value = String(CACHE[id].billing_rate);
-      if (document.activeElement !== tInp && CACHE[id].payment_terms != null) tInp.value = String(CACHE[id].payment_terms);
+      var anchor = findShift1Anchor(form);
+      if (anchor && anchor.parentElement) {
+        if (wrap.nextElementSibling !== anchor) {
+          anchor.parentElement.insertBefore(wrap, anchor);
+        }
+      } else if (form.firstElementChild && wrap.nextElementSibling !== form.firstElementChild) {
+        form.insertBefore(wrap, form.firstElementChild);
+      }
+
+      var id = deptIdOf(form);
+      if (id && CACHE[id]) {
+        if (document.activeElement !== rInp && CACHE[id].billing_rate != null) rInp.value = String(CACHE[id].billing_rate);
+        if (document.activeElement !== tInp && CACHE[id].payment_terms != null) tInp.value = String(CACHE[id].payment_terms);
+      }
+    } finally {
+      busy = false;
     }
+  }
+
+  function setStatus(msg) {
+    var el = document.getElementById("wadai_dept_save_status");
+    if (el) el.textContent = msg;
   }
 
   document.addEventListener("submit", function (ev) {
@@ -2077,6 +2095,7 @@ form textarea.is-filled {
       h.value = pair[1];
       form.appendChild(h);
     });
+    setStatus("???: billing_rate=" + (rInp ? rInp.value : "") + " / payment_terms=" + (tInp ? tInp.value : ""));
   }, true);
 
   var origFetch = window.fetch;
@@ -2091,6 +2110,7 @@ form textarea.is-filled {
       return origFetch.apply(this, arguments).then(function (res) {
         if (url.indexOf("/departments") !== -1 && init && String(init.method || "GET").toUpperCase() === "POST") {
           window.__wadaiLastDeptSaveStatus = res.status;
+          setStatus("??Status: " + res.status + " (" + url + ")");
         }
         if (url.indexOf("departments.json") !== -1) {
           res.clone().json().then(function (data) {
