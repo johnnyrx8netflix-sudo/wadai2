@@ -434,6 +434,14 @@
 .company-slot.slot-items p:has([name^="break_"]) {
   display: none !important;
 }
+
+/* WADAI_FILLED_FIELD_HIGHLIGHT */
+#deptEditorForm input.is-filled:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+#deptEditorForm select.is-filled,
+#deptEditorForm textarea.is-filled {
+  background-color: #eff6ff !important;
+  border-color: #93c5fd !important;
+}
 </style>
 
 <div class="page-header">
@@ -1612,6 +1620,36 @@
   } else {
     setTimeout(hideDupShiftFields, 0);
   }
+})();
+
+/* WADAI_FILLED_FIELD_HIGHLIGHT_JS */
+(function() {
+  function syncDeptFilledHighlight() {
+    var form = document.getElementById("deptEditorForm");
+    if (!form) return;
+    var els = form.querySelectorAll("input, select, textarea");
+    els.forEach(function(el) {
+      if (el.type === "hidden" || el.type === "checkbox" || el.type === "radio") return;
+      var filled = (el.value || "").trim().length > 0;
+      el.classList.toggle("is-filled", filled);
+    });
+  }
+  document.addEventListener("input", function(e) {
+    if (e.target && e.target.closest && e.target.closest("#deptEditorForm")) {
+      syncDeptFilledHighlight();
+    }
+  });
+  document.addEventListener("change", function(e) {
+    if (e.target && e.target.closest && e.target.closest("#deptEditorForm")) {
+      syncDeptFilledHighlight();
+    }
+  });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() { setTimeout(syncDeptFilledHighlight, 50); });
+  } else {
+    setTimeout(syncDeptFilledHighlight, 50);
+  }
+  setInterval(syncDeptFilledHighlight, 400);
 })();
 </script>
 {% endblock %}

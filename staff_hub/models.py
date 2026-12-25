@@ -135,6 +135,8 @@ class ClientDepartment(models.Model):
     report_day = models.CharField("就業実績通知日", max_length=30, blank=True, default="")
     safety_note = models.TextField("安全衛生・苦情処理補足", blank=True, default="")
 
+    client_manager_name = models.CharField("??????", max_length=120, blank=True, default="")
+
     is_active = models.BooleanField("有効", default=True)
     sort_order = models.PositiveIntegerField("表示順", default=0)
 
