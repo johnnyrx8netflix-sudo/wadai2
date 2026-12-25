@@ -1979,18 +1979,19 @@ form textarea.is-filled {
 
 
 
+
 <!-- WADAI_DEPT_UNIFIED -->
 <script>
 (function () {
   var CACHE = {};
 
-  function findShift1Card(form) {
+  function findShift1Target(form) {
     if (!form) return null;
-    var headings = form.querySelectorAll("h2, h3, h4, h5, label, legend");
-    for (var i = 0; i < headings.length; i++) {
-      var t = (headings[i].textContent || "").trim();
-      if (/^1\u76f4(\s|[\uff08(]|$)/.test(t)) {
-        return headings[i].closest(".card, .shift-card, .box, .panel, fieldset") || headings[i].parentElement;
+    var els = form.querySelectorAll("h2, h3, h4, h5, label, legend, div");
+    for (var i = 0; i < els.length; i++) {
+      var t = (els[i].textContent || "").trim();
+      if (/^1\u76f4(\s|[\uff08(]|$)/.test(t) && t.length < 30) {
+        return els[i].closest(".card, .shift-card, .box, .panel, fieldset") || els[i];
       }
     }
     return null;
@@ -2004,14 +2005,12 @@ form textarea.is-filled {
     if (!wrap) {
       wrap = document.createElement("div");
       wrap.id = "wadai_dept_extra_row";
-      wrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 12px 0;padding:12px;border:1px solid #dbe3ef;border-radius:10px;background:#f8fafc;width:100%;box-sizing:border-box;";
+      wrap.style.cssText = "display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;";
 
       var rBox = document.createElement("div");
-      rBox.style.cssText = "display:flex;flex-direction:column;gap:6px;min-width:0;";
       var rLbl = document.createElement("label");
       rLbl.htmlFor = "dept_billing_rate";
       rLbl.textContent = "\u8acb\u6c42\u5358\u4fa1 (\u5186/h)";
-      rLbl.style.cssText = "font-size:13px;font-weight:600;";
       var rInp = document.createElement("input");
       rInp.id = "dept_billing_rate";
       rInp.name = "billing_rate";
@@ -2019,31 +2018,37 @@ form textarea.is-filled {
       rInp.step = "0.01";
       rInp.min = "0";
       rInp.placeholder = "\u4f8b: 1800";
-      rInp.style.cssText = "height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;";
       rBox.append(rLbl, rInp);
 
       var tBox = document.createElement("div");
-      tBox.style.cssText = "display:flex;flex-direction:column;gap:6px;min-width:0;";
       var tLbl = document.createElement("label");
       tLbl.htmlFor = "dept_payment_terms";
       tLbl.textContent = "\u7cbe\u7b97\u30fb\u652f\u6255\u3044\u6761\u4ef6";
-      tLbl.style.cssText = "font-size:13px;font-weight:600;";
       var tInp = document.createElement("input");
       tInp.id = "dept_payment_terms";
       tInp.name = "payment_terms";
       tInp.type = "text";
       tInp.placeholder = "\u4f8b: 15\u5206\u5358\u4f4d";
-      tInp.style.cssText = "height:38px;padding:0 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;";
       tBox.append(tLbl, tInp);
+
+      // ??input???????????????????
+      var sample = form.querySelector('input[type="text"], input[type="number"]');
+      if (sample && sample.className) {
+        rInp.className = sample.className;
+        tInp.className = sample.className;
+      }
+      var sampleLbl = form.querySelector("label");
+      if (sampleLbl && sampleLbl.className) {
+        rLbl.className = sampleLbl.className;
+        tLbl.className = sampleLbl.className;
+      }
 
       wrap.append(rBox, tBox);
     }
 
-    var target = findShift1Card(form);
+    var target = findShift1Target(form);
     if (target && target.parentElement && wrap.nextElementSibling !== target) {
       target.parentElement.insertBefore(wrap, target);
-    } else if (wrap.parentElement !== form) {
-      form.prepend(wrap);
     }
   }
 
