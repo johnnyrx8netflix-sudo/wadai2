@@ -445,12 +445,77 @@ form textarea.is-filled {
 }
 
 
-/* WADAI_SIMPLE_FILLED */
-form :is(input, select, textarea).is-filled:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]) {
-  background: #eff6ff !important;
+
+/* WADAI_CLEAN_FORM_UI */
+#clientCompanyForm label,
+#deptEditorForm label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+  margin: 0 0 6px;
+}
+
+#clientCompanyForm .slot-items > p,
+#deptEditorForm .field-group {
+  margin: 0 0 14px;
+}
+
+#clientCompanyForm :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]),
+#deptEditorForm :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]) {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: #0f172a;
+  font-size: 14px;
+  line-height: 1.4;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+#clientCompanyForm :is(input, select, textarea):focus,
+#deptEditorForm :is(input, select, textarea):focus {
+  outline: none;
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+}
+
+/* ?????JS? is-filled ? CSS ? :not(:placeholder-shown) ?????? */
+#clientCompanyForm :is(input, select, textarea).is-filled:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]),
+#deptEditorForm :is(input, select, textarea).is-filled:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]),
+#clientCompanyForm input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not(:placeholder-shown),
+#clientCompanyForm textarea:not(:placeholder-shown),
+#deptEditorForm input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not(:placeholder-shown),
+#deptEditorForm textarea:not(:placeholder-shown) {
+  background-color: #eff6ff !important;
   border-color: #93c5fd !important;
 }
-.modal-footer { display: flex; gap: 12px; justify-content: flex-end; }
+
+.modal-pane.company-slot .slot-items:empty::before {
+  content: "\u8a72\u5f53\u9805\u76ee\u306f\u3042\u308a\u307e\u305b\u3093\uff08\u90e8\u7f72\u5358\u4f4d\u306e\u8a2d\u5b9a\u3092\u5229\u7528\u3057\u3066\u304f\u3060\u3055\u3044\uff09\u3002";
+  display: block;
+  padding: 16px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.modal-footer {
+  display: flex !important;
+  gap: 10px !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  padding: 14px 16px !important;
+  margin-top: 16px !important;
+  border-top: 1px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+  border-radius: 0 0 12px 12px;
+}
 
 </style>
 
@@ -1671,18 +1736,30 @@ form :is(input, select, textarea).is-filled:not([type="checkbox"]):not([type="ra
 })();
 
 
-/* WADAI_SIMPLE_FILLED_JS */
+
+/* WADAI_CLEAN_FORM_JS */
 (function () {
-  const sync = () => {
-    document.querySelectorAll("form input, form select, form textarea").forEach((el) => {
-      if (["hidden", "checkbox", "radio", "button", "submit"].includes((el.type || "").toLowerCase())) return;
-      el.classList.toggle("is-filled", String(el.value || "").trim().length > 0);
+  function syncFilled() {
+    var selector = "#clientCompanyForm input, #clientCompanyForm select, #clientCompanyForm textarea, #deptEditorForm input, #deptEditorForm select, #deptEditorForm textarea";
+    document.querySelectorAll(selector).forEach(function (el) {
+      var t = (el.type || "").toLowerCase();
+      if (t === "hidden" || t === "checkbox" || t === "radio" || t === "button" || t === "submit") return;
+      var hasVal = String(el.value == null ? "" : el.value).trim().length > 0;
+      el.classList.toggle("is-filled", hasVal);
+      if (hasVal) {
+        el.style.setProperty("background-color", "#eff6ff", "important");
+        el.style.setProperty("border-color", "#93c5fd", "important");
+      } else {
+        el.style.removeProperty("background-color");
+        el.style.removeProperty("border-color");
+      }
     });
-  };
-  document.addEventListener("input", sync, true);
-  document.addEventListener("change", sync, true);
-  document.addEventListener("DOMContentLoaded", () => setTimeout(sync, 100));
-  window.addEventListener("load", () => setTimeout(sync, 200));
+  }
+  document.addEventListener("input", syncFilled, true);
+  document.addEventListener("change", syncFilled, true);
+  document.addEventListener("click", function () { setTimeout(syncFilled, 60); }, true);
+  document.addEventListener("DOMContentLoaded", function () { setTimeout(syncFilled, 120); });
+  window.addEventListener("load", function () { setTimeout(syncFilled, 200); });
 })();
 
 </script>
