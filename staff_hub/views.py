@@ -680,21 +680,27 @@ def client_department_update(request, client_pk, dept_pk):
 
 def client_departments_json(request, client_pk):
     if ClientDepartment is None:
-        rows = [{**r, 'billing_rate': (None if r.get('billing_rate') is None else str(r.get('billing_rate')))} for r in depts]
-    return JsonResponse({'departments': rows})
-    depts = ClientDepartment.objects.filter(client_id=client_pk, is_active=True).values(
-        "id",
-        "name",
-        "job_description",
-        "shift_1_time",
-        "shift_2_time",
-        "shift_3_time",
-        "billing_rate",
-        "payment_terms"
+        return JsonResponse({"departments": []})
+    depts = list(
+        ClientDepartment.objects.filter(client_id=client_pk, is_active=True).values(
+            "id",
+            "name",
+            "job_description",
+            "shift_1_time",
+            "shift_2_time",
+            "shift_3_time",
+            "billing_rate",
+            "payment_terms",
+        )
     )
-    return JsonResponse({"departments": list(depts)})
-
-
+    rows = [
+        {
+            **r,
+            "billing_rate": (None if r.get("billing_rate") is None else str(r.get("billing_rate"))),
+        }
+        for r in depts
+    ]
+    return JsonResponse({"departments": rows})
 @login_required
 @user_passes_test(is_owner_admin)
 def pin_setup(request):
